@@ -17,6 +17,14 @@ export const SOP_WORKSPACE_GRAIN_LABELS = {
   per_session_key: '每个会话一个工作区',
 };
 
+/** 运行还没结束的阶段；这些阶段的状态会继续变化，需要轮询刷新。 */
+const ACTIVE_RUN_PHASES = ['pending', 'running', 'awaiting'];
+
+export function isActiveRun(run) {
+  if (!run) return false;
+  return ACTIVE_RUN_PHASES.includes(run.state?.phase || 'pending');
+}
+
 /** 新建一个空步骤；agentId 用于给首个执行者一个默认值。 */
 export function createEmptyStep(agentId = '') {
   return {

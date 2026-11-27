@@ -178,6 +178,7 @@ import {
   getAwaitingHumanStepIndex,
   getFollowingStepIndex,
   getInitialStepIndex,
+  isActiveRun,
   resolveRunSopId,
 } from '@/utils/sop';
 
@@ -261,7 +262,7 @@ export default defineComponent({
     const activeStep = computed(() => stepItems.value[activeStepIndex.value] || null);
     const activeSessionKey = computed(() => stepSessions.value[activeStepIndex.value] || '');
     const sessionEntries = computed(() => collectRunSessions(run.value));
-    const canRefresh = computed(() => ['pending', 'running', 'awaiting'].includes(run.value?.state?.phase));
+    const canRefresh = computed(() => isActiveRun(run.value));
     const followingIndex = computed(() => getFollowingStepIndex(stepPhases.value));
     const showVerdictBar = computed(() => awaitingHumanIndex.value === activeStepIndex.value);
 

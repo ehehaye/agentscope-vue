@@ -93,4 +93,34 @@ describe('useSopRuns', () => {
     expect(wrapper.vm.total).toBe(2);
     wrapper.destroy();
   });
+
+  it('有未结束的运行记录时静默轮询，全部结束后停止', async () => {
+    jest.useFakeTimers();
+    try {
+      sopApi.listRuns.mockResolvedValue({ runs: makeRuns(3) });
+      const wrapper = mountRuns();
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(1);
+
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+      expect(wrapper.vm.loading).toBe(false);
+
+      const finished = makeRuns(3).map((run) => ({
+        ...run,
+        state: { ...run.state, phase: 'completed' },
+      }));
+      sopApi.listRuns.mockResolvedValue({ runs: finished });
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(3);
+
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(3);
+      wrapper.destroy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
