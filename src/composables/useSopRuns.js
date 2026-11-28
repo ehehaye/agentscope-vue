@@ -8,7 +8,8 @@ const POLL_INTERVAL_MS = 2500;
 /**
  * 某个 SOP 流程下的运行列表：内部拉取全部运行，并按查询条件完成过滤、排序与分页，
  * 对 UI 暴露的接口与服务端分页一致（条件 + 页码 → 当前页数据 + 总数）。
- * 列表里存在未结束（pending / running / awaiting）的运行时会定时静默刷新，全部结束后自动停止。
+ * 列表里存在未结束（pending / running / awaiting）的运行时会定时静默刷新；
+ * 全部结束或拉取异常时自动停止，后续成功的刷新会恢复轮询。
  * @param {import('vue').Ref<string|null>|string|null} sopId
  * @param {{ filters?: object, sort?: object, page?: number, pageSize?: number }} [initialQuery]
  */
@@ -52,6 +53,9 @@ export function useSopRuns(sopId, initialQuery = {}) {
       const res = await sopApi.listRuns({ sop_id: sid });
       const list = res?.runs ?? [];
       if (id === reqId) runs.value = list;
+      // 成功后确保轮询在跑：轮询曾因异常停止时，由这里（查询 / 发起 / 删除等
+      // 任意成功的刷新）重新拉起；schedulePoll 自身先清旧定时器，不会重复排队。
+      schedulePoll();
       return list;
     } catch (e) {
       if (id === reqId) error.value = e;
@@ -82,7 +86,9 @@ export function useSopRuns(sopId, initialQuery = {}) {
   async function poll() {
     if (disposed || !unref(sopId)) return;
     await refetch({ silent: true });
-    schedulePoll();
+    // 拉取异常（网络断开等）时结束定时器，避免带着错误状态空转；
+    // 成功路径由 refetch 里的 schedulePoll 续排，这里只负责失败时刹车。
+    if (error.value) clearPollTimer();
   }
 
   function schedulePoll() {

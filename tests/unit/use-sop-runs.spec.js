@@ -123,4 +123,34 @@ describe('useSopRuns', () => {
       jest.useRealTimers();
     }
   });
+
+  it('轮询拉取异常时结束定时器，后续成功刷新后恢复', async () => {
+    jest.useFakeTimers();
+    try {
+      const wrapper = mountRuns();
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(1);
+
+      sopApi.listRuns.mockRejectedValue(new Error('network down'));
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+      expect(wrapper.vm.error).toBeTruthy();
+
+      // 异常后不再续排轮询
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+
+      // 任意成功的刷新（手动 refetch / 查询 / 发起）重新拉起轮询
+      sopApi.listRuns.mockResolvedValue({ runs: makeRuns(3) });
+      await wrapper.vm.refetch();
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(4);
+
+      wrapper.destroy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
