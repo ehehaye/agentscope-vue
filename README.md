@@ -6,7 +6,7 @@
 
 原示例基于 React 实现。为便于已有 Vue 2 业务以较低成本接入 AgentScope 的聊天、知识库、MCP、定时任务、SOP 等能力，本项目将其完整迁移为 Vue 组件体系，并保留原有交互逻辑与后端协议。
 
-`package.json` 中的 `version`（当前为 `2.0.9`）表示本项目所对齐的 AgentScope 版本，而非 UI 自身的版本号；侧边栏的版本标识据此链接到对应版本的官方文档。
+`package.json` 中的 `version`（当前为 `2.0.10`）表示本项目所对齐的 AgentScope 版本，而非 UI 自身的版本号；侧边栏的版本标识据此链接到对应版本的官方文档。
 
 ## 界面预览
 
@@ -39,19 +39,92 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 实现上分为两层：[src/utils/export.js](src/utils/export.js) 负责会话语义（角色分段、文本提取），[src/utils/word.js](src/utils/word.js) 是通用的 Markdown → docx 转换器，复用 Markdown 渲染层的消毒 HTML 与自定义节点注册（`registry.js` 的 `toDocx`）。按钮入口在 [src/components/exports/](src/components/exports/)：`ExportButton` 按 `type` 分发，当前入口使用 `word`，同时保留 `pdf`（浏览器打印）分支。完整的端到端数据流向见 [docs/EXPORT_FLOW.md](docs/EXPORT_FLOW.md)。
 
+## 开发期性能基准：SSE 回放
+
+聊天区的渲染成本主要来自 SSE 事件流：一次回复可能拆成数千条增量事件，逐条触发渲染会让耗时和组件更新次数迅速放大。仓库内置基准页 [/dev/benchmark](src/views/dev/benchmark.vue)（侧边栏「回放基准」），用真实抓包日志走真实 SSE 链路回放，便于做同机、可复现的前后对比。
+
+### 回放链路
+
+- **数据源**：`mock/stream.txt` 是一次真实回复的抓包（1.5 MB）。`vue.config.js` 的 devServer 中间件提供 `/mock/stream`，按 SSE 帧原样发出；该路由只在 `pnpm dev` 下存在，生产构建不包含。
+- **客户端**：与 [src/api/session.js](src/api/session.js) 的 `streamEvents` 一致——`fetch` + `ReadableStream` + 按 `data:` 行解析；每 200 条（`SSE_BATCH_MAX`）为一批同步处理，每批后 `nextTick`。
+- **节奏**：下拉框通过 `?speed=` 控制每秒事件数。`0`（全速）每拍写 200 帧；大于 0 时按 20 ms 节拍发送 `round(speed / 50)` 条。`13` 接近该日志的真实速率（约 13 条/秒）。
+- **收尾**：mock 发完不主动关连接（与真实 SSE 一致），客户端收到 `REPLY_END` 后主动 `abort`。
+
+### 指标口径
+
+| 指标            | 含义                                                                            |
+| --------------- | ------------------------------------------------------------------------------- |
+| 事件            | 已接收的事件数                                                                  |
+| 耗时            | 从发起 `fetch` 到渲染完成                                                       |
+| 每条            | 平均每条事件的耗时                                                              |
+| 组件渲染次数    | 全局 mixin 统计的 `updated` 次数；`window.__asRenderProbe` 可查看分组件明细     |
+| 块数 / 文本字符 | 从渲染结果读回的内容块数与文本长度                                              |
+| 应与日志一致    | 渲染文本长度是否等于所有 `TEXT_BLOCK_DELTA` 的 `delta` 长度之和，用于发现丢事件 |
+
+### 回放数据构成
+
+`mock/stream.txt` 共 5907 帧 / 5876 条事件（`:heartbeat` 注释帧不计），1.5 MB：
+
+| 事件类型                                      | 条数         |
+| --------------------------------------------- | ------------ |
+| `THINKING_BLOCK_DELTA`                        | 3991         |
+| `TEXT_BLOCK_DELTA`                            | 1261         |
+| `TOOL_CALL_DELTA`                             | 520          |
+| `TOOL_CALL_START` / `TOOL_CALL_END`           | 15 / 15      |
+| `TOOL_RESULT_START` / `_TEXT_DELTA` / `_END`  | 15 / 15 / 15 |
+| `MODEL_CALL_START` / `MODEL_CALL_END`         | 5 / 5        |
+| `TEXT_BLOCK_START` / `TEXT_BLOCK_END`         | 5 / 5        |
+| `THINKING_BLOCK_START` / `THINKING_BLOCK_END` | 3 / 3        |
+| `REPLY_START` / `REPLY_END`                   | 1 / 1        |
+| `HINT_BLOCK`                                  | 1            |
+
+文本增量合计 7383 字，最终渲染为 39 个内容块。
+
+### 实测结果
+
+同一台机器、dev 模式、Chromium 内核浏览器下的一次运行：
+
+| 节奏       | 耗时   | 每条    | 组件渲染次数 | 块数 | 文本字符 | 与日志一致 |
+| ---------- | ------ | ------- | ------------ | ---- | -------- | ---------- |
+| 全速（0）  | 0.16 s | 0.03 ms | 690          | 39   | 7383     | 是         |
+| 1000 条/秒 | 6.3 s  | 1.07 ms | 10939        | 39   | 7383     | 是         |
+
+全速回放的耗时几乎都是渲染成本；节流回放的耗时由等待主导，但组件渲染次数会随网络分片变小而上升——每读到一批就重渲染一次，因此这一栏要结合节奏解读，不能跨节奏横向比较。
+
+### 优化前后
+
+[`d49119f`](https://github.com/ehehaye/agentscope-vue/commit/d49119f)（SSE 事件按批处理并收敛渲染成本）用本页做了全速回放对比：
+
+| 版本   | 组件渲染次数 | 耗时        | 块数 / 文本  |
+| ------ | ------------ | ----------- | ------------ |
+| 优化前 | 73.1 万      | 11.2 s      | 39 / 7383 字 |
+| 优化后 | 约 550       | 0.09–0.13 s | 39 / 7383 字 |
+
+主要手段：按网络分片批处理（200 条/批，同批只触发一次渲染）、只登记本次事件涉及的块、终态块冻结、助手消息原地更新、气泡块列表改用稳定 key 且模板不读取每段文本。
+
+以上数字受机器、浏览器与 dev 工具链影响，只适合同机前后对比；判断是否回归时，先看「块数 / 文本字符 / 与日志一致」有没有变化，再看渲染次数与耗时。
+
+### 复现方式
+
+```bash
+pnpm dev
+```
+
+打开 `http://localhost:5173/dev/benchmark`，选择节奏后点击「SSE 拉流回放」；控制台可查看 `window.__asRenderProbe` 的分组件明细。
+
 ## 技术栈与兼容策略
 
-| 依赖 | 当前实现 | 说明 |
-| --- | --- | --- |
-| Vue | 2.6.14 | 兼容 Vue 2.6 老项目；模板中的 `?.` / `??` 语法由 `vue-template-babel-compiler` 支持 |
-| 构建工具 | vue-cli 4.5 + Webpack 4 | 当前仓库已直接基于 vue-cli 4 运行 |
-| 路由 | vue-router 3.x | — |
-| 状态管理 | vuex 3.x | — |
-| UI 组件库 | Element UI 2.15.x | — |
-| 组合式 API | `@vue/composition-api` | 由 [src/plugins/composition-api.js](src/plugins/composition-api.js) 统一注册；业务代码统一从 [src/composables/vue.js](src/composables/vue.js) 桥接导入，升级时只需替换桥接层 |
-| 样式 | Tailwind CSS v2（`@tailwindcss/postcss7-compat`）+ Less | 类名、CSS 变量与根容器均做了命名空间隔离，见下文 |
-| 旧浏览器兼容 | `abort-signal-polyfill` + core-js | 启动时经 [src/polyfills/index.js](src/polyfills/index.js) 引入，为不支持 `AbortSignal.any / timeout / abort` 的旧浏览器补齐能力；按 CJS 路径引入，以规避老构建工具对 `exports` 字段的限制 |
-| 导出 | `docx`（按需加载）+ `vue-print-nb` | Word 导出复用 Markdown 渲染层；PDF 走浏览器打印，入口按 `type` 分发 |
+| 依赖         | 当前实现                                                | 说明                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vue          | 2.6.14                                                  | 兼容 Vue 2.6 老项目；模板中的 `?.` / `??` 语法由 `vue-template-babel-compiler` 支持                                                                                                       |
+| 构建工具     | vue-cli 4.5 + Webpack 4                                 | 当前仓库已直接基于 vue-cli 4 运行                                                                                                                                                         |
+| 路由         | vue-router 3.x                                          | —                                                                                                                                                                                         |
+| 状态管理     | vuex 3.x                                                | —                                                                                                                                                                                         |
+| UI 组件库    | Element UI 2.15.x                                       | —                                                                                                                                                                                         |
+| 组合式 API   | `@vue/composition-api`                                  | 由 [src/plugins/composition-api.js](src/plugins/composition-api.js) 统一注册；业务代码统一从 [src/composables/vue.js](src/composables/vue.js) 桥接导入，升级时只需替换桥接层              |
+| 样式         | Tailwind CSS v2（`@tailwindcss/postcss7-compat`）+ Less | 类名、CSS 变量与根容器均做了命名空间隔离，见下文                                                                                                                                          |
+| 旧浏览器兼容 | `abort-signal-polyfill` + core-js                       | 启动时经 [src/polyfills/index.js](src/polyfills/index.js) 引入，为不支持 `AbortSignal.any / timeout / abort` 的旧浏览器补齐能力；按 CJS 路径引入，以规避老构建工具对 `exports` 字段的限制 |
+| 导出         | `docx`（按需加载）+ `vue-print-nb`                      | Word 导出复用 Markdown 渲染层；PDF 走浏览器打印，入口按 `type` 分发                                                                                                                       |
 
 若现有工程同样使用 vue-cli 4 / Vue 2.6，可直接将 `src/` 下的组件与视图迁移过去，替换或补充路由、store 后即可接入，无需升级 Element UI、vue-router 或 vuex。
 
@@ -95,10 +168,10 @@ pnpm format:check  # 检查格式
 - **映射表**：[src/api/mapping.js](src/api/mapping.js) 是端点定义的唯一真源（SSOT）。每个端点对应一个 key，分别声明 `direct`（Python 直连）与可选的 `proxy`（Java 中转）的 `{ method, path }`；路径参数写作 `{xxx}`，由 `resolveEndpoint` 插值并做 URL 编码。
 - **模式切换**：由 `AppStorageKeys.API_MODE`（存储键 `api_mode`）控制，取值为 `direct`（默认）或 `proxy`。模式在 setup 页选择，并随连接配置经 Vuex `app/saveConfig` 持久化。
 
-| 模式 | Base URL | Method | 说明 |
-| --- | --- | --- | --- |
-| `direct`（默认） | 直连地址，如 `http://localhost:8000` | GET / POST / PATCH / DELETE | 直连 Python 后端 |
-| `proxy` | 含中转前缀的地址，如 `http://hostname/proxy/api/` | 仅 GET / POST | 经 Java 中转：PATCH → `POST {path}/update`，DELETE → `POST {path}/delete` |
+| 模式             | Base URL                                          | Method                      | 说明                                                                      |
+| ---------------- | ------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
+| `direct`（默认） | 直连地址，如 `http://localhost:8000`              | GET / POST / PATCH / DELETE | 直连 Python 后端                                                          |
+| `proxy`          | 含中转前缀的地址，如 `http://hostname/proxy/api/` | 仅 GET / POST               | 经 Java 中转：PATCH → `POST {path}/update`，DELETE → `POST {path}/delete` |
 
 > Base URL 取自 `AppStorageKeys.SERVER_URL`（存储键 `as-server_url`）；所有 localStorage 键的单一真源为 [src/constants/app-state.js](src/constants/app-state.js) 的 `AppStorageKeys`。
 
@@ -161,7 +234,7 @@ useMessages(effectiveAgentId, effectiveSessionId, {
       // input：工具调用参数经流式累积后的完整 JSON 字符串
       // output：ToolResultBlock 的结果块数组
     },
-    'mcp__github__create_issue': (tool) => {},
+    mcp__github__create_issue: (tool) => {},
     '*': (tool) => {}, // 未命中具体工具时的兜底
   },
 });
@@ -184,7 +257,7 @@ useMessages(effectiveAgentId, effectiveSessionId, {
 
 - [AgentScope 官方仓库](https://github.com/agentscope-ai/agentscope)
 - [原 Web UI 示例](https://github.com/agentscope-ai/agentscope/tree/main/examples/web_ui)
-- [AgentScope 官方文档（中文，2.0.9）](https://docs.agentscope.io/zh/versions/2.0.9)
+- [AgentScope 官方文档（中文，2.0.10）](https://docs.agentscope.io/zh/versions/2.0.10)
 
 ## 开源许可
 
