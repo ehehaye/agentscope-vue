@@ -1,0 +1,327 @@
+<template>
+  <div class="tw-flex tw-h-full tw-flex-col">
+    <header
+      class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-border-b tw-border-border tw-bg-card tw-px-6 tw-py-3"
+    >
+      <div class="tw-min-w-0">
+        <h1 class="tw-text-sm tw-font-semibold tw-text-foreground">SSE 回放渲染基准</h1>
+        <p class="tw-mt-0.5 tw-text-xs tw-text-muted-foreground">
+          通过 /mock/stream 拉取 mock/stream.txt，按所选节奏以真实 SSE 送达（fetch + 流式读取 +
+          按批渲染），统计耗时并校验渲染结果。
+        </p>
+      </div>
+      <div class="tw-flex-1"></div>
+      <el-button
+        size="small"
+        :disabled="running"
+        @click="clearMessages"
+        >清空</el-button
+      >
+    </header>
+
+    <!-- 控制区 -->
+    <div
+      class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-border-b tw-border-border tw-bg-canvas tw-px-6 tw-py-2"
+    >
+      <el-button
+        size="small"
+        type="primary"
+        :loading="running"
+        :disabled="running"
+        @click="runSse"
+        >SSE 拉流回放</el-button
+      >
+      <el-select
+        v-model="speed"
+        size="small"
+        class="tw-w-44"
+        :disabled="running"
+      >
+        <el-option
+          v-for="option in speedOptions"
+          :key="option.value"
+          :label="option.label"
+          :value="option.value"
+        />
+      </el-select>
+      <el-button
+        v-if="running"
+        size="small"
+        type="danger"
+        @click="stop"
+        >停止</el-button
+      >
+
+      <span
+        v-if="running"
+        class="tw-font-mono tw-text-xs tw-text-muted-foreground"
+        >已接收 {{ progress }}<template v-if="totalEvents"> / {{ totalEvents }}</template> 条</span
+      >
+      <span
+        v-if="error"
+        class="tw-text-xs tw-text-destructive"
+        >{{ error }}</span
+      >
+    </div>
+
+    <!-- 统计 -->
+    <div class="tw-shrink-0 tw-px-6 tw-py-3">
+      <div class="tw-max-w-3xl tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-4">
+        <div class="tw-flex tw-items-center tw-gap-2">
+          <span class="tw-text-sm tw-font-medium">SSE 拉流回放</span>
+          <span
+            v-if="stats"
+            class="tw-rounded tw-bg-muted tw-px-1.5 tw-py-0.5 tw-font-mono tw-text-10px tw-text-muted-foreground"
+            >{{ stats.finished ? '已结束' : '流式中' }}</span
+          >
+        </div>
+        <dl
+          v-if="stats"
+          class="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-1 tw-text-xs md:tw-grid-cols-3"
+        >
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">事件</dt>
+            <dd class="tw-font-mono">{{ stats.events }}</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">耗时</dt>
+            <dd class="tw-font-mono">{{ stats.ms / 1000 }} s</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">每条</dt>
+            <dd class="tw-font-mono">{{ stats.perEventMs }} ms</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">组件渲染次数</dt>
+            <dd class="tw-font-mono">{{ stats.renders }}</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">块数</dt>
+            <dd class="tw-font-mono">{{ stats.blocks }}</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">文本字符</dt>
+            <dd class="tw-font-mono">{{ stats.textChars }}</dd>
+          </div>
+          <div class="tw-flex tw-justify-between">
+            <dt class="tw-text-muted-foreground">应与日志一致</dt>
+            <dd
+              class="tw-font-mono"
+              :class="stats.textChars === stats.expectedChars ? 'tw-text-green-600' : 'tw-text-destructive'"
+            >
+              {{ stats.textChars === stats.expectedChars ? '是' : `否（期望 ${stats.expectedChars}）` }}
+            </dd>
+          </div>
+        </dl>
+        <p
+          v-else
+          class="tw-mt-3 tw-text-xs tw-text-muted-foreground"
+        >
+          尚未运行
+        </p>
+      </div>
+    </div>
+
+    <!-- 渲染结果 -->
+    <div class="tw-min-h-0 tw-flex-1 tw-overflow-auto tw-bg-canvas tw-px-6 tw-py-4">
+      <div
+        v-if="messages.length === 0"
+        class="tw-mx-auto tw-max-w-3xl tw-text-xs tw-text-muted-foreground"
+      >
+        点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
+      </div>
+      <div
+        v-else
+        class="tw-mx-auto tw-max-w-3xl tw-space-y-4"
+      >
+        <ASMessageBubble
+          v-for="message in messages"
+          :key="message.id"
+          :message="message"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { defineComponent, ref, reactive, computed, nextTick } from '@/composables/vue';
+import Vue from 'vue';
+import chat from '@/store/modules/chat';
+import ASMessageBubble from '@/components/chat/ASMessageBubble.vue';
+import { AppReplyPhase } from '@/constants/app-state';
+
+/** 开发期 mock SSE（见 vue.config.js），把 mock/stream.txt 当真实事件流发送。 */
+const SSE_URL = '/mock/stream';
+/** 与 `api/session.js` 的 SSE_BATCH_MAX 保持一致，保证回放节奏与生产一致。 */
+const SSE_BATCH_MAX = 200;
+
+/**
+ * 渲染次数探针：全局 mixin 对每个组件的每次更新计数。
+ * 只在本页加载时安装（/dev/benchmark 是懒加载路由）。相对 wall-clock，它不受机器负载影响，
+ * 适合做优化前后对比；`window.__asRenderProbe` 便于在控制台查看分组件明细。
+ */
+const renderProbe = { total: 0, byComp: Object.create(null) };
+Vue.mixin({
+  updated() {
+    const name = this.$options.name || this.$options._componentTag || 'anonymous';
+    renderProbe.total += 1;
+    renderProbe.byComp[name] = (renderProbe.byComp[name] || 0) + 1;
+  },
+});
+if (typeof window !== 'undefined') window.__asRenderProbe = renderProbe;
+function resetRenderProbe() {
+  renderProbe.total = 0;
+  renderProbe.byComp = Object.create(null);
+}
+
+/** 一条事件列表应渲染出的文本量，用来判断有没有事件被丢弃。 */
+function expectedText(events) {
+  return events.filter((e) => e.type === 'TEXT_BLOCK_DELTA').reduce((sum, e) => sum + (e.delta || '').length, 0);
+}
+
+/** 从渲染结果里取实际值。 */
+function inspect(message) {
+  const blocks = message ? message.content : [];
+  return {
+    blocks: blocks.length,
+    textChars: blocks
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('').length,
+  };
+}
+
+export default defineComponent({
+  name: 'BenchmarkDevPage',
+  components: { ASMessageBubble },
+  setup() {
+    const speed = ref(0);
+    const speedOptions = [
+      { label: '全速', value: 0 },
+      { label: '10000 条/秒', value: 10000 },
+      { label: '1000 条/秒', value: 1000 },
+      { label: '100 条/秒', value: 100 },
+      { label: '真实节奏（13 条/秒）', value: 13 },
+    ];
+    const running = ref(false);
+    const progress = ref(0);
+    const totalEvents = ref(0);
+    const error = ref('');
+    const stats = ref(null);
+    let cancelled = false;
+    let controller = null;
+
+    // 页面私有的 chat 状态：直接用 chat 模块的 mutation/action，但不进全局 store，
+    // 避免影响正在打开的会话。
+    const state = reactive(chat.state());
+    const commit = (type, payload) => chat.mutations[type](state, payload);
+    const dispatch = (type, payload) => chat.actions[type]({ commit, dispatch, state }, payload);
+    const processEvents = (events) => dispatch('processEvents', { events });
+    const messages = computed(() => state.messages);
+
+    function clearMessages() {
+      if (running.value) return;
+      commit('SET_MESSAGES', []);
+      commit('SET_CURRENT_REPLY_ID', null);
+      commit('SET_PHASE', AppReplyPhase.IDLE);
+      stats.value = null;
+      progress.value = 0;
+      totalEvents.value = 0;
+      error.value = '';
+    }
+
+    function stop() {
+      cancelled = true;
+      controller?.abort();
+    }
+
+    function collect(received, ms) {
+      const message = state.messages[state.messages.length - 1] || null;
+      const got = inspect(message);
+      return {
+        events: received.length,
+        ms: Math.round(ms),
+        perEventMs: received.length ? Math.round((ms / received.length) * 100) / 100 : 0,
+        renders: renderProbe.total,
+        blocks: got.blocks,
+        textChars: got.textChars,
+        expectedChars: expectedText(received),
+        finished: Boolean(message && message.finished_at),
+      };
+    }
+
+    /**
+     * 通过 mock SSE 拉流。
+     * 读取方式与 api/session.js#streamEvents 一致（fetch + ReadableStream + 按 `data:` 行解析）。
+     */
+    async function runSse() {
+      if (running.value) return;
+      clearMessages();
+      resetRenderProbe();
+      running.value = true;
+      cancelled = false;
+      progress.value = 0;
+      const received = [];
+      const ctrl = new AbortController();
+      controller = ctrl;
+      const started = performance.now();
+      try {
+        const res = await fetch(`${SSE_URL}?speed=${speed.value}`, { signal: ctrl.signal });
+        if (!res.ok || !res.body) throw new Error(`SSE ${res.status}`);
+        totalEvents.value = Number(res.headers.get('X-Total-Events')) || 0;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let finished = false;
+        while (!cancelled && !finished) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+          const batch = [];
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            const json = line.slice(5).trim();
+            if (json) batch.push(JSON.parse(json));
+          }
+          if (batch.length === 0 || cancelled) continue;
+          // 与 openConversation 一致：同一次读取出来的事件作为一批同步处理，
+          // 并沿用 api/session.js 的 200 条/批上限。
+          for (let i = 0; i < batch.length; i += SSE_BATCH_MAX) {
+            const slice = batch.slice(i, i + SSE_BATCH_MAX);
+            received.push(...slice);
+            processEvents(slice);
+            await nextTick();
+          }
+          progress.value = received.length;
+          // mock 服务发完不回关连接（与真实 SSE 一致），这里按 REPLY_END 收尾。
+          if (batch.some((event) => event.type === 'REPLY_END')) finished = true;
+        }
+        await reader.cancel().catch(() => {});
+      } catch (e) {
+        if (!cancelled) error.value = e?.message || String(e);
+      } finally {
+        if (controller === ctrl) controller = null;
+        stats.value = collect(received, performance.now() - started);
+        running.value = false;
+      }
+    }
+
+    return {
+      speed,
+      speedOptions,
+      running,
+      progress,
+      totalEvents,
+      error,
+      stats,
+      messages,
+      clearMessages,
+      runSse,
+      stop,
+    };
+  },
+});
+</script>

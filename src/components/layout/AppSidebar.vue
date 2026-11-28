@@ -151,6 +151,7 @@ export default defineComponent({
         { to: { name: 'mcp' }, icon: 'lucide:plug', label: 'MCP' },
         { to: { name: 'skill' }, icon: 'lucide:blocks', label: '技能' },
         { to: { name: 'dev-markdown' }, icon: 'lucide:file-text', label: 'Markdown 验证' },
+        { to: { name: 'dev-benchmark' }, icon: 'lucide:gauge', label: '回放基准' },
       ],
     };
   },

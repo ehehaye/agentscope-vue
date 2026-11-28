@@ -101,6 +101,12 @@ const routes = [
         component: () => import('@/views/dev/MarkdownDevPage.vue'),
         meta: { title: 'Markdown 渲染验证' },
       },
+      {
+        path: 'dev/benchmark',
+        name: 'dev-benchmark',
+        component: () => import('@/views/dev/benchmark.vue'),
+        meta: { title: 'SSE 回放渲染基准' },
+      },
     ],
   },
   { path: '*', redirect: '/' },
