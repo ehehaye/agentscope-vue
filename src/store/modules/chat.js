@@ -192,14 +192,15 @@ export default {
 
         if (state.currentKey !== key) return;
 
-        for await (const event of sessionApi.streamEvents(sessionId, agentId, controller.signal, () => {
+        for await (const events of sessionApi.streamEvents(sessionId, agentId, controller.signal, () => {
           if (state.currentKey !== key) return;
           commit('SET_CONNECTION', AppConnectionState.READY);
           // 订阅已建立，此时才能安全触发首条消息，否则回复事件会丢
           if (pending && pending.key === key) dispatch('send', pending.content);
         })) {
           if (state.currentKey !== key) break;
-          dispatch('processEvent', { event, callbacks });
+          // 同一网络分片内的事件同步处理完，只触发一次渲染
+          dispatch('processEvents', { events, callbacks });
         }
       } catch (e) {
         if (state.currentKey !== key) return;
@@ -265,6 +266,16 @@ export default {
     },
 
     /**
+     * 处理一批 AgentEvent：在同一个同步循环里按序处理完。
+     * Vue 的调度器按微任务合并刷新，因此一批事件只渲染一次；逐条 await/yield 则每条各刷一次。
+     * @param {object} ctx
+     * @param {{ events: import('@agentscope-ai/agentscope/event').AgentEvent[], callbacks?: ChatEventCallbacks }} payload
+     */
+    processEvents({ dispatch }, { events, callbacks = {} }) {
+      for (const event of events) dispatch('processEvent', { event, callbacks });
+    },
+
+    /**
      * 处理单个 AgentEvent
      * @param {object} ctx
      * @param {{ event: import('@agentscope-ai/agentscope/event').AgentEvent, callbacks?: ChatEventCallbacks }} payload
@@ -312,11 +323,10 @@ export default {
         // 成员会并行产出不同 reply_id 的事件，不能只认 currentReplyId。
         const replyId = event.reply_id || state.currentReplyId;
         if (replyId) {
-          const nextMessages = replaceMessage(state.messages, replyId, (reply) => {
-            appendEventReactive(reply, event);
-            return { ...reply, content: reply.content.slice() };
-          });
-          commit('SET_MESSAGES', nextMessages);
+          const reply = state.messages.find((m) => m.id === replyId);
+          // 原地更新：块与消息的响应式通知由 appendEventReactive 精确发出。
+          // 不再重建消息对象与内容数组——那样每条事件都会让整条消息的组件子树重渲染。
+          if (reply) appendEventReactive(reply, event);
         }
         if (event.type === EventType.REPLY_END) {
           commit('REMOVE_ACTIVE_REPLY', event.reply_id);

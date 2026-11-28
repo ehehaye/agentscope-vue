@@ -69,6 +69,50 @@ describe('chat/processEvent 并发回复（团队 / TeamPipeline）', () => {
   });
 });
 
+describe('appendEventReactive 终态块冻结', () => {
+  const evt = (type, replyId, extra = {}) => ({
+    id: `${type}-${Math.random()}`,
+    created_at: new Date().toISOString(),
+    type,
+    reply_id: replyId,
+    ...extra,
+  });
+  const setup = () => {
+    const { state, commit } = makeContext();
+    const process = (event) => chat.actions.processEvent({ state, commit }, { event });
+    process(evt(EventType.REPLY_START, 'r1', { name: 'a' }));
+    return { state, process };
+  };
+
+  it('文本 / 思考块结束后冻结，未结束的块保持可变', () => {
+    const { state, process } = setup();
+    process(evt(EventType.TEXT_BLOCK_START, 'r1', { block_id: 't1' }));
+    process(evt(EventType.THINKING_BLOCK_START, 'r1', { block_id: 'k1' }));
+    const [text, thinking] = state.messages[0].content;
+    expect(Object.isFrozen(text)).toBe(false);
+    expect(Object.isFrozen(thinking)).toBe(false);
+
+    process(evt(EventType.TEXT_BLOCK_END, 'r1', { block_id: 't1' }));
+    expect(Object.isFrozen(text)).toBe(true);
+    expect(Object.isFrozen(thinking)).toBe(false);
+  });
+
+  it('tool_call 块不冻结（HITL 会改 state）', () => {
+    const { state, process } = setup();
+    const id = 'c1';
+    process(evt(EventType.TOOL_CALL_START, 'r1', { tool_call_id: id, tool_call_name: 'Bash' }));
+    process(evt(EventType.TOOL_CALL_END, 'r1', { tool_call_id: id }));
+    process(evt(EventType.TOOL_RESULT_START, 'r1', { tool_call_id: id, tool_call_name: 'Bash' }));
+    process(evt(EventType.TOOL_RESULT_END, 'r1', { tool_call_id: id, state: 'success' }));
+
+    const call = state.messages[0].content.find((b) => b.type === 'tool_call');
+    const result = state.messages[0].content.find((b) => b.type === 'tool_result');
+    expect(call.state).toBe('finished');
+    expect(Object.isFrozen(call)).toBe(false);
+    expect(Object.isFrozen(result)).toBe(true);
+  });
+});
+
 describe('chat/reloadMessages', () => {
   beforeEach(() => {
     sessionApi.messages.mockReset();

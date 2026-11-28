@@ -15,6 +15,8 @@ const freshlyCreated = new Set();
 
 /** 消息接口单页上限。 */
 const MESSAGES_PAGE_LIMIT = 200;
+/** SSE 单批事件数上限：限制一次同步处理（进而一次渲染）的事件量。 */
+const SSE_BATCH_MAX = 200;
 
 /**
  * 检查并消费"刚创建"标记。
@@ -98,12 +100,17 @@ export const sessionApi = {
   },
 
   /**
-   * 订阅会话的 SSE 实时事件流。
+   * 订阅会话的 SSE 实时事件流，按网络分片成批产出事件。
+   *
+   * 一批 = 一个 chunk 解析出的全部事件（超过 `SSE_BATCH_MAX` 时再切片）。调用方在一个
+   * 同步循环里处理完一批，同一批内的状态变更只会触发一次渲染；逐条 yield 会让每条事件
+   * 各占一个微任务，Vue 的调度器就在每条之间各刷一次。
+   *
    * @param {string} sessionId
    * @param {string} agentId
    * @param {AbortSignal} [signal]
    * @param {() => void} [onReady] 连接建立后（响应头到达）回调
-   * @returns {AsyncGenerator<import('@agentscope-ai/agentscope/event').AgentEvent>}
+   * @returns {AsyncGenerator<import('@agentscope-ai/agentscope/event').AgentEvent[]>}
    */
   streamEvents: async function* (sessionId, agentId, signal, onReady) {
     const res = await client.request('session.streamEvents', {
@@ -127,11 +134,16 @@ export const sessionApi = {
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
 
+        const batch = [];
         for (const line of lines) {
           if (line.startsWith('data:')) {
             const json = line.slice(5).trim();
-            if (json) yield JSON.parse(json);
+            if (json) batch.push(JSON.parse(json));
           }
+        }
+        // 单个 chunk 可能包含整段积压（追平回放），切小以限制单次同步处理的时长。
+        for (let i = 0; i < batch.length; i += SSE_BATCH_MAX) {
+          yield batch.slice(i, i + SSE_BATCH_MAX);
         }
       }
     } finally {

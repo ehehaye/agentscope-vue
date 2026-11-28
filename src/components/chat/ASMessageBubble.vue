@@ -15,7 +15,7 @@
         <template v-for="(block, index) in blocks">
           <Bubble
             v-if="block.type !== 'data'"
-            :key="index"
+            :key="blockKey(block, index)"
             :variant="isUser ? 'muted' : 'ghost'"
           >
             <ASBlock
@@ -49,7 +49,7 @@
       >
         <ASBlock
           v-for="(block, index) in dataBlocks"
-          :key="`data-${index}`"
+          :key="blockKey(block, index)"
           :block="block"
         />
       </div>
@@ -93,7 +93,7 @@
           />
         </Badge>
         <el-button
-          v-if="plainText"
+          v-if="hasText"
           type="text"
           size="mini"
           @click="copyText"
@@ -110,7 +110,7 @@
       >
         <span class="tw-font-mono tw-text-xs tw-text-muted-foreground">{{ timeText }}</span>
         <el-button
-          v-if="plainText"
+          v-if="hasText"
           type="text"
           size="mini"
           @click="copyText"
@@ -181,16 +181,17 @@ export default defineComponent({
         ((props.message.usage.input_tokens || 0) > 0 || (props.message.usage.output_tokens || 0) > 0),
     );
 
-    const plainText = computed(() =>
-      props.message.content
-        .filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n\n'),
-    );
+    // 只判断「有没有文本块」：模板里用它决定复制按钮，不能读 block.text——
+    // 否则每个文本增量都会让整个气泡重渲染。
+    const hasText = computed(() => props.message.content.some((b) => b.type === 'text'));
 
     const copied = ref(false);
     async function copyText() {
-      if (!(await copyToClipboard(plainText.value))) return;
+      const text = props.message.content
+        .filter((b) => b.type === 'text')
+        .map((b) => b.text)
+        .join('\n\n');
+      if (!(await copyToClipboard(text))) return;
       copied.value = true;
       setTimeout(() => {
         copied.value = false;
@@ -257,6 +258,12 @@ export default defineComponent({
       return result;
     }
 
+    // 块的稳定 key：索引在「中间插入新块」时会整体错位，导致整串组件重挂。
+    function blockKey(block, index) {
+      if (block.type === 'tool_call_group') return `group:${block.calls[0]?.call?.id ?? index}`;
+      return block.id ?? `index:${index}`;
+    }
+
     const blocks = computed(() => groupToolCalls(props.message.content).filter((b) => b.type !== 'data'));
     const dataBlocks = computed(() => props.message.content.filter((b) => b.type === 'data'));
     const audioBlocks = computed(() => dataBlocks.value.filter((b) => b.source?.media_type?.startsWith('audio/')));
@@ -267,12 +274,13 @@ export default defineComponent({
       timeText,
       elapsedText,
       hasUsage,
-      plainText,
+      hasText,
       copied,
       copyText,
       blocks,
       dataBlocks,
       audioBlocks,
+      blockKey,
       formatNumber,
     };
   },
