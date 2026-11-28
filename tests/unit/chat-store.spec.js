@@ -67,6 +67,14 @@ describe('chat/processEvent 并发回复（团队 / TeamPipeline）', () => {
     expect(state.messages).toHaveLength(1);
     expect(state.messages[0].content).toHaveLength(1);
   });
+
+  it('占位消息的 created_at 取事件的回复起点（进入页面时 SSE 会重放 REPLY_START）', () => {
+    const { state, commit } = makeContext();
+    const process = (event) => chat.actions.processEvent({ state, commit }, { event });
+
+    process(evt(EventType.REPLY_START, 'r1', { name: 'a', created_at: '2026-01-01T00:00:00Z' }));
+    expect(state.messages[0].created_at).toBe('2026-01-01T00:00:00Z');
+  });
 });
 
 describe('appendEventReactive 终态块冻结', () => {

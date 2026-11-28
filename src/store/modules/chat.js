@@ -311,7 +311,14 @@ export default {
         } else {
           // 新一轮回复开始，停止上一轮的实时音频播放
           callbacks.onAudioStopAll?.();
-          const msg = AssistantMsg({ id: event.reply_id, name: event.name, content: [] });
+          // 起点用事件自带的服务端时间：进入页面时 SSE 会重放本轮已产生的
+          // REPLY_START，缺省会让占位消息以「进入页面时刻」为起点，耗时统计失真。
+          const msg = AssistantMsg({
+            id: event.reply_id,
+            name: event.name,
+            content: [],
+            created_at: event.created_at,
+          });
           commit('SET_MESSAGES', [...state.messages, msg]);
           commit('SET_CURRENT_REPLY_ID', event.reply_id);
         }
