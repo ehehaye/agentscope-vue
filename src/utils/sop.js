@@ -329,6 +329,22 @@ export function getAwaitingHumanStepIndex(run) {
   return -1;
 }
 
+/**
+ * 人工验收的次数进度。
+ * 后端把 `state.steps[i].verifications` 的长度当作已消耗的尝试次数，
+ * 每条人工 / 智能体验收结论（无论通过与否）都会记入其中；
+ * 次数用尽后整轮运行失败。
+ * @returns {{ used: number, current: number, max: number } | null}
+ *   used：已记录的验收结论数；current：正在进行的第几次验收；max：max_attempts。
+ *   max_attempts 缺失或非法时返回 null。
+ */
+export function getAttemptProgress(stepState = {}, maxAttempts = 0) {
+  const max = Number(maxAttempts);
+  if (!Number.isInteger(max) || max < 1) return null;
+  const used = (stepState?.verifications ?? []).length;
+  return { used, current: Math.min(used + 1, max), max };
+}
+
 /** 返回第一个未完成步骤下标，用于运行列表摘要。 */
 export function getCurrentStepIndex(run) {
   const steps = run?.definition?.steps ?? [];

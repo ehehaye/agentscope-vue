@@ -8,6 +8,7 @@ import {
   collectStepAnchorIds,
   findStepMessageIndex,
   getAwaitingHumanStepIndex,
+  getAttemptProgress,
   getFollowingStepIndex,
   getInitialStepIndex,
   getPageCount,
@@ -244,6 +245,29 @@ describe('getAwaitingHumanStepIndex', () => {
       definition: { steps: [{ verifier: { type: 'human', question: '?' } }] },
     };
     expect(getAwaitingHumanStepIndex(run)).toBe(-1);
+  });
+});
+
+describe('getAttemptProgress', () => {
+  it('已消耗次数取 verifications 长度，当前次数加一', () => {
+    const stepState = { verifications: [{ passed: false }, { passed: false }] };
+    expect(getAttemptProgress(stepState, 3)).toEqual({ used: 2, current: 3, max: 3 });
+  });
+
+  it('verifications 缺失时视为首次验收', () => {
+    expect(getAttemptProgress({}, 3)).toEqual({ used: 0, current: 1, max: 3 });
+  });
+
+  it('当前次数不超过 max_attempts', () => {
+    const stepState = { verifications: [{ passed: false }, { passed: false }, { passed: false }] };
+    expect(getAttemptProgress(stepState, 3)).toEqual({ used: 3, current: 3, max: 3 });
+  });
+
+  it('max_attempts 缺失或非法时返回 null', () => {
+    expect(getAttemptProgress({}, 0)).toBeNull();
+    expect(getAttemptProgress({}, -1)).toBeNull();
+    expect(getAttemptProgress({}, undefined)).toBeNull();
+    expect(getAttemptProgress({}, 1.5)).toBeNull();
   });
 });
 
