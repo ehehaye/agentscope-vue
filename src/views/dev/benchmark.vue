@@ -155,7 +155,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, reactive, computed, nextTick } from '@/composables/vue';
+import { defineComponent, ref, reactive, computed, nextTick, onMounted, onUnmounted } from '@/composables/vue';
 import Vue from 'vue';
 import chat from '@/store/modules/chat';
 import ASMessageBubble from '@/components/chat/ASMessageBubble.vue';
@@ -169,12 +169,16 @@ const SSE_BATCH_MAX = 200;
 
 /**
  * 渲染次数探针：全局 mixin 对每个组件的每次更新计数。
- * 只在本页加载时安装（/dev/benchmark 是懒加载路由）。相对 wall-clock，它不受机器负载影响，
- * 适合做优化前后对比；`window.__asRenderProbe` 便于在控制台查看分组件明细。
+ * 注意 Vue.mixin 是全局注册（Vue 单例），首次进入本页后即对全应用生效且无法注销；
+ * 因此用 probeEnabled 开关把计数严格限定在本页挂载期间，其它页面只剩一次布尔判断。
+ * 相对 wall-clock，它不受机器负载影响，适合做优化前后对比；
+ * `window.__asRenderProbe` 便于在控制台查看分组件明细。
  */
 const renderProbe = { total: 0, byComp: Object.create(null) };
+let probeEnabled = false;
 Vue.mixin({
   updated() {
+    if (!probeEnabled) return;
     const name = this.$options.name || this.$options._componentTag || 'anonymous';
     renderProbe.total += 1;
     renderProbe.byComp[name] = (renderProbe.byComp[name] || 0) + 1;
@@ -230,6 +234,14 @@ export default defineComponent({
     const dispatch = (type, payload) => chat.actions[type]({ commit, dispatch, state }, payload);
     const processEvents = (events) => dispatch('processEvents', { events });
     const messages = computed(() => state.messages);
+
+    // 探针只在本页挂载期间计数（Vue.mixin 全局注册且无法注销，见 renderProbe 处说明）
+    onMounted(() => {
+      probeEnabled = true;
+    });
+    onUnmounted(() => {
+      probeEnabled = false;
+    });
 
     function clearMessages() {
       if (running.value) return;
