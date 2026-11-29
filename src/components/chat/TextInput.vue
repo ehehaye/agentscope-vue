@@ -209,6 +209,7 @@ export default defineComponent({
     });
 
     function handleKeyDown(e) {
+      if (props.phase === AppReplyPhase.STREAMING) return;
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         handleSend();
