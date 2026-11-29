@@ -13,136 +13,143 @@
       <div class="tw-flex-1"></div>
     </header>
 
-    <!-- 控制区 -->
-    <div
-      class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-border-b tw-border-border tw-bg-canvas tw-px-6 tw-py-2"
-    >
-      <el-button
-        size="small"
-        class="tw-w-auto"
-        :disabled="running"
-        @click="clearMessages"
-        >清空</el-button
-      >
-      <el-button
-        size="small"
-        type="primary"
-        class="tw-w-auto"
-        :loading="running"
-        :disabled="running"
-        @click="runSse"
-        >SSE 拉流回放</el-button
-      >
-      <el-select
-        v-model="speed"
-        size="small"
-        class="tw-w-44"
-        :disabled="running"
-      >
-        <el-option
-          v-for="option in speedOptions"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
-        />
-      </el-select>
-      <el-button
-        v-if="running"
-        size="small"
-        type="danger"
-        @click="stop"
-        >停止</el-button
-      >
-
-      <span
-        v-if="running"
-        class="tw-font-mono tw-text-xs tw-text-muted-foreground"
-        >已接收 {{ progress }}<template v-if="totalEvents"> / {{ totalEvents }}</template> 条</span
-      >
-      <span
-        v-if="error"
-        class="tw-text-xs tw-text-destructive"
-        >{{ error }}</span
-      >
-    </div>
-
-    <!-- 统计 -->
-    <div class="tw-shrink-0 tw-px-6 tw-py-3">
-      <div class="tw-max-w-3xl tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-4">
-        <div class="tw-flex tw-items-center tw-gap-2">
-          <span class="tw-text-sm tw-font-medium">SSE 拉流回放</span>
-          <span
-            v-if="stats"
-            class="tw-rounded tw-bg-muted tw-px-1.5 tw-py-0.5 tw-font-mono tw-text-10px tw-text-muted-foreground"
-            >{{ stats.finished ? '已结束' : '流式中' }}</span
-          >
-        </div>
-        <dl
-          v-if="stats"
-          class="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-1 tw-text-xs md:tw-grid-cols-3"
-        >
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">事件</dt>
-            <dd class="tw-font-mono">{{ stats.events }}</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">耗时</dt>
-            <dd class="tw-font-mono">{{ stats.ms / 1000 }} s</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">每条</dt>
-            <dd class="tw-font-mono">{{ stats.perEventMs }} ms</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">组件渲染次数</dt>
-            <dd class="tw-font-mono">{{ stats.renders }}</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">块数</dt>
-            <dd class="tw-font-mono">{{ stats.blocks }}</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">文本字符</dt>
-            <dd class="tw-font-mono">{{ stats.textChars }}</dd>
-          </div>
-          <div class="tw-flex tw-justify-between">
-            <dt class="tw-text-muted-foreground">应与日志一致</dt>
-            <dd
-              class="tw-font-mono"
-              :class="stats.textChars === stats.expectedChars ? 'tw-text-green-600' : 'tw-text-destructive'"
+    <!-- 控制 + 统计 | 渲染结果（左右布局） -->
+    <div class="tw-flex tw-min-h-0 tw-flex-1">
+      <!-- 控制 + 统计 -->
+      <div class="tw-w-96 tw-shrink-0 tw-overflow-y-auto tw-border-r tw-border-border tw-p-4">
+        <!-- 控制区 -->
+        <div class="tw-space-y-3">
+          <div class="tw-flex tw-gap-2">
+            <el-button
+              size="small"
+              type="primary"
+              :loading="running"
+              :disabled="running"
+              @click="runSse"
+              >SSE 拉流回放</el-button
             >
-              {{ stats.textChars === stats.expectedChars ? '是' : `否（期望 ${stats.expectedChars}）` }}
-            </dd>
+            <el-button
+              v-show="messages.length > 0 && !running"
+              size="small"
+              @click="clearMessages"
+              >清空</el-button
+            >
+            <el-button
+              v-show="running"
+              size="small"
+              type="danger"
+              @click="stop"
+              >停止</el-button
+            >
           </div>
-        </dl>
-        <p
-          v-else
-          class="tw-mt-3 tw-text-xs tw-text-muted-foreground"
-        >
-          尚未运行
-        </p>
-      </div>
-    </div>
+          <el-select
+            v-model="speed"
+            size="small"
+            class="tw-w-full"
+            :disabled="running"
+          >
+            <el-option
+              v-for="option in speedOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+          <div
+            v-if="error"
+            class="tw-text-xs tw-text-destructive"
+          >
+            {{ error }}
+          </div>
+        </div>
 
-    <!-- 渲染结果 -->
-    <div class="tw-flex tw-min-h-0 tw-flex-1 tw-flex-col tw-bg-canvas">
-      <div
-        v-if="messages.length === 0"
-        class="tw-flex tw-flex-1 tw-items-center tw-justify-center"
-      >
-        <div class="tw-text-xs tw-text-muted-foreground">
-          点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
+        <!-- 统计 -->
+        <div class="tw-mt-4 tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-4">
+          <div class="tw-flex tw-items-center tw-gap-2">
+            <span class="tw-text-sm tw-font-medium">SSE 拉流回放</span>
+            <span
+              v-if="stats"
+              class="tw-rounded tw-bg-muted tw-px-1.5 tw-py-0.5 tw-font-mono tw-text-10px tw-text-muted-foreground"
+              >{{ stats.finished ? '已结束' : running ? '流式中' : '已停止' }}</span
+            >
+          </div>
+          <dl
+            v-if="stats"
+            class="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-1 tw-text-xs md:tw-grid-cols-3"
+          >
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">事件</dt>
+              <dd class="tw-font-mono">{{ stats.events }}</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">耗时</dt>
+              <dd class="tw-font-mono">{{ stats.ms / 1000 }} s</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">每条</dt>
+              <dd class="tw-font-mono">{{ stats.perEventMs }} ms</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">渲染次数</dt>
+              <dd class="tw-font-mono">{{ stats.renders }}</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">块数</dt>
+              <dd class="tw-font-mono">{{ stats.blocks }}</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">文本字符</dt>
+              <dd class="tw-font-mono">{{ stats.textChars }}</dd>
+            </div>
+            <div class="tw-flex tw-justify-between">
+              <dt class="tw-text-muted-foreground">日志一致</dt>
+              <dd
+                class="tw-font-mono"
+                :class="stats.textChars === stats.expectedChars ? 'tw-text-green-600' : 'tw-text-destructive'"
+              >
+                {{ stats.textChars === stats.expectedChars ? '是' : `否（期望 ${stats.expectedChars}）` }}
+              </dd>
+            </div>
+          </dl>
+          <p
+            v-else
+            class="tw-mt-3 tw-text-xs tw-text-muted-foreground"
+          >
+            尚未运行
+          </p>
+        </div>
+
+        <!-- 运行状态：放在统计下方，出现/消失时不影响上方内容 -->
+        <div class="tw-mt-4 tw-space-y-2">
+          <div
+            v-if="running"
+            class="tw-font-mono tw-text-xs tw-text-muted-foreground"
+          >
+            已接收 {{ progress }}<template v-if="totalEvents"> / {{ totalEvents }}</template> 条
+          </div>
         </div>
       </div>
-      <MessageScroller v-else>
-        <div class="tw-mx-auto tw-w-full tw-max-w-3xl tw-space-y-4">
-          <ASMessageBubble
-            v-for="message in messages"
-            :key="message.id"
-            :message="message"
-          />
+
+      <!-- 渲染结果 -->
+      <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-bg-canvas">
+        <div
+          v-if="messages.length === 0"
+          class="tw-flex tw-flex-1 tw-items-center tw-justify-center"
+        >
+          <div class="tw-text-xs tw-text-muted-foreground">
+            点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
+          </div>
         </div>
-      </MessageScroller>
+        <MessageScroller v-else>
+          <div class="tw-mx-auto tw-w-full tw-max-w-3xl tw-space-y-4">
+            <ASMessageBubble
+              v-for="message in messages"
+              :key="message.id"
+              :message="message"
+            />
+          </div>
+        </MessageScroller>
+      </div>
     </div>
   </div>
 </template>
@@ -300,6 +307,8 @@ export default defineComponent({
             await nextTick();
           }
           progress.value = received.length;
+          // 流式过程中实时刷新统计，面板不再显示「尚未运行」；结束后在 finally 里做最终统计。
+          stats.value = collect(received, performance.now() - started);
           // mock 服务发完不回关连接（与真实 SSE 一致），这里按 REPLY_END 收尾。
           if (batch.some((event) => event.type === 'REPLY_END')) finished = true;
         }
