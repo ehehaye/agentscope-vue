@@ -19,7 +19,6 @@
     </div>
     <MessageScroller
       v-else
-      :items-length="msgs.length"
       class="tw-flex-1"
     >
       <div

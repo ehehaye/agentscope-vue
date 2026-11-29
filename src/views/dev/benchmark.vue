@@ -11,12 +11,6 @@
         </p>
       </div>
       <div class="tw-flex-1"></div>
-      <el-button
-        size="small"
-        :disabled="running"
-        @click="clearMessages"
-        >清空</el-button
-      >
     </header>
 
     <!-- 控制区 -->
@@ -25,7 +19,15 @@
     >
       <el-button
         size="small"
+        class="tw-w-auto"
+        :disabled="running"
+        @click="clearMessages"
+        >清空</el-button
+      >
+      <el-button
+        size="small"
         type="primary"
+        class="tw-w-auto"
         :loading="running"
         :disabled="running"
         @click="runSse"
@@ -123,23 +125,24 @@
     </div>
 
     <!-- 渲染结果 -->
-    <div class="tw-min-h-0 tw-flex-1 tw-overflow-auto tw-bg-canvas tw-px-6 tw-py-4">
+    <div class="tw-flex tw-min-h-0 tw-flex-1 tw-flex-col tw-bg-canvas">
       <div
         v-if="messages.length === 0"
-        class="tw-mx-auto tw-max-w-3xl tw-text-xs tw-text-muted-foreground"
+        class="tw-flex tw-flex-1 tw-items-center tw-justify-center"
       >
-        点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
+        <div class="tw-text-xs tw-text-muted-foreground">
+          点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
+        </div>
       </div>
-      <div
-        v-else
-        class="tw-mx-auto tw-max-w-3xl tw-space-y-4"
-      >
-        <ASMessageBubble
-          v-for="message in messages"
-          :key="message.id"
-          :message="message"
-        />
-      </div>
+      <MessageScroller v-else>
+        <div class="tw-mx-auto tw-w-full tw-max-w-3xl tw-space-y-4">
+          <ASMessageBubble
+            v-for="message in messages"
+            :key="message.id"
+            :message="message"
+          />
+        </div>
+      </MessageScroller>
     </div>
   </div>
 </template>
@@ -149,6 +152,7 @@ import { defineComponent, ref, reactive, computed, nextTick } from '@/composable
 import Vue from 'vue';
 import chat from '@/store/modules/chat';
 import ASMessageBubble from '@/components/chat/ASMessageBubble.vue';
+import MessageScroller from '@/components/chat/MessageScroller.vue';
 import { AppReplyPhase } from '@/constants/app-state';
 
 /** 开发期 mock SSE（见 vue.config.js），把 mock/stream.txt 当真实事件流发送。 */
@@ -194,7 +198,7 @@ function inspect(message) {
 
 export default defineComponent({
   name: 'BenchmarkDevPage',
-  components: { ASMessageBubble },
+  components: { ASMessageBubble, MessageScroller },
   setup() {
     const speed = ref(0);
     const speedOptions = [

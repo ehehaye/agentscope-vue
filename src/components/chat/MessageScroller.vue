@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, watch, nextTick, onMounted, onUnmounted } from '@/composables/vue';
+import { defineComponent, ref, onMounted, onUnmounted } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import Scrollbar from '@/components/ui/Scrollbar.vue';
 
@@ -39,9 +39,8 @@ import Scrollbar from '@/components/ui/Scrollbar.vue';
  *  1) 自动滚底：内容变化时，若用户未主动上翻，则滚到最底（尊重 autoScroll 开关）。
  *  2) 手动回底：用户上翻后出现浮层按钮，点击立即回到底部。
  *
- * 三个触发源（覆盖不同层的「内容变多」）：
- *  - itemsLength 变化 → 新消息出现（消息数量增加）
- *  - MutationObserver → 同一消息内部内容增长（流式 token、tool_call 块追加等）
+ * 两个触发源（覆盖不同层的「内容变多」）：
+ *  - MutationObserver → 消息增删与同一消息内部内容增长（流式 token、tool_call 块追加等）
  *  - ResizeObserver   → 容器尺寸变化（底部卡片推挤等）
  */
 export default defineComponent({
@@ -50,8 +49,6 @@ export default defineComponent({
   props: {
     /** 是否开启自动滚动；关闭后仅在用户点击按钮时回到底部 */
     autoScroll: { type: Boolean, default: true },
-    /** 消息条数，用于感知「新消息出现」 */
-    itemsLength: { type: Number, default: 0 },
   },
   setup(props) {
     // 模板 ref，指向 el-scrollbar 组件实例（通过它拿到内部的 wrap / view 元素）
@@ -59,8 +56,12 @@ export default defineComponent({
     // 控制「回到底部」按钮显隐
     const showScrollButton = ref(false);
 
-    // 用户是否主动上翻：true 时内容增长不强制拉底，避免打断历史阅读
+    // 用户是否主动上翻：true 时内容增长不强制拉底，避免打断历史阅读。
+    // 只按「scrollTop 变小」判定（见 onScroll），不能用「离底部超过阈值」判定：
+    // 流式时内容增长会跑到滚动写入前面，阈值判定会把程序滚底误判成用户上翻，
     let userScrolledUp = false;
+    // 上一次的 scrollTop，用于在 onScroll 里判断滚动方向
+    let lastScrollTop = 0;
     // 缓存 el-scrollbar 内部的滚动容器（真正产生 scroll 事件的元素）：
     // 滚动监听与尺寸监听都挂在此元素上
     let wrapEl = null;
@@ -100,26 +101,22 @@ export default defineComponent({
       });
     }
 
-    // 用户滚动时刷新「上翻」标记与浮层按钮显隐
+    // 用户滚动时刷新「上翻」标记与浮层按钮显隐。
+    // 方向判定：scrollTop 变小 = 用户主动上翻；变大（含程序滚底）不算。
+    // 仅在真正回到接近底部时才解除上翻标记。
     function onScroll() {
       if (!wrapEl) return;
+      const top = wrapEl.scrollTop;
+      const delta = top - lastScrollTop;
+      lastScrollTop = top;
       const nearBottom = isNearBottom();
-      userScrolledUp = !nearBottom;
-      showScrollButton.value = userScrolledUp;
+      if (delta < 0) {
+        userScrolledUp = true;
+      } else if (nearBottom) {
+        userScrolledUp = false;
+      }
+      showScrollButton.value = !nearBottom;
     }
-
-    // 触发源一：消息数量变化（新消息出现）→ 强制拉到底，不管用户是否在往上翻。
-    // nextTick 等 Vue 把新消息的 DOM 渲染完成后再滚动，避免滚到旧高度。
-    watch(
-      () => props.itemsLength,
-      (newVal, oldVal) => {
-        if (!props.autoScroll) return;
-        if (newVal <= oldVal) return;
-        nextTick(() => {
-          scrollToBottom();
-        });
-      },
-    );
 
     // el-scrollbar 不对外暴露 @scroll，滚动监听与尺寸监听需手动绑定到内部 wrap
     // 内容增长（流式 token / tool_call 块追加 / 图片加载等）通过 MutationObserver 捕获
