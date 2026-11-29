@@ -93,4 +93,64 @@ describe('useSopRuns', () => {
     expect(wrapper.vm.total).toBe(2);
     wrapper.destroy();
   });
+
+  it('有未结束的运行记录时静默轮询，全部结束后停止', async () => {
+    jest.useFakeTimers();
+    try {
+      sopApi.listRuns.mockResolvedValue({ runs: makeRuns(3) });
+      const wrapper = mountRuns();
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(1);
+
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+      expect(wrapper.vm.loading).toBe(false);
+
+      const finished = makeRuns(3).map((run) => ({
+        ...run,
+        state: { ...run.state, phase: 'completed' },
+      }));
+      sopApi.listRuns.mockResolvedValue({ runs: finished });
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(3);
+
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(3);
+      wrapper.destroy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('轮询拉取异常时结束定时器，后续成功刷新后恢复', async () => {
+    jest.useFakeTimers();
+    try {
+      const wrapper = mountRuns();
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(1);
+
+      sopApi.listRuns.mockRejectedValue(new Error('network down'));
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+      expect(wrapper.vm.error).toBeTruthy();
+
+      // 异常后不再续排轮询
+      await jest.advanceTimersByTimeAsync(10000);
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(2);
+
+      // 任意成功的刷新（手动 refetch / 查询 / 发起）重新拉起轮询
+      sopApi.listRuns.mockResolvedValue({ runs: makeRuns(3) });
+      await wrapper.vm.refetch();
+      await jest.advanceTimersByTimeAsync(2500);
+      await flushPromises();
+      expect(sopApi.listRuns).toHaveBeenCalledTimes(4);
+
+      wrapper.destroy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

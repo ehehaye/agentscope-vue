@@ -4,10 +4,11 @@ import {
   validateSopForm,
   buildSopData,
   collectRunSessions,
-  buildRunExportSections,
+  buildRunSubmissionSections,
   collectStepAnchorIds,
   findStepMessageIndex,
   getAwaitingHumanStepIndex,
+  getAttemptProgress,
   getFollowingStepIndex,
   getInitialStepIndex,
   getPageCount,
@@ -186,30 +187,33 @@ describe('collectRunSessions', () => {
   });
 });
 
-describe('buildRunExportSections', () => {
-  const entries = [
-    { session_key: 'writer', roles: ['执行者'] },
-    { session_key: 'reviewer', roles: ['验证者'] },
-  ];
-
-  it('每个会话前插入会话标签，空会话被跳过', () => {
-    const messagesByKey = {
-      writer: [
-        { role: 'user', content: [{ type: 'text', text: '写一篇' }] },
-        { role: 'assistant', content: [{ type: 'text', text: '## 初稿' }] },
-      ],
-      reviewer: [{ role: 'assistant', content: [{ type: 'tool_call', name: 'bash' }] }],
+describe('buildRunSubmissionSections', () => {
+  it('每个有交付内容的步骤生成一个段落，标签带步骤名', () => {
+    const run = {
+      definition: {
+        steps: [{ subject: '撰写初稿' }, { subject: '  ' }, { subject: '审核定稿' }],
+      },
+      state: {
+        steps: [
+          {
+            submission: [
+              { type: 'text', text: '# 初稿' },
+              { type: 'text', text: '第二段' },
+            ],
+          },
+          { submission: [{ type: 'text', text: '   ' }] },
+          {},
+        ],
+      },
     };
 
-    expect(buildRunExportSections(entries, messagesByKey)).toEqual([
-      { label: '会话 · writer（执行者）', content: '', format: 'text' },
-      { label: '用户', content: '写一篇', format: 'text' },
-      { label: '助手', content: '## 初稿', format: 'markdown' },
+    expect(buildRunSubmissionSections(run)).toEqual([
+      { label: '第 1 步 · 撰写初稿', content: '# 初稿\n第二段', format: 'markdown' },
     ]);
   });
 
-  it('没有可导出内容时返回空数组', () => {
-    expect(buildRunExportSections(entries, {})).toEqual([]);
+  it('没有交付内容时返回空数组', () => {
+    expect(buildRunSubmissionSections({})).toEqual([]);
   });
 });
 
@@ -244,6 +248,29 @@ describe('getAwaitingHumanStepIndex', () => {
       definition: { steps: [{ verifier: { type: 'human', question: '?' } }] },
     };
     expect(getAwaitingHumanStepIndex(run)).toBe(-1);
+  });
+});
+
+describe('getAttemptProgress', () => {
+  it('已消耗次数取 verifications 长度，当前次数加一', () => {
+    const stepState = { verifications: [{ passed: false }, { passed: false }] };
+    expect(getAttemptProgress(stepState, 3)).toEqual({ used: 2, current: 3, max: 3 });
+  });
+
+  it('verifications 缺失时视为首次验收', () => {
+    expect(getAttemptProgress({}, 3)).toEqual({ used: 0, current: 1, max: 3 });
+  });
+
+  it('当前次数不超过 max_attempts', () => {
+    const stepState = { verifications: [{ passed: false }, { passed: false }, { passed: false }] };
+    expect(getAttemptProgress(stepState, 3)).toEqual({ used: 3, current: 3, max: 3 });
+  });
+
+  it('max_attempts 缺失或非法时返回 null', () => {
+    expect(getAttemptProgress({}, 0)).toBeNull();
+    expect(getAttemptProgress({}, -1)).toBeNull();
+    expect(getAttemptProgress({}, undefined)).toBeNull();
+    expect(getAttemptProgress({}, 1.5)).toBeNull();
   });
 });
 

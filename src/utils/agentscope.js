@@ -3,30 +3,81 @@ import { appendEvent } from '@agentscope-ai/agentscope/message';
 import { SdkBlockType, SdkMessageRole, SdkToolCallState } from '@/constants/protocol';
 
 /**
- * 包装 SDK 的 appendEvent：暴力把 msg.content 下每个 block 的所有 ownKeys
- * 重新走 Vue.set 登记，让任何"已存在的 key 但没 setter 的延后赋值"也具备响应式。
+ * 各类块的终态判定。SDK 在块到达终态后不再写它（见 `appendEvent` 各分支），可以冻结。
+ * `tool_call` 例外：`REQUIRE_USER_CONFIRM` / `USER_CONFIRM_RESULT` / `TOOL_RESULT_END`
+ * 都会改它的 `state`，且 HITL 续跑会复用同一条消息，不能冻结。
+ */
+const TERMINAL_BY_TYPE = {
+  text: (b) => !!b.finished_at,
+  thinking: (b) => !!b.finished_at,
+  data: (b) => !!b.finished_at,
+  tool_result: (b) => !!b.finished_at,
+  hint: () => true,
+};
+
+/** 事件负载里可能出现的块 id；各事件类型字段不同，统一收集一份，避免逐类型枚举。 */
+function collectBlockIds(event) {
+  const ids = new Set();
+  const add = (id) => {
+    if (id) ids.add(id);
+  };
+  add(event.block_id);
+  add(event.tool_call_id);
+  for (const tc of event.tool_calls || []) add(tc?.id);
+  for (const r of event.confirm_results || []) add(r?.tool_call?.id);
+  for (const r of event.execution_results || []) add(r?.id);
+  return ids;
+}
+
+/**
+ * 补齐对象上「新增但非响应式」的 own key：没有 getter 说明该键是直接赋值加上的
+ * （如 REPLY_END 的 finished_reason），Vue 2 不会观察到它。
+ */
+function ensureReactiveKeys(obj) {
+  for (const key of Object.keys(obj)) {
+    const desc = Object.getOwnPropertyDescriptor(obj, key);
+    if (!desc || desc.get || !desc.configurable) continue;
+    const value = obj[key];
+    delete obj[key];
+    set(obj, key, value);
+  }
+}
+
+/**
+ * 包装 SDK 的 appendEvent，并只对本次事件真正影响到的对象补响应式登记。
  *
- * 实现：appendEvent 跑完之后，遍历 msg.content 每个 block，对每个 own key
- *       先 delete 再 Vue.set。delete 让 Vue.set 走"新 key"分支（defineReactive），
- *       强制 Vue 2 重新装 reactive getter/setter。
+ * 为什么只登记「新增的 key」：Vue 2 的 dependArray 让所有读取 content 数组的 computed
+ * 依赖**每个块**的 ob.dep，对已有 key 做 delete + Vue.set 会让整条消息重渲染。SDK 的
+ * 直接赋值能命中已有 setter（块随 push 被 observe），只有它新加的字段
+ * （finished_at / state / metadata / suggested_rules 等）需要登记。
  *
- * 适用范围：THINKING/TEXT/DATA/TOOL_CALL/TOOL_RESULT_*_END 给 block 补 finished_at；
- *           REQUIRE_USER_CONFIRM 给 tool_call 补 suggested_rules；
- *           TOOL_RESULT_END 给 tool_result 补 state/metadata/finished_at 等延后字段；
- *           以及 SDK 未来新增的任何延后赋值字段，无需枚举、无需 diff。
+ * 终态块登记完成后被冻结，之后不再参与任何登记；因冻结后写入会抛错，`tool_call`
+ * 这类仍可能被写的块不冻结。
  */
 export function appendEventReactive(msg, event) {
-  appendEvent(msg, event);
-
-  for (const block of msg.content) {
-    if (!block || typeof block !== 'object') continue;
-    const keys = Object.keys(block);
-    const snapshot = keys.map((k) => [k, block[k]]);
-    for (let i = 0; i < keys.length; i++) delete block[keys[i]];
-    for (let i = 0; i < snapshot.length; i++) {
-      set(block, snapshot[i][0], snapshot[i][1]);
+  const appendedFrom = msg.content.length;
+  const ids = collectBlockIds(event);
+  // 事件前先记下可能被改到的块：事件后只对这些块补登记。
+  const tracked = [];
+  if (ids.size > 0) {
+    for (const block of msg.content) {
+      if (block && ids.has(block.id)) tracked.push(block);
     }
   }
+
+  appendEvent(msg, event);
+
+  // 新追加的块随 push 已被 observe；仍过一遍，未 observe 时补上。
+  const touched = msg.content.slice(appendedFrom).concat(tracked);
+  for (const block of touched) ensureReactiveKeys(block);
+
+  for (const block of touched) {
+    const isTerminal = block && TERMINAL_BY_TYPE[block.type];
+    if (isTerminal && !Object.isFrozen(block) && isTerminal(block)) Object.freeze(block);
+  }
+
+  // 消息本身也是原地更新（不再整体替换），新加的字段同样要补登记。
+  ensureReactiveKeys(msg);
 
   return msg;
 }

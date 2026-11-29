@@ -144,9 +144,9 @@
         </div>
 
         <SopVerdictBar
-          v-show="showVerdictBar"
+          v-if="showVerdictBar"
           :question="activeStep?.definition.verifier?.question"
-          v-model="verdictMessage"
+          :attempts="attemptProgress"
           :submitting="submittingVerdict"
           :error="verdictError"
           @submit="handleVerdict"
@@ -175,9 +175,11 @@ import {
   collectRunSessions,
   collectStepAnchorIds,
   flattenTextBlocks,
+  getAttemptProgress,
   getAwaitingHumanStepIndex,
   getFollowingStepIndex,
   getInitialStepIndex,
+  isActiveRun,
   resolveRunSopId,
 } from '@/utils/sop';
 
@@ -213,7 +215,6 @@ export default defineComponent({
     const run = ref(null);
     const loading = ref(false);
     const error = ref('');
-    const verdictMessage = ref('');
     const verdictError = ref('');
     const submittingVerdict = ref(false);
 
@@ -261,9 +262,12 @@ export default defineComponent({
     const activeStep = computed(() => stepItems.value[activeStepIndex.value] || null);
     const activeSessionKey = computed(() => stepSessions.value[activeStepIndex.value] || '');
     const sessionEntries = computed(() => collectRunSessions(run.value));
-    const canRefresh = computed(() => ['pending', 'running', 'awaiting'].includes(run.value?.state?.phase));
+    const canRefresh = computed(() => isActiveRun(run.value));
     const followingIndex = computed(() => getFollowingStepIndex(stepPhases.value));
     const showVerdictBar = computed(() => awaitingHumanIndex.value === activeStepIndex.value);
+    const attemptProgress = computed(() =>
+      getAttemptProgress(activeStep.value?.state, activeStep.value?.definition?.max_attempts),
+    );
 
     const inputsText = computed(() => {
       const inputs = run.value?.state?.inputs ?? [];
@@ -302,8 +306,9 @@ export default defineComponent({
       if (tab === 'session') requestFocus(activeStepIndex.value);
     }
 
-    // 切换步骤时交付区回到顶部，避免停留在上一步的滚动位置。
+    // 切换步骤时交付区回到顶部，避免停留在上一步的滚动位置；同时清掉上一步残留的验收报错。
     watch(activeStepIndex, () => {
+      verdictError.value = '';
       nextTick(() => {
         // Scrollbar 的内部滚动容器是 wrap，重置后同步重算滚动条尺寸。
         const wrap = deliveryRef.value?.$refs?.wrap;
@@ -389,7 +394,6 @@ export default defineComponent({
           activeStepIndex.value = 0;
           tabsByStep.value = {};
           focusRequest.value = null;
-          verdictMessage.value = '';
           verdictError.value = '';
         }
         startPolling();
@@ -399,13 +403,8 @@ export default defineComponent({
 
     onUnmounted(clearTimer);
 
-    async function handleVerdict(passed) {
+    async function handleVerdict({ passed, message = '' } = {}) {
       if (awaitingHumanIndex.value < 0 || submittingVerdict.value) return;
-      const message = verdictMessage.value.trim();
-      if (!passed && !message) {
-        verdictError.value = '驳回时必须填写原因';
-        return;
-      }
       verdictError.value = '';
       submittingVerdict.value = true;
       // 让仍在途中的轮询响应失效，避免用旧状态覆盖验收结果。
@@ -417,7 +416,6 @@ export default defineComponent({
           message,
         });
         run.value = updated;
-        verdictMessage.value = '';
         if (shouldPoll()) {
           clearTimer();
           pollTimer = setTimeout(poll, POLL_INTERVAL_MS);
@@ -463,10 +461,10 @@ export default defineComponent({
       stepItems,
       canRefresh,
       showVerdictBar,
+      attemptProgress,
       focusRequest,
       deliveryRef,
       awaitingHumanIndex,
-      verdictMessage,
       verdictError,
       submittingVerdict,
       inputsText,

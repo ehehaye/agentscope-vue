@@ -25,7 +25,7 @@ pnpm format           # prettier --write
 pnpm format:check
 ```
 
-- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 20 个 suite / 183 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
+- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 21 个 suite / 200 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
 - ESLint：`.eslintrc.js` 只启用 `no-unused-vars`（`^_` 开头的变量/参数豁免）并借 `plugin:vue/base` 解析 `.vue` 的 `<script>`；**不启用任何样式/模板规则**，格式交给 Prettier。
 - Prettier：`printWidth 120`、单引号、`singleAttributePerLine`，改完代码跑 `pnpm format:check`。
 
@@ -39,6 +39,7 @@ pnpm format:check
 - `src/components/` — 业务组件（`chat/exports/panel/dialog/drawer/form/md/sop/...`）；`src/views/` — 页面；`src/lib/` — `toast`、工具；`src/utils/` — 纯函数（`ast/html/common/agentscope/sop/streamingAudio/export/word/file`）。
 - `src/components/md/` — Markdown 渲染层：`MarkdownRenderer.vue`（`marked` + `highlight.js` + `remend` + `htmlparser2` 生成 AST）→ `NodeRenderer.vue` / `TextNodeRenderer.vue` 递归渲染；`marked.js` 集中 marked renderer/lexer 配置，`render.js` 提供「md → 消毒 HTML」共享入口；`registry.js` 注册代码块/标签自定义组件（`registerCodeBlockComp` / `registerTagComp`，可选 `toDocx` 参与 Word 导出）；`diff.js` 做块级增量解析（流式从 O(n²) 降到 O(n)）。内部验证页 `src/views/dev/MarkdownDevPage.vue`（`/dev/markdown`）。
 - `src/components/exports/` — 导出入口：`ExportButton.vue` 按 `type` 分发（默认 `word`，可选 `pdf`）到 `ExportWordButton.vue`（会话消息 → docx）与 `ExportPdfButton.vue`（区域打印/PDF）。Word 管线分两层：`utils/export.js` 负责会话语义（角色标签、用户纯文本），`utils/word.js` 是通用 Markdown/HTML AST → docx 转换器（`docx` 按需懒加载），两者不互相耦合。
+- `src/views/dev/` — 内部验证页：`MarkdownDevPage.vue`（`/dev/markdown`，Markdown 渲染）与 `benchmark.vue`（`/dev/benchmark`，SSE 回放基准）。基准页经 devServer 中间件 `/mock/stream`（`vue.config.js`）回放 `mock/stream.txt`，统计耗时与组件更新次数（`window.__asRenderProbe`），用于 SSE 渲染优化的同机前后对比；数据与实测记录见 README「开发期性能基准：SSE 回放」。
 - `src/polyfills/` — 旧浏览器补齐 `AbortSignal` 等，`main.js` 首行引入。
 
 ## Conventions
@@ -49,18 +50,19 @@ pnpm format:check
 - 样式：Tailwind 类加 `tw-`，设计令牌用 `--as-` 变量（定义在 `src/styles/index.css`）。
 - `webpack 4` 限制在 `vue.config.js` 里以 alias / `transpileDependencies` 绕过（`@agentscope-ai/agentscope/event|message`、`htmlparser2`、`remend`）；新增 ESM-only 依赖需同步处理 alias 与 `jest.config.js` 的 `moduleNameMapper`/`transformIgnorePatterns`。
 - 工具结果监听：`useMessages(..., { tools: { [toolName]: (tool) => {}, '*': fallback } })`，在 `TOOL_RESULT_END` 后按工具名分发；`tool = { name, input, output }` 由 `src/utils/agentscope.js#findToolBlocks` 反查，分发逻辑在 `store/modules/chat.js#processEvent`。
+- SSE 渲染：`src/api/session.js#streamEvents` 按网络分片产出事件数组（每批 ≤ `SSE_BATCH_MAX` = 200），`store/modules/chat.js#processEvents` 整批同步处理，同一批只触发一次渲染；不要退回逐条事件渲染，改动后用 `/dev/benchmark` 做前后对比。
 - 导出：Markdown → docx 统一走 `src/utils/word.js`（通用，不含角色/消息语义）；会话级语义（角色标签、用户纯文本、连续同角色合并）放 `src/utils/export.js#buildExportSections`；按钮与排版原语在 `src/components/exports/`。新增可导出的 Markdown 自定义节点时，在 `registry.js` 的注册项里提供 `toDocx(props, ctx)` 即可。
 
 ## Docs
 
 - 仓库内：`docs/API.md`（直连清单）、`docs/API-java-proxy.md`（Java 中转映射，含 SSE/multipart/下载备注）、`docs/STRUCTURE.md`（↔ 官方 React 结构对照）、`docs/DATA-FLOW.md`（以 chat 会话为例的端到端数据流）、`docs/EXPORT_FLOW.md`（会话 / Markdown → Word 导出的端到端数据流）。
 - **AgentScope 官方文档（查阅资料）**：[`https://docs.agentscope.io/llms.txt`](https://docs.agentscope.io/llms.txt) —— LLM 友好的文档总索引，进入后按 `/_llms/*` 索引逐级下钻到具体页面。需确认后端行为、协议语义、SDK API 时优先查它。
-  - 版本化入口：`https://docs.agentscope.io/zh/versions/<version>`；该 `<version>` 取自 `package.json` 的 `version`——它代表**本项目实现/对齐到的 AgentScope 版本**（当前 2.0.9），`AppSidebar.vue` 据此链接到对应版本文档。
+  - 版本化入口：`https://docs.agentscope.io/zh/versions/<version>`；该 `<version>` 取自 `package.json` 的 `version`——它代表**本项目实现/对齐到的 AgentScope 版本**（当前 2.0.10），`AppSidebar.vue` 据此链接到对应版本文档。
   - 新项目用 `/stable/`；不要混用 AgentScope 1.x 与 2.x API；引用安装/示例代码时标明版本。
 
 ## Notes
 
 - CDN 引入：由 `webpack-cdn-plugin` 接管（清单在 `vue.config.js#CDN_MODULES`），版本从本地 `node_modules` 读取后拼 `registry.npmmirror.com` URL，并自动生成 externals、注入 `index.html`；仅在 `VUE_APP_USE_CDN=true` 的生产构建启用。`highlight.js/lib/common` 的子路径导入需单独补一条 externals 映射。
-- 版本号：`package.json` 的 `version` 代表**本项目实现/对齐到的 AgentScope 版本**（非本 UI 自身版本），是唯一来源；`AppSidebar.vue` 直接 import 并链接到 `https://docs.agentscope.io/zh/versions/<version>`（当前 2.0.9），跟进新 AgentScope 版本时同步升级。
+- 版本号：`package.json` 的 `version` 代表**本项目实现/对齐到的 AgentScope 版本**（非本 UI 自身版本），是唯一来源；`AppSidebar.vue` 直接 import 并链接到 `https://docs.agentscope.io/zh/versions/<version>`（当前 2.0.10），跟进新 AgentScope 版本时同步升级。
 - Markdown 渲染：流式消息统一走 `src/components/md/`（见 Architecture）。拼接后的 HTML 必须整体经 DOMPurify 消毒一次（如 `md/diff.js`、`src/views/mcp/HubPanel.vue` 的 readme），不要拆分 sanitize。
 - Markdown 导出：`utils/word.js` 复用 `md/render.js` 的消毒 HTML 与 `registry.js` 的节点匹配规则（`data-lang` / `tagName`），因此新增自定义节点只需在注册处补 `toDocx`；`docx` 依赖必须保持按需 `import()`，避免进入首屏包。

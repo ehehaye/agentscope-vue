@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const { codeInspectorPlugin } = require('code-inspector-plugin');
 const WebpackCdnPlugin = require('webpack-cdn-plugin');
@@ -59,6 +60,67 @@ const DEV_PROXY = {
   },
 };
 
+/**
+ * 开发期 mock SSE：把 mock/stream.txt 当作真实事件流发出去。
+ *
+ * 用于 /dev/benchmark 验证「客户端通过 SSE 接收」的整条链路（fetch + 流式读取 + 逐条渲染）。
+ * 查询参数 `speed`：每秒事件数；`0`（默认）表示全速分块发送，`13` 接近该日志的真实速率。
+ * 发送完保持连接不关闭（与真实 SSE 一致），由客户端 abort。
+ */
+function createMockSseHandler() {
+  return (req, res) => {
+    let text;
+    try {
+      text = fs.readFileSync(path.resolve(__dirname, 'mock/stream.txt'), 'utf8');
+    } catch {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: 'mock/stream.txt 不存在' }));
+      return;
+    }
+
+    // 日志可能是 CRLF（Windows 抓包），按空行分帧时要把 \r 一起吃掉，否则整份文件会被当成 1 帧。
+    // 帧里还混有 `:heartbeat` 注释帧，只统计事件帧作为总数。
+    const frames = text.split(/\r?\n\r?\n/).filter((frame) => frame.trim());
+    const total = frames.filter((frame) => frame.trimStart().startsWith('data:')).length;
+    const speed = Math.max(0, Number(req.query.speed) || 0);
+    // 每条事件挂一个 setTimeout 会受最小定时器粒度影响（实测只有目标的 1/3），
+    // 改成固定 20ms 节拍、每拍发 batch 条，速率才和 speed 对得上。
+    const batch = speed > 0 ? Math.max(1, Math.round(speed / 50)) : 200;
+    const interval = speed > 0 ? Math.max(1, (batch / speed) * 1000) : 0;
+
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+      // 客户端用它显示进度分母（真实 SSE 没有这个头，仅用于基准页）
+      'X-Total-Events': String(total),
+    });
+    if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+    let index = 0;
+    let timer = null;
+    const stop = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    };
+
+    const writeNext = () => {
+      if (res.writableEnded || res.destroyed) return stop();
+      for (const end = Math.min(index + batch, frames.length); index < end; index++) {
+        res.write(`${frames[index]}\n\n`);
+      }
+      if (index < frames.length) {
+        timer = setTimeout(writeNext, interval);
+      }
+    };
+
+    req.on('close', stop);
+    writeNext();
+  };
+}
+
 module.exports = {
   publicPath,
   outputDir: 'dist',
@@ -74,6 +136,9 @@ module.exports = {
     port: 5173,
     host: '0.0.0.0',
     proxy: DEV_PROXY,
+    before(app) {
+      app.get('/mock/stream', createMockSseHandler());
+    },
   },
   chainWebpack(config) {
     config.module

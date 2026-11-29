@@ -2,7 +2,6 @@
  * SOP 相关的纯函数工具：表单模型、校验、提交数据构造与运行记录解析。
  * 不依赖 Vue，便于单测（见 tests/unit/sop.spec.js）。
  */
-import { buildExportSections } from '@/utils/export';
 
 export const SOP_PHASE_LABELS = {
   pending: '等待开始',
@@ -16,6 +15,14 @@ export const SOP_WORKSPACE_GRAIN_LABELS = {
   run: '整个运行共用一个工作区',
   per_session_key: '每个会话一个工作区',
 };
+
+/** 运行还没结束的阶段；这些阶段的状态会继续变化，需要轮询刷新。 */
+const ACTIVE_RUN_PHASES = ['pending', 'running', 'awaiting'];
+
+export function isActiveRun(run) {
+  if (!run) return false;
+  return ACTIVE_RUN_PHASES.includes(run.state?.phase || 'pending');
+}
 
 /** 新建一个空步骤；agentId 用于给首个执行者一个默认值。 */
 export function createEmptyStep(agentId = '') {
@@ -285,24 +292,24 @@ export function collectRunSessions(run) {
 }
 
 /**
- * 把一次运行下各会话的消息拼成导出段落：每个会话前加一条会话标签，再按角色分组。
- * 没有可导出文字内容的会话会被跳过。
- * @param {{ session_key: string, roles: string[] }[]} entries collectRunSessions 的结果
- * @param {Record<string, object[]>} messagesByKey 会话键 → SDK Msg 列表
- * @returns {{label: string, content: string, format: 'text'|'markdown'}[]}
+ * 把一次运行中各步骤的交付内容（`state.steps[i].submission` 的文本块）拼成导出段落。
+ * 没有交付内容的步骤会被跳过。
+ * @returns {{label: string, content: string, format: 'markdown'}[]}
  */
-export function buildRunExportSections(entries, messagesByKey = {}) {
+export function buildRunSubmissionSections(run) {
+  const steps = run?.definition?.steps ?? [];
+  const states = run?.state?.steps ?? [];
   const sections = [];
-  (entries || []).forEach((entry) => {
-    const sessionSections = buildExportSections(messagesByKey[entry.session_key]);
-    if (sessionSections.length === 0) return;
-    const roleText = (entry.roles ?? []).join(' / ');
+  steps.forEach((step, index) => {
+    const submission = states[index]?.submission;
+    const text = flattenTextBlocks(Array.isArray(submission) ? submission : []);
+    if (!text.trim()) return;
+    const subject = step?.subject?.trim();
     sections.push({
-      label: `会话 · ${entry.session_key}${roleText ? `（${roleText}）` : ''}`,
-      content: '',
-      format: 'text',
+      label: subject ? `第 ${index + 1} 步 · ${subject}` : `第 ${index + 1} 步`,
+      content: text,
+      format: 'markdown',
     });
-    sections.push(...sessionSections);
   });
   return sections;
 }
@@ -319,6 +326,22 @@ export function getAwaitingHumanStepIndex(run) {
     if (steps[i]?.verifier?.type === 'human' && states[i]?.phase === 'awaiting' && hasSubmission) return i;
   }
   return -1;
+}
+
+/**
+ * 人工验收的次数进度。
+ * 后端把 `state.steps[i].verifications` 的长度当作已消耗的尝试次数，
+ * 每条人工 / 智能体验收结论（无论通过与否）都会记入其中；
+ * 次数用尽后整轮运行失败。
+ * @returns {{ used: number, current: number, max: number } | null}
+ *   used：已记录的验收结论数；current：正在进行的第几次验收；max：max_attempts。
+ *   max_attempts 缺失或非法时返回 null。
+ */
+export function getAttemptProgress(stepState = {}, maxAttempts = 0) {
+  const max = Number(maxAttempts);
+  if (!Number.isInteger(max) || max < 1) return null;
+  const used = (stepState?.verifications ?? []).length;
+  return { used, current: Math.min(used + 1, max), max };
 }
 
 /** 返回第一个未完成步骤下标，用于运行列表摘要。 */
