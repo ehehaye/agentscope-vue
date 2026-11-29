@@ -71,8 +71,6 @@ export default defineComponent({
     let resizeObserver = null;
     // 观察内容子树变化（view）
     let mutationObserver = null;
-    // scheduleScrollToBottom 的 rAF 句柄，用于把同帧内多次触发合并成一次滚动
-    let scrollRafId = null;
 
     // 是否已滚动到「接近底部」（阈值 80px）：
     // 用一个范围而非精确相等，规避亚像素/舍入误差导致的误判
@@ -89,16 +87,15 @@ export default defineComponent({
       showScrollButton.value = false;
     }
 
-    // 节流滚底：流式输出时内容会高频变化，用 rAF 把同一帧内的多次调用
-    // 合并成一次滚动，避免每来一个 token 就写一次 scrollTop。
+    // 内容变化后滚底：必须在 MutationObserver 回调（微任务）里同步写入 scrollTop，
+    // 不能推迟到 requestAnimationFrame。MO 回调早于本帧的布局与绘制，同步滚底才能
+    // 让新内容在同一帧内落进容器；交给 rAF 会晚一帧，那一帧新增的内容会溢出到可见区
+    // 之外、下一帧再跳回来，流式时就是底部的高频闪烁。
+    // 同一任务内的多次 DOM 变更由 MutationObserver 自身合并，仍然只滚动一次。
     // 未开启自动滚动、或用户已上翻时直接跳过。
-    function scheduleScrollToBottom() {
-      if (scrollRafId !== null) return;
-      scrollRafId = requestAnimationFrame(() => {
-        scrollRafId = null;
-        if (!props.autoScroll || userScrolledUp) return;
-        scrollToBottom();
-      });
+    function scrollToBottomIfNeeded() {
+      if (!props.autoScroll || userScrolledUp) return;
+      scrollToBottom();
     }
 
     // 用户滚动时刷新「上翻」标记与浮层按钮显隐。
@@ -135,11 +132,9 @@ export default defineComponent({
         scrollToBottom();
       });
       resizeObserver.observe(wrapEl);
-      // 触发源二：内容子树变化，节流滚到底
+      // 触发源二：内容子树变化，同步滚到底（见 scrollToBottomIfNeeded 的说明）
       if (viewEl) {
-        mutationObserver = new MutationObserver(() => {
-          scheduleScrollToBottom();
-        });
+        mutationObserver = new MutationObserver(scrollToBottomIfNeeded);
         mutationObserver.observe(viewEl, {
           subtree: true,
           childList: true,
@@ -158,10 +153,6 @@ export default defineComponent({
       resizeObserver = null;
       mutationObserver?.disconnect();
       mutationObserver = null;
-      if (scrollRafId !== null) {
-        cancelAnimationFrame(scrollRafId);
-        scrollRafId = null;
-      }
     });
 
     return { scrollerRef, showScrollButton, onScroll, scrollToBottom };
