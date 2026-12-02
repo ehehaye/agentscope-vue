@@ -10,7 +10,8 @@ module.exports = {
   setupFiles: ['<rootDir>/tests/unit/setup.js'],
   moduleFileExtensions: ['js', 'json', 'vue'],
   transform: {
-    '^.+\\.vue$': '@vue/vue2-jest',
+    // 自定义模板编译器在 transformer 内注入，见 tests/vue-jest-transformer.js
+    '^.+\\.vue$': '<rootDir>/tests/vue-jest-transformer.js',
     '^.+\\.js$': 'babel-jest',
   },
   // 与 vue.config.js 的 resolve.alias 对齐
@@ -21,14 +22,6 @@ module.exports = {
     '^remend$': '<rootDir>/node_modules/remend/dist/index.js',
   },
   testMatch: ['<rootDir>/tests/unit/**/*.spec.js'],
-  // 与 vue.config.js 保持一致：用 babel 编译模板，支持 ?. 等新语法
-  globals: {
-    'vue-jest': {
-      templateCompiler: {
-        compiler: require('vue-template-babel-compiler'),
-      },
-    },
-  },
   // 默认忽略 node_modules，但 ESM-only 的 remend 需转译
   // （pnpm 下真实路径形如 node_modules/.pnpm/remend@x/node_modules/remend/...）
   transformIgnorePatterns: ['/node_modules/(?!(?:\\.pnpm/)?(?:remend|marked))'],

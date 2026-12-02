@@ -477,7 +477,7 @@ ready ──RESET / closeConversation()──▶ idle
 
 ### 6.2 回复相位：`AppReplyPhase`（本应用自定义）
 
-`idle / streaming / interrupting`，只用于驱动输入框（可发送 / 可停止 / 中断中）。SDK 没有相位概念：一轮回复的边界由 `EventType.REPLY_START / REPLY_END` 表达，等待工具结果之类的内部状态由 SDK 的 `GenerateReason` 表达。
+`idle / sending / streaming / interrupting`，只用于驱动输入框（可发送 / 发送中锁定 / 可停止 / 中断中）。`sending` 覆盖 `POST /chat/` 在途的窗口，返回后才进入 `streaming`。SDK 没有相位概念：一轮回复的边界由 `EventType.REPLY_START / REPLY_END` 表达，等待工具结果之类的内部状态由 SDK 的 `GenerateReason` 表达。
 
 > 已知遗留：`for await` 正常结束（服务端断流）后 `connection` 不会回落，仍停留在 `ready`，状态灯会保持绿色且无重连逻辑，见第 4 节第 4 条。
 

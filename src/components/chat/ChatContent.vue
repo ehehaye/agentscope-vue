@@ -36,7 +36,10 @@
             :at="new Date(message.created_at)"
             :previous="previousTimestamp(message, msgs[index - 1])"
           />
-          <ASMessageBubble :message="message" />
+          <ASMessageBubble
+            :message="message"
+            :pending="index === msgs.length - 1 ? pendingSend : null"
+          />
         </div>
         <div
           v-if="showMaxItersAlert"
@@ -209,6 +212,20 @@ export default defineComponent({
     // 切换会话加载历史期间：输入框保持挂载，避免被内容区加载态遮挡
     const inputPhase = computed(() => (props.loading ? AppConnectionState.LOADING : props.phase));
 
+    // 发送/等待提示只可能落在最后一条用户消息上：REPLY_START 会先插入助手占位消息。
+    const pendingSend = computed(() => {
+      const last = props.msgs[props.msgs.length - 1];
+      if (!last || last.role !== SdkMessageRole.USER) return null;
+      if (props.phase === AppReplyPhase.SENDING) return { text: '发送中…', tip: '' };
+      if (props.phase === AppReplyPhase.STREAMING) {
+        return {
+          text: '等待模型响应…',
+          tip: '模型尚未开始回复。此期间刷新或切换会话，这条消息可能还未出现在历史里。',
+        };
+      }
+      return null;
+    });
+
     // spinner 延迟显示，避免短加载闪烁。
     // 仅在「加载中且还没有内容可展示」时占位：loading 会一直持续到 SSE 建连完成，
     // 若期间历史已加载，不能再被 spinner 盖住。
@@ -320,6 +337,7 @@ export default defineComponent({
     return {
       isEmpty,
       inputPhase,
+      pendingSend,
       inputDisabled,
       turnLimitReached,
       showSpinner,

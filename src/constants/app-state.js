@@ -43,10 +43,12 @@ export const AppDefaults = {
  *
  * SDK 没有「相位」概念：一轮回复的边界由 `EventType.REPLY_START / REPLY_END` 表达，
  * 等待工具结果之类的内部状态由 SDK 的 `GenerateReason` 表达。这里是为了驱动输入框
- * （可发送 / 可停止 / 中断中）而自己维护的较小状态机。
+ * （可发送 / 发送中锁定 / 可停止 / 中断中）而自己维护的较小状态机。
  */
 export const AppReplyPhase = {
   IDLE: 'idle',
+  /** 消息已上屏、`POST /chat/` 在途：输入框锁定，还不能中断回复。 */
+  SENDING: 'sending',
   STREAMING: 'streaming',
   INTERRUPTING: 'interrupting',
 };

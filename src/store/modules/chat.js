@@ -425,9 +425,9 @@ export default {
       const userMsg = UserMsg({ name: 'user', content: contentBlocks });
       commit('SET_MESSAGES', [...state.messages, userMsg]);
 
-      // 消息已上屏即视为本轮回复进行中，立即进入 streaming（输入框转为停止按钮）。
-      // 发送与 SSE 是两条独立流，无需等 REPLY_START；REPLY_END 到达后回到 idle。
-      commit('SET_PHASE', AppReplyPhase.STREAMING);
+      // 消息已上屏，但 POST 尚未返回：进入 sending（输入框锁定，还不能中断回复）。
+      // 返回后再进入 streaming，等待 REPLY_START；REPLY_END 到达后回到 idle。
+      commit('SET_PHASE', AppReplyPhase.SENDING);
       commit('SET_ERROR', null);
 
       try {
@@ -437,6 +437,12 @@ export default {
           session_id: sessionId,
           input: userMsg,
         });
+        // 服务端已受理：仅当末尾仍是这条消息、且相位未被事件/中断/切换会话推进时，
+        // 才进入 streaming。末尾已不是它，说明本轮已有回复占位或会话已切换。
+        const last = state.messages[state.messages.length - 1];
+        if (last?.id === userMsg.id && state.phase === AppReplyPhase.SENDING) {
+          commit('SET_PHASE', AppReplyPhase.STREAMING);
+        }
       } catch (e) {
         // 触发失败：消息实际未送达。回退状态，并在该条消息上标记失败供用户感知。
         commit('SET_PHASE', AppReplyPhase.IDLE);

@@ -108,6 +108,17 @@
         v-else
         class="as-message-toolbar tw-flex tw-items-center tw-justify-end tw-gap-1"
       >
+        <span
+          v-if="pending"
+          class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-text-muted-foreground"
+          :title="pending.tip || null"
+        >
+          <Icon
+            icon="lucide:loader-2"
+            class="tw-h-3 tw-w-3 tw-animate-spin"
+          />
+          <span>{{ pending.text }}</span>
+        </span>
         <span class="tw-font-mono tw-text-xs tw-text-muted-foreground">{{ timeText }}</span>
         <el-button
           v-if="hasText"
@@ -140,6 +151,8 @@ export default defineComponent({
   components: { Icon, Bubble, Badge, ASBlock, AudioInlineControl },
   props: {
     message: { type: Object, required: true },
+    /** 发送/等待提示 `{ text, tip }`；由 ChatContent 只挂到最后一条用户消息上 */
+    pending: { type: Object, default: null },
   },
   setup(props) {
     // role 在消息生命周期内不变，但 finished_at 会随 REPLY_END 变化，

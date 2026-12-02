@@ -1,10 +1,11 @@
 import chat from '@/store/modules/chat';
-import { sessionApi } from '@/api';
+import { sessionApi, chatApi } from '@/api';
 import { EventType } from '@agentscope-ai/agentscope/event';
 import { AppReplyPhase } from '@/constants/app-state';
 
 jest.mock('@/api', () => ({
   sessionApi: { messages: jest.fn() },
+  chatApi: { trigger: jest.fn() },
 }));
 
 const user = (id) => ({ id, role: 'user', name: 'sop', content: [] });
@@ -118,6 +119,63 @@ describe('appendEventReactive 终态块冻结', () => {
     expect(call.state).toBe('finished');
     expect(Object.isFrozen(call)).toBe(false);
     expect(Object.isFrozen(result)).toBe(true);
+  });
+});
+
+describe('chat/send 发送相位', () => {
+  // send 在调用 chatApi 前会先 await 动态 import('@/api')，让出一个 macrotask 再放行。
+  const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const replyStart = (replyId) => ({
+    id: `rs-${replyId}`,
+    created_at: new Date().toISOString(),
+    type: EventType.REPLY_START,
+    reply_id: replyId,
+    name: 'a',
+  });
+
+  beforeEach(() => {
+    chatApi.trigger.mockReset();
+  });
+
+  it('POST 在途时进入 sending，返回后转为 streaming', async () => {
+    const { state, commit } = makeContext({ currentKey: 'agent-1:session-1' });
+    let resolveTrigger;
+    chatApi.trigger.mockImplementation(() => new Promise((resolve) => (resolveTrigger = resolve)));
+
+    const sent = chat.actions.send({ state, commit }, [{ type: 'text', text: 'hello' }]);
+    expect(state.phase).toBe(AppReplyPhase.SENDING);
+
+    await nextTick();
+    resolveTrigger({});
+    await sent;
+    expect(state.phase).toBe(AppReplyPhase.STREAMING);
+  });
+
+  it('REPLY_START 先于 POST 返回时保持 streaming，不被回写', async () => {
+    const { state, commit } = makeContext({ currentKey: 'agent-1:session-1' });
+    let resolveTrigger;
+    chatApi.trigger.mockImplementation(() => new Promise((resolve) => (resolveTrigger = resolve)));
+
+    const sent = chat.actions.send({ state, commit }, [{ type: 'text', text: 'hello' }]);
+    expect(state.phase).toBe(AppReplyPhase.SENDING);
+
+    chat.actions.processEvent({ state, commit }, { event: replyStart('r1') });
+    expect(state.phase).toBe(AppReplyPhase.STREAMING);
+
+    await nextTick();
+    resolveTrigger({});
+    await sent;
+    expect(state.phase).toBe(AppReplyPhase.STREAMING);
+  });
+
+  it('POST 失败时清除标记并回退相位', async () => {
+    const { state, commit } = makeContext({ currentKey: 'agent-1:session-1' });
+    chatApi.trigger.mockRejectedValue(new Error('network'));
+
+    await chat.actions.send({ state, commit }, [{ type: 'text', text: 'hello' }]);
+
+    expect(state.phase).toBe(AppReplyPhase.IDLE);
+    expect(state.messages[0].error).toBeInstanceOf(Error);
   });
 });
 

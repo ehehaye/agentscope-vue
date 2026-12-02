@@ -162,11 +162,20 @@ export default defineComponent({
     // 占位符与发送按钮状态保持一致，提示当前不可发送的原因
     const placeholder = computed(() => {
       if (props.phase === AppReplyPhase.INTERRUPTING) return '正在中断回复...';
+      if (props.phase === AppReplyPhase.SENDING) return '正在发送...';
       if (props.disabled) return props.disabledPlaceholder || '请先选择助手与模型';
       return '输入消息...';
     });
 
     const sendButton = computed(() => {
+      // 发送请求在途：锁定输入，避免重复提交（此时还没有可中断的回复）。
+      if (props.phase === AppReplyPhase.SENDING) {
+        return {
+          icon: 'lucide:arrow-up',
+          disabled: true,
+          onClick: handleSend,
+        };
+      }
       if (props.phase === AppReplyPhase.STREAMING) {
         return {
           icon: 'lucide:square',
@@ -209,7 +218,7 @@ export default defineComponent({
     });
 
     function handleKeyDown(e) {
-      if (props.phase === AppReplyPhase.STREAMING) return;
+      if (props.phase === AppReplyPhase.STREAMING || props.phase === AppReplyPhase.SENDING) return;
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         handleSend();
