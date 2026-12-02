@@ -300,7 +300,8 @@ export default defineComponent({
     }
 
     const refreshSessionsOnEvent = _.debounce(async () => {
-      const next = await refetchSessions();
+      // 后台刷新，静默进行，避免 SessionList 闪 loading。
+      const next = await refetchSessions({ silent: true });
       refetchKnowledgeBases();
       // 拉取失败时无法判断团队是否变化，保持现状，等下一次事件或刷新。
       if (sessionsError.value) return;

@@ -18,14 +18,18 @@ export function useSessions(agentId) {
   const error = ref(null);
   let reqId = 0;
 
-  async function refetch() {
+  /**
+   * 拉取会话列表。
+   * @param {{ silent?: boolean }} [options] silent：后台刷新不切换 loading（首次加载、主动操作仍显示）
+   */
+  async function refetch({ silent = false } = {}) {
     const id = ++reqId;
     const aid = unref(agentId);
     if (!aid) {
       sessions.value = [];
       return [];
     }
-    loading.value = true;
+    if (!silent) loading.value = true;
     error.value = null;
     try {
       const res = await sessionApi.list(aid);
