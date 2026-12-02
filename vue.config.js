@@ -121,6 +121,28 @@ function createMockSseHandler() {
   };
 }
 
+/**
+ * 开发期 mock 历史消息：把 mock/messages.txt 当作 GET /sessions/{id}/messages 的响应体。
+ * 文件由 mock/stream.txt 的事件经 SDK（AssistantMsg + appendEvent）重放生成，
+ * 结构与真实接口一致：`{ messages: Msg[], is_running }`。
+ * 用于 /dev/benchmark 对比「SSE 事件流回放」与「历史整载」两条渲染路径。
+ */
+function createMockMessagesHandler() {
+  return (req, res) => {
+    let body;
+    try {
+      body = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'mock/messages.txt'), 'utf8'));
+    } catch {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: 'mock/messages.txt 不存在或不是合法 JSON' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(body));
+  };
+}
+
 module.exports = {
   publicPath,
   outputDir: 'dist',
@@ -138,6 +160,7 @@ module.exports = {
     proxy: DEV_PROXY,
     before(app) {
       app.get('/mock/stream', createMockSseHandler());
+      app.get('/mock/messages', createMockMessagesHandler());
     },
   },
   chainWebpack(config) {

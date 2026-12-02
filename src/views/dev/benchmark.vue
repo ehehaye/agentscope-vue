@@ -4,10 +4,11 @@
       class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-border-b tw-border-border tw-bg-card tw-px-6 tw-py-3"
     >
       <div class="tw-min-w-0">
-        <h1 class="tw-text-sm tw-font-semibold tw-text-foreground">SSE 回放渲染基准</h1>
+        <h1 class="tw-text-sm tw-font-semibold tw-text-foreground">渲染基准</h1>
         <p class="tw-mt-0.5 tw-text-xs tw-text-muted-foreground">
-          通过 /mock/stream 拉取 mock/stream.txt，按所选节奏以真实 SSE 送达（fetch + 流式读取 +
-          按批渲染），统计耗时并校验渲染结果。
+          同一份 mock 数据、两条渲染路径的对比：SSE 回放通过 /mock/stream 拉取 mock/stream.txt，按所选节奏以真实 SSE
+          送达（fetch + 流式读取 + 按批渲染）；历史整载通过 /mock/messages 拉取由事件重放生成的
+          mock/messages.txt，一次性上屏。均统计耗时并用渲染探针校验结果。
         </p>
       </div>
       <div class="tw-flex-1"></div>
@@ -29,7 +30,14 @@
               >SSE 拉流回放</el-button
             >
             <el-button
-              v-show="messages.length > 0 && !running"
+              size="small"
+              :loading="historyLoading"
+              :disabled="running || historyLoading"
+              @click="loadHistory"
+              >拉取历史消息</el-button
+            >
+            <el-button
+              v-show="messages.length > 0 && !running && !historyLoading"
               size="small"
               @click="clearMessages"
               >清空</el-button
@@ -127,28 +135,23 @@
           >
             已接收 {{ progress }}<template v-if="totalEvents"> / {{ totalEvents }}</template> 条
           </div>
+          <div
+            v-if="historyInfo"
+            class="tw-font-mono tw-text-xs tw-text-muted-foreground"
+          >
+            历史 {{ historyInfo.count }} 条 · {{ historyInfo.ms }} ms · 渲染 {{ historyInfo.renders }} 次
+          </div>
         </div>
       </div>
 
-      <!-- 渲染结果 -->
+      <!-- 渲染结果：与生产一致的 ChatContent（只读内嵌，隐藏输入框） -->
       <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-bg-canvas">
-        <div
-          v-if="messages.length === 0"
-          class="tw-flex tw-flex-1 tw-items-center tw-justify-center"
-        >
-          <div class="tw-text-xs tw-text-muted-foreground">
-            点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。
-          </div>
-        </div>
-        <MessageScroller v-else>
-          <div class="tw-mx-auto tw-w-full tw-max-w-3xl tw-space-y-4">
-            <ASMessageBubble
-              v-for="message in messages"
-              :key="message.id"
-              :message="message"
-            />
-          </div>
-        </MessageScroller>
+        <ChatContent
+          :msgs="messages"
+          :phase="phase"
+          hide-input
+          empty-text="点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。"
+        />
       </div>
     </div>
   </div>
@@ -158,12 +161,13 @@
 import { defineComponent, ref, reactive, computed, nextTick, onMounted, onUnmounted } from '@/composables/vue';
 import Vue from 'vue';
 import chat from '@/store/modules/chat';
-import ASMessageBubble from '@/components/chat/ASMessageBubble.vue';
-import MessageScroller from '@/components/chat/MessageScroller.vue';
+import ChatContent from '@/components/chat/ChatContent.vue';
 import { AppReplyPhase } from '@/constants/app-state';
 
 /** 开发期 mock SSE（见 vue.config.js），把 mock/stream.txt 当真实事件流发送。 */
 const SSE_URL = '/mock/stream';
+/** 开发期 mock 历史消息（见 vue.config.js），返回 messages.txt 生成的 /messages 响应。 */
+const MESSAGES_URL = '/mock/messages';
 /** 与 `api/session.js` 的 SSE_BATCH_MAX 保持一致，保证回放节奏与生产一致。 */
 const SSE_BATCH_MAX = 200;
 
@@ -209,7 +213,7 @@ function inspect(message) {
 
 export default defineComponent({
   name: 'BenchmarkDevPage',
-  components: { ASMessageBubble, MessageScroller },
+  components: { ChatContent },
   setup() {
     const speed = ref(0);
     const speedOptions = [
@@ -224,6 +228,8 @@ export default defineComponent({
     const totalEvents = ref(0);
     const error = ref('');
     const stats = ref(null);
+    const historyLoading = ref(false);
+    const historyInfo = ref(null);
     let cancelled = false;
     let controller = null;
 
@@ -234,6 +240,7 @@ export default defineComponent({
     const dispatch = (type, payload) => chat.actions[type]({ commit, dispatch, state }, payload);
     const processEvents = (events) => dispatch('processEvents', { events });
     const messages = computed(() => state.messages);
+    const phase = computed(() => state.phase);
 
     // 探针只在本页挂载期间计数（Vue.mixin 全局注册且无法注销，见 renderProbe 处说明）
     onMounted(() => {
@@ -251,6 +258,7 @@ export default defineComponent({
       stats.value = null;
       progress.value = 0;
       totalEvents.value = 0;
+      historyInfo.value = null;
       error.value = '';
     }
 
@@ -334,6 +342,37 @@ export default defineComponent({
       }
     }
 
+    /**
+     * 模拟 openConversation 的「拉历史」分支：GET /mock/messages 一次性拿到
+     * messages.txt 里由事件流重放出的完整 Msg[]，直接 SET_MESSAGES 上屏，不走 SSE。
+     * 用于对比「事件流回放」与「历史整载」两条渲染路径的开销（渲染次数走同一探针）。
+     */
+    async function loadHistory() {
+      if (running.value || historyLoading.value) return;
+      clearMessages();
+      resetRenderProbe();
+      historyLoading.value = true;
+      const started = performance.now();
+      try {
+        const res = await fetch(MESSAGES_URL);
+        if (!res.ok) throw new Error(`messages ${res.status}`);
+        const { messages: history, is_running: isRunning } = await res.json();
+        // 与 openConversation 一致：历史一次性 SET_MESSAGES；is_running 时相位进 streaming。
+        commit('SET_MESSAGES', history || []);
+        if (isRunning) commit('SET_PHASE', AppReplyPhase.STREAMING);
+        await nextTick();
+        historyInfo.value = {
+          count: (history || []).length,
+          ms: Math.round(performance.now() - started),
+          renders: renderProbe.total,
+        };
+      } catch (e) {
+        error.value = e?.message || String(e);
+      } finally {
+        historyLoading.value = false;
+      }
+    }
+
     return {
       speed,
       speedOptions,
@@ -343,8 +382,12 @@ export default defineComponent({
       error,
       stats,
       messages,
+      phase,
+      historyLoading,
+      historyInfo,
       clearMessages,
       runSse,
+      loadHistory,
       stop,
     };
   },
