@@ -153,7 +153,9 @@
 import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
 import { useRoute, useRouter } from '@/composables/vue-router';
 import { MessageBox } from 'element-ui';
+import _ from 'lodash';
 import { useMessages } from '@/composables/useMessages';
+import { useSessionControlEvents } from '@/composables/useSessionControlEvents';
 import { useSessions } from '@/composables/useSessions';
 import { useAgents } from '@/composables/useAgents';
 import { useWorkspace } from '@/composables/useWorkspace';
@@ -162,6 +164,7 @@ import { useKnowledgeBases } from '@/composables/useKnowledgeBases';
 import { useAvailableModels } from '@/composables/useAvailableModels';
 import { provideAudioCenter, useAudioCenter } from '@/composables/useAudioCenter.js';
 import { credentialApi } from '@/api';
+import { toast } from '@/lib/toast';
 import { AppReplyPhase } from '@/constants/app-state';
 import Icon from '@/components/ui/Icon';
 import ChatContent from '@/components/chat/ChatContent.vue';
@@ -216,6 +219,7 @@ export default defineComponent({
     const {
       sessions,
       loading: sessionsLoading,
+      error: sessionsError,
       refetch: refetchSessions,
       createWithInput,
       update: updateSession,
@@ -244,6 +248,7 @@ export default defineComponent({
     const effectiveSessionId = computed(() =>
       focusedMember.value?.session_id ? focusedMember.value.session_id : sessionId.value,
     );
+    const isViewingMember = computed(() => !!focusedMember.value?.session_id);
 
     // ── 模型与参数选择 ─────────────────────────────────────
     const {
@@ -281,22 +286,50 @@ export default defineComponent({
       removeSkill,
     } = useWorkspace(effectiveAgentId, effectiveSessionId);
 
-    function onSessionsChanged() {
-      refetchSessions();
-      refetchKnowledgeBases();
+    let memberFallbackPending = false;
+
+    /** 当前聚焦的成员已不存在时，去掉 memberId 切回主会话。 */
+    function switchToMainSession() {
+      if (memberFallbackPending || !memberId.value) return;
+      memberFallbackPending = true;
+      toast.warning('成员会话已销毁，切回主会话');
+      const target = { name: 'chat', query: { agentId: agentId.value, sessionId: sessionId.value } };
+      Promise.resolve(router.replace(target)).finally(() => {
+        memberFallbackPending = false;
+      });
     }
 
-    async function handleTeamUpdated() {
+    const refreshSessionsOnEvent = _.debounce(async () => {
       const next = await refetchSessions();
+      refetchKnowledgeBases();
+      // 拉取失败时无法判断团队是否变化，保持现状，等下一次事件或刷新。
+      if (sessionsError.value) return;
+
+      // 正在查看的成员已从团队里消失（团队解散 / 成员被清理）时切回主会话，
+      // 否则会停留在一个已删除的会话上。
+      if (memberId.value) {
+        const memberStillExists = next.some(
+          (v) =>
+            v.session?.id === sessionId.value &&
+            v.team?.members?.some((m) => m.agent?.id === memberId.value && m.session_id),
+        );
+        if (!memberStillExists) {
+          switchToMainSession();
+          return;
+        }
+      }
+
       if (next.some((v) => v.session?.id === sessionId.value && v.team)) {
         panelLayout.value = openPanelInLayout(panelLayout.value, 'team');
       }
-      onSessionsChanged();
+    }, 200);
+
+    function handleTeamUpdated() {
+      refreshSessionsOnEvent();
     }
 
-    async function handleSessionUpdated() {
-      await refetchSessions();
-      onSessionsChanged();
+    function handleSessionUpdated() {
+      refreshSessionsOnEvent();
     }
 
     function handleStateUpdated(value) {
@@ -346,6 +379,42 @@ export default defineComponent({
         },
       },
     });
+
+    // 查看成员会话时，主会话的团队/会话通知不会出现在成员的流里；
+    // 旁路订阅主会话，保证团队解散、成员清理能被及时感知。
+    useSessionControlEvents(
+      computed(() => (isViewingMember.value ? agentId.value : null)),
+      computed(() => (isViewingMember.value ? sessionId.value : null)),
+      {
+        onTeamUpdated: handleTeamUpdated,
+        onSessionUpdated: handleSessionUpdated,
+      },
+    );
+
+    // 切到成员会话时补拉一次：控制流只在成员视图期间在线，离线期间或已滚出
+    // replay 窗口的 team_updated 需要在这里补上。
+    watch(memberId, (id) => {
+      if (!id) return;
+      refreshSessionsOnEvent();
+    });
+
+    // 成员会话已被删除时，打开会得到 404：切回主会话，避免停在错误页。
+    watch(error, (err) => {
+      if (!err || err.status !== 404 || !memberId.value) return;
+      switchToMainSession();
+    });
+
+    // 直接打开/刷新成员链接时不会经过 SSE 事件：等会话列表加载完成后校验一次，
+    // 团队已解散或成员已被清理就清掉失效的 memberId。
+    watch(
+      () => [sessionsLoading.value, view.value?.session?.id || null, memberId.value],
+      () => {
+        if (!memberId.value || sessionsLoading.value || sessionsError.value) return;
+        if (!view.value || focusedMember.value) return;
+        switchToMainSession();
+      },
+      { immediate: true },
+    );
 
     watch(phase, (next, prev) => {
       // 一轮回复结束（本应用的 AppReplyPhase 从非 idle 回到 idle）后刷新工作区状态
@@ -532,6 +601,7 @@ export default defineComponent({
     }));
 
     onUnmounted(() => {
+      refreshSessionsOnEvent.cancel();
       abort();
       audioManager?.disposeAll();
     });
