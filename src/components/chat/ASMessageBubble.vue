@@ -21,6 +21,7 @@
             <ASBlock
               :block="block"
               :plain="isUser"
+              :select-key="textSelectKey(block)"
             />
           </Bubble>
         </template>
@@ -277,6 +278,12 @@ export default defineComponent({
       return block.id ?? `index:${index}`;
     }
 
+    // 导出勾选 key：只有文本块参与（块 id 来自事件的 block_id，稳定）；
+    // 缺 id 的块（理论上不该出现）不参与勾选。
+    function textSelectKey(block) {
+      return block.type === 'text' && block.id ? `${props.message.id}:${block.id}` : '';
+    }
+
     const blocks = computed(() => groupToolCalls(props.message.content).filter((b) => b.type !== 'data'));
     const dataBlocks = computed(() => props.message.content.filter((b) => b.type === 'data'));
     const audioBlocks = computed(() => dataBlocks.value.filter((b) => b.source?.media_type?.startsWith('audio/')));
@@ -294,6 +301,7 @@ export default defineComponent({
       dataBlocks,
       audioBlocks,
       blockKey,
+      textSelectKey,
       formatNumber,
     };
   },

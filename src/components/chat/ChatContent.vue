@@ -65,6 +65,38 @@
     </MessageScroller>
 
     <div class="tw-relative tw-w-full tw-p-4">
+      <!-- 导出选择模式：在会话流里按块勾选，确认后导出 -->
+      <div
+        v-if="selecting"
+        class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2 tw-rounded-lg tw-border tw-border-border tw-bg-card tw-px-3 tw-py-2"
+      >
+        <span class="tw-text-xs tw-text-muted-foreground">已选 {{ selectedCount }} 块（Markdown 按顶层块勾选）</span>
+        <div>
+          <el-button
+            size="mini"
+            @click="selectAllBlocks"
+            >全选</el-button
+          >
+          <el-button
+            size="mini"
+            @click="exportSelection.clear()"
+            >清空</el-button
+          >
+          <el-button
+            size="mini"
+            @click="exitExportSelect"
+            >取消</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            :loading="exporting"
+            :disabled="selectedCount === 0"
+            @click="confirmExportSelect"
+            >导出 Word</el-button
+          >
+        </div>
+      </div>
       <div
         v-if="hideInput && msgs.length > 0 && !showFlipCard"
         class="tw-absolute tw-bottom-1 tw-right-3"
@@ -72,6 +104,8 @@
         <ExportButton
           type="word"
           :msgs="msgs"
+          selectable
+          @select="startExportSelect"
         />
       </div>
       <FlipCard
@@ -100,7 +134,7 @@
       <TextInput
         v-if="!hideInput"
         class="tw-mt-2 tw-w-full tw-rounded-32px tw-bg-muted tw-p-1"
-        :disabled="inputDisabled"
+        :disabled="inputDisabled || selecting"
         :disabled-placeholder="turnLimitReached ? '已达到对话轮次上限' : ''"
         :phase="inputPhase"
         :error="error"
@@ -114,6 +148,8 @@
             :msgs="msgs"
             v-show="msgs.length > 0"
             :disabled="showFlipCard"
+            selectable
+            @select="startExportSelect"
           />
           <WorkingDirectoryDialog
             :agent-id="agentId"
@@ -129,13 +165,18 @@
 </template>
 
 <script>
-import { defineComponent, computed, ref, watch, onUnmounted } from '@/composables/vue';
+import { defineComponent, computed, ref, watch, provide, onUnmounted } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import { getContentBlocks } from '@agentscope-ai/agentscope/message';
 import { ReplyFinishedReason } from '@agentscope-ai/agentscope/event';
 import { SdkBlockType, SdkMessageRole, SdkToolCallState } from '@/constants/protocol';
 import { AppConnectionState, AppReplyPhase } from '@/constants/app-state';
 import { hitlKey } from '@/utils/agentscope';
+import { splitMarkdownBlocks } from '@/components/md/blocks';
+import { buildSelectedExportSections } from '@/utils/export';
+import { createExportSelection, EXPORT_SELECTION_KEY, selectKeyOf } from '@/components/exports/selection';
+import { createDocxBuilder } from '@/utils/word';
+import { toast } from '@/lib/toast';
 import Spinner from '@/components/ui/Spinner.vue';
 import MessageScroller from './MessageScroller.vue';
 import ASMessageBubble from './ASMessageBubble.vue';
@@ -293,6 +334,95 @@ export default defineComponent({
         props.phase === AppReplyPhase.IDLE,
     );
 
+    // ---------- 导出选择模式：点击导出按钮后，在会话流里按块勾选再导出 ----------
+    const exportSelection = createExportSelection();
+    provide(EXPORT_SELECTION_KEY, exportSelection);
+    const selecting = exportSelection.selecting;
+    const exporting = ref(false);
+
+    /** 可导出的文本块（用户纯文本与助手 Markdown 的载体） */
+    function textBlocksOf(msg) {
+      return (Array.isArray(msg?.content) ? msg.content : []).filter((b) => b && b.type === 'text' && b.text);
+    }
+
+    const selectedCount = computed(() => {
+      if (!selecting.value) return 0;
+      let count = 0;
+      for (const msg of props.msgs) {
+        for (const block of textBlocksOf(msg)) {
+          const value = exportSelection.get(selectKeyOf(msg.id, block));
+          if (value === true) {
+            count += msg.role === SdkMessageRole.USER ? 1 : splitMarkdownBlocks(block.text).length;
+          } else if (Array.isArray(value)) {
+            count += value.filter(Boolean).length;
+          }
+        }
+      }
+      return count;
+    });
+
+    function startExportSelect() {
+      exportSelection.start();
+    }
+
+    function exitExportSelect() {
+      exportSelection.stop();
+    }
+
+    function selectAllBlocks() {
+      for (const msg of props.msgs) {
+        for (const block of textBlocksOf(msg)) {
+          exportSelection.set(selectKeyOf(msg.id, block), true);
+        }
+      }
+    }
+
+    // 导出段落的展示原语（角色标签行 / 用户纯文本段落），留在组件内避免进入通用 word.js
+    function sectionLabel(docx, label) {
+      return new docx.Paragraph({
+        spacing: { before: 240, after: 80 },
+        children: [new docx.TextRun({ text: label, bold: true, color: '909399', size: 20 })],
+      });
+    }
+
+    function plainBlocks(docx, text) {
+      const runs = text.split('\n').map((line, index) => new docx.TextRun({ text: line, break: index === 0 ? 0 : 1 }));
+      return [new docx.Paragraph({ children: runs, spacing: { after: 120 } })];
+    }
+
+    async function confirmExportSelect() {
+      if (exporting.value || selectedCount.value === 0) return;
+      exporting.value = true;
+      try {
+        const sections = buildSelectedExportSections(props.msgs, (msg, block, nodeIndex) => {
+          const value = exportSelection.get(selectKeyOf(msg.id, block));
+          return nodeIndex == null ? value === true : Array.isArray(value) ? Boolean(value[nodeIndex]) : value === true;
+        });
+        if (sections.length === 0) {
+          toast.info('请先勾选要导出的内容');
+          return;
+        }
+        const builder = await createDocxBuilder();
+        const { docx } = builder;
+        const children = [];
+        for (const section of sections) {
+          children.push(sectionLabel(docx, section.label));
+          children.push(
+            ...(section.format === 'text'
+              ? plainBlocks(docx, section.content)
+              : await builder.markdownBlocks(section.content)),
+          );
+        }
+        await builder.save(children);
+        exitExportSelect();
+      } catch (err) {
+        console.error('[ChatContent] 导出 Word 失败', err);
+        toast.error('导出 Word 失败，详见控制台');
+      } finally {
+        exporting.value = false;
+      }
+    }
+
     function previousTimestamp(message, previous) {
       if (!previous) return new Date(message.created_at);
       return new Date(previous.finished_at || previous.created_at);
@@ -347,6 +477,14 @@ export default defineComponent({
       showMaxItersAlert,
       shouldShowMarker,
       previousTimestamp,
+      exportSelection,
+      selecting,
+      exporting,
+      selectedCount,
+      startExportSelect,
+      exitExportSelect,
+      selectAllBlocks,
+      confirmExportSelect,
       onSend,
       onUserConfirm,
       submitAskUser,

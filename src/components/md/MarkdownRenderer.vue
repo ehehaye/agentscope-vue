@@ -1,18 +1,39 @@
 <template>
   <div class="markdown-renderer">
-    <NodeRenderer
-      v-for="(node, index) in astTree"
-      :key="index"
-      :node="node"
-    />
+    <!-- 导出选择模式：按 md 顶层块逐块渲染，每块最左侧出现勾选框 -->
+    <template v-if="selectableRows">
+      <div
+        v-for="(block, index) in mdBlocks"
+        :key="index"
+        class="md-node-select tw-flex tw-items-start tw-gap-1"
+      >
+        <el-checkbox
+          class="md-node-check tw-mt-1"
+          :value="isNodeSelected(index)"
+          @change="toggleNode(index)"
+        />
+        <div class="tw-min-w-0 tw-flex-1">
+          <MarkdownRenderer :content="block.raw" />
+        </div>
+      </div>
+    </template>
+    <template v-else>
+      <NodeRenderer
+        v-for="(node, index) in astTree"
+        :key="index"
+        :node="node"
+      />
+    </template>
   </div>
 </template>
 
 <script>
-import { defineComponent } from '@/composables/vue';
+import { defineComponent, inject } from '@/composables/vue';
 import { parseDocument } from 'htmlparser2';
 import NodeRenderer from './NodeRenderer.vue';
 import diff from './diff';
+import { splitMarkdownBlocks } from './blocks';
+import { EXPORT_SELECTION_KEY } from '@/components/exports/selection';
 
 // 流式输出时最快每 120ms 重新解析一次，避免每来一小段就整篇重排
 const RENDER_INTERVAL_MS = 120;
@@ -28,12 +49,35 @@ export default defineComponent({
       type: String,
       default: '',
     },
+    /**
+     * 导出勾选的最小单元 key（`${msgId}:${blockId}`）。提供且处于选择模式时，
+     * 改按 md 顶层块逐块渲染并给出勾选框；勾选状态来自上层 provide 的 selection。
+     */
+    selectKey: {
+      type: String,
+      default: '',
+    },
+  },
+  setup() {
+    // 导出勾选状态由 ChatContent provide；未注入时（MarkdownDevPage 等）保持原行为
+    const selectionApi = inject(EXPORT_SELECTION_KEY, null);
+    return { selectionApi };
   },
   data() {
     return {
       renderTimer: null,
       astTree: [],
     };
+  },
+  computed: {
+    // 未注入 selection（非会话场景）或未传 selectKey 时保持原渲染路径
+    selectableRows() {
+      return Boolean(this.selectionApi && this.selectKey && this.selectionApi.selecting.value);
+    },
+    // 勾选行与导出共用同一份切分（md 顶层 token 的 raw），对齐由同源保证
+    mdBlocks() {
+      return this.selectableRows ? splitMarkdownBlocks(this.content) : [];
+    },
   },
   watch: {
     content: {
@@ -50,6 +94,12 @@ export default defineComponent({
     }
   },
   methods: {
+    isNodeSelected(index) {
+      return this.selectionApi.isNodeSelected(this.selectKey, index);
+    },
+    toggleNode(index) {
+      this.selectionApi.toggleNode(this.selectKey, index, this.mdBlocks.length);
+    },
     updateAstTree() {
       // 首次渲染立即执行；此后把间隔内的多次变化合并成一次解析。
       const wait = this.lastRenderAt ? RENDER_INTERVAL_MS - (performance.now() - this.lastRenderAt) : 0;

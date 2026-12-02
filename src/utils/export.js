@@ -1,4 +1,5 @@
 import { SdkMessageRole } from '@/constants/protocol';
+import { splitMarkdownBlocks } from '@/components/md/blocks';
 
 /**
  * 会话导出的段落分组逻辑（纯函数，供 ExportWordButton 等导出组件复用）。
@@ -56,6 +57,48 @@ export function buildExportSections(msgs) {
       continue;
     }
     result.push({ label, content: text, format: msg?.role === SdkMessageRole.USER ? 'text' : 'markdown' });
+  }
+  return result;
+}
+
+/**
+ * 按行内勾选结果构建导出段落（ChatContent 选择模式用）。
+ *
+ * 与 buildExportSections 一样按「连续同角色合并」，但内容只含被勾中的部分：
+ * 用户消息按整块纯文本导出；助手消息按 Markdown 顶层块（splitMarkdownBlocks 的粒度）
+ * 只收勾中块的原始 md，用空行拼回整段，仍走标准「md → 消毒 HTML → docx」管线。
+ *
+ * @param {Array} msgs SDK Msg 列表。
+ * @param {(msg: object, block: object, nodeIndex: number|null) => boolean} isSelected
+ *   勾选判定；nodeIndex 为 null 表示整块判定（用户纯文本），否则为顶层块下标。
+ * @returns {{label: string, format: 'text'|'markdown', content: string}[]}
+ */
+export function buildSelectedExportSections(msgs, isSelected) {
+  const result = [];
+  const push = (label, format, content) => {
+    const last = result[result.length - 1];
+    if (last && last.label === label && last.format === format) {
+      last.content += `\n\n${content}`;
+      return;
+    }
+    result.push({ label, format, content });
+  };
+
+  for (const msg of msgs || []) {
+    const label = ROLE_LABELS[msg?.role] || '助手';
+    const isUser = msg?.role === SdkMessageRole.USER;
+    const content = Array.isArray(msg?.content) ? msg.content : [];
+    for (const block of content) {
+      if (!block || block.type !== 'text' || !block.text) continue;
+      if (isUser) {
+        if (isSelected(msg, block, null)) push(label, 'text', block.text);
+      } else {
+        const selected = splitMarkdownBlocks(block.text)
+          .map((part) => part.raw)
+          .filter((_, index) => isSelected(msg, block, index));
+        if (selected.length) push(label, 'markdown', selected.join('\n\n'));
+      }
+    }
   }
   return result;
 }

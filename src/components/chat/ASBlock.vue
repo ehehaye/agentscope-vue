@@ -1,15 +1,26 @@
 <template>
   <div>
     <template v-if="block.type === 'text'">
+      <!-- 用户纯文本：选择模式时在最左侧出现整块勾选框 -->
       <div
         v-if="plain"
-        class="tw-whitespace-pre-wrap tw-break-words"
+        class="tw-flex tw-items-start tw-gap-2"
       >
-        {{ block.text }}
+        <el-checkbox
+          v-if="blockSelectable"
+          class="tw-mt-0.5"
+          :value="isBlockSelected"
+          @change="toggleBlockSelection"
+        />
+        <div class="tw-min-w-0 tw-flex-1 tw-whitespace-pre-wrap tw-break-words">
+          {{ block.text }}
+        </div>
       </div>
+      <!-- 助手 Markdown：勾选粒度由 MarkdownRenderer 内部按 md 顶层块处理 -->
       <MarkdownRenderer
         v-else
         :content="block.text"
+        :select-key="selectKey"
       />
     </template>
 
@@ -60,11 +71,12 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
+import { defineComponent, ref, computed, watch, onUnmounted, inject } from '@/composables/vue';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
+import { EXPORT_SELECTION_KEY } from '@/components/exports/selection';
 
 export default defineComponent({
   name: 'ASBlock',
@@ -72,8 +84,18 @@ export default defineComponent({
   props: {
     block: { type: Object, required: true },
     plain: { type: Boolean, default: false },
+    /** 导出勾选 key（`${msgId}:${blockId}`）；空串表示不参与勾选 */
+    selectKey: { type: String, default: '' },
   },
   setup(props) {
+    // 会话导出的行内勾选：由 ChatContent provide；SOP 等其它使用方未注入时保持原行为
+    const selectionApi = inject(EXPORT_SELECTION_KEY, null);
+    const blockSelectable = computed(() => Boolean(selectionApi && props.selectKey && selectionApi.selecting.value));
+    const isBlockSelected = computed(() => (blockSelectable.value ? selectionApi.isSelected(props.selectKey) : false));
+    function toggleBlockSelection() {
+      if (blockSelectable.value) selectionApi.toggleBlock(props.selectKey);
+    }
+
     const isThinkingRunning = computed(() => props.block.type === 'thinking' && !props.block.finished_at);
 
     const now = ref(Date.now());
@@ -140,6 +162,9 @@ export default defineComponent({
       thinkingTitle,
       hintLabel,
       hintItems,
+      blockSelectable,
+      isBlockSelected,
+      toggleBlockSelection,
     };
   },
 });

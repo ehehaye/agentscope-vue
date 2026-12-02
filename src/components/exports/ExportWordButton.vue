@@ -52,9 +52,7 @@ async function renderSections(builder, sections) {
     children.push(sectionLabel(docx, section.label));
     if (!section.content) continue;
     const blocks =
-      section.format === 'text'
-        ? plainBlocks(docx, section.content)
-        : await builder.markdownBlocks(section.content);
+      section.format === 'text' ? plainBlocks(docx, section.content) : await builder.markdownBlocks(section.content);
     children.push(...blocks);
   }
   return children;
@@ -70,8 +68,13 @@ export default defineComponent({
     loader: { type: Function, default: null },
     disabled: { type: Boolean, default: false },
     filename: { type: String, default: '' },
+    /**
+     * 行内勾选模式：点击不直接导出，改为 emit('select')，由使用方
+     * （如 ChatContent）进入「在会话流里按块勾选」的选择模式。
+     */
+    selectable: { type: Boolean, default: false },
   },
-  setup(props) {
+  setup(props, { emit }) {
     const loading = ref(false);
 
     /** 本地消息对应的导出段落 */
@@ -92,9 +95,13 @@ export default defineComponent({
       return (await props.loader()) || [];
     }
 
-    /** 点击导出：取段落 → 构建 Word → 下载 */
+    /** 点击导出：勾选模式只发事件；否则取段落 → 构建 Word → 下载 */
     async function handleExport() {
       if (isDisabled.value) return;
+      if (props.selectable) {
+        emit('select');
+        return;
+      }
       loading.value = true;
       try {
         const sections = await resolveSections();
