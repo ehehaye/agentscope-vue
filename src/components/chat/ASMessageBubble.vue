@@ -21,6 +21,7 @@
             <ASBlock
               :block="block"
               :plain="isUser"
+              :expandable="isUser"
             />
           </Bubble>
         </template>

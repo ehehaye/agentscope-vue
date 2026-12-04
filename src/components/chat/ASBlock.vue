@@ -1,8 +1,12 @@
 <template>
   <div>
     <template v-if="block.type === 'text'">
+      <ExpandableText
+        v-if="expandable"
+        :text="block.text"
+      />
       <div
-        v-if="plain"
+        v-else-if="plain"
         class="tw-whitespace-pre-wrap tw-break-words"
       >
         {{ block.text }}
@@ -63,15 +67,18 @@
 import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
+import ExpandableText from '@/components/ui/ExpandableText.vue';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
 
 export default defineComponent({
   name: 'ASBlock',
-  components: { MarkdownRenderer, Collapsible, DataBlockView, ToolCallGroup },
+  components: { MarkdownRenderer, Collapsible, ExpandableText, DataBlockView, ToolCallGroup },
   props: {
     block: { type: Object, required: true },
     plain: { type: Boolean, default: false },
+    /** 文本超过 3 行默认收起，可展开/收起（见 ExpandableText） */
+    expandable: { type: Boolean, default: false },
   },
   setup(props) {
     const isThinkingRunning = computed(() => props.block.type === 'thinking' && !props.block.finished_at);
