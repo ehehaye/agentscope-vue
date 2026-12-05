@@ -158,7 +158,7 @@ watch(key, (newKey, oldKey) => {
 6. if (takeFreshlyCreated(sid)) {
      SET_CONNECTION(CONNECTING)              // 跳过历史拉取
    } else {
-     sessionApi.messages(sid, aid)           // GET /sessions/{sid}/messages
+     sessionApi.messagesAll(sid, aid)        // GET /sessions/{sid}/messages 自动翻页拉全量历史
        → SET_MESSAGES(messages)
        → 若 is_running 或 末尾消息仍有 asking/submitted tool_call → SET_PHASE(STREAMING)
        → finally: 带 key 守卫 SET_CONNECTION(CONNECTING)

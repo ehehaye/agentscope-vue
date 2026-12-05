@@ -75,20 +75,26 @@ export const sessionApi = {
     }),
 
   /**
-   * 拉取会话的全部消息（按时间升序）。
+   * 拉取会话的全部消息（按时间升序），返回结构与 `messages` 一致。
    * 接口为游标分页：用当前页最早一条的 id 作为 `before` 继续向前翻，直到 `has_more` 为 false。
    * @param {string} sessionId
    * @param {string} agentId
-   * @returns {Promise<object[]>} SDK Msg 列表
+   * @returns {Promise<{ messages: object[], is_running: boolean }>} SDK Msg 列表
    */
   messagesAll: async (sessionId, agentId) => {
     const pages = [];
     let before = null;
+    let isRunning = false;
     for (;;) {
-      const { messages = [], has_more: hasMore } = await sessionApi.messages(sessionId, agentId, {
+      const {
+        messages = [],
+        has_more: hasMore,
+        is_running: isRunningPage,
+      } = await sessionApi.messages(sessionId, agentId, {
         limit: MESSAGES_PAGE_LIMIT,
         ...(before != null && { before }),
       });
+      if (isRunningPage != null) isRunning = isRunningPage;
       if (messages.length === 0) break;
       pages.unshift(messages);
       const earliest = messages[0]?.id;
@@ -96,7 +102,7 @@ export const sessionApi = {
       if (!hasMore || earliest == null || earliest === before) break;
       before = earliest;
     }
-    return pages.flat();
+    return { messages: pages.flat(), is_running: isRunning };
   },
 
   /**
