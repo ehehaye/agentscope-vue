@@ -69,6 +69,7 @@ import { defineComponent, ref, computed, watch, onUnmounted } from '@/composable
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ExpandableText from '@/components/ui/ExpandableText.vue';
+import { formatTime } from '@/utils/common';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
 
@@ -151,11 +152,4 @@ export default defineComponent({
     };
   },
 });
-
-function formatTime(seconds) {
-  if (seconds < 60) return `${Math.floor(seconds)}s`;
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}m ${s}s`;
-}
 </script>
