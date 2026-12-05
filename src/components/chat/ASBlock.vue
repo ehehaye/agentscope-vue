@@ -48,6 +48,7 @@
             v-for="(item, idx) in hintItems"
             :key="idx"
             :block="item"
+            plain
           />
         </div>
       </Collapsible>
