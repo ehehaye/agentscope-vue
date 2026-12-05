@@ -74,18 +74,41 @@
             icon="lucide:check-circle"
             class="tw-h-3 tw-w-3"
           />
-          <span class="tw-tabular-nums">{{ elapsedText }}</span>
+          <span
+            class="tw-tabular-nums"
+            :title="isRunning ? '运行中' : '已完成'"
+            >{{ elapsedText }}</span
+          >
           <template v-if="hasUsage">
             <Icon
               icon="lucide:arrow-up"
               class="tw-ml-1 tw-h-3 tw-w-3"
             />
-            <span class="tw-tabular-nums">{{ formatNumber(message.usage?.input_tokens || 0) }}</span>
+            <span
+              class="tw-tabular-nums"
+              title="输入 tokens"
+              >{{ formatNumber(message.usage?.input_tokens || 0) }}</span
+            >
             <Icon
               icon="lucide:arrow-down"
               class="tw-ml-1 tw-h-3 tw-w-3"
             />
-            <span class="tw-tabular-nums">{{ formatNumber(message.usage?.output_tokens || 0) }}</span>
+            <span
+              class="tw-tabular-nums"
+              title="输出 tokens"
+              >{{ formatNumber(message.usage?.output_tokens || 0) }}</span
+            >
+            <template v-if="(message.usage?.cache_input_tokens || 0) > 0">
+              <Icon
+                icon="lucide:database-zap"
+                class="tw-ml-1 tw-h-3 tw-w-3"
+              />
+              <span
+                class="tw-tabular-nums"
+                title="缓存输入 tokens"
+                >{{ formatNumber(message.usage.cache_input_tokens) }}</span
+              >
+            </template>
           </template>
           <AudioInlineControl
             v-for="ab in audioBlocks"

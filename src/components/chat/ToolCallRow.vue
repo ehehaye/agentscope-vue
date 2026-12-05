@@ -9,6 +9,11 @@
           >{{ arg }}</span
         >
         <ToolStateIcon :state="pair.result?.state" />
+        <span
+          v-if="durationText"
+          class="tw-shrink-0 tw-text-xs tw-text-gray-400 tw-tabular-nums"
+          >{{ durationText }}</span
+        >
       </div>
     </template>
     <div class="tw-mt-2">
@@ -24,7 +29,7 @@
 import { defineComponent, computed } from '@/composables/vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ToolStateIcon from './ToolStateIcon.vue';
-import { parseInput, tryGetFileName, tryGetFilePath } from './tool-utils';
+import { parseInput, tryGetFileName, tryGetFilePath, getCallDuration, formatDuration } from './tool-utils';
 import { getRenderer } from './tool-renderers/index';
 import DefaultRenderer from './tool-renderers/DefaultRenderer.vue';
 
@@ -50,8 +55,12 @@ export default defineComponent({
     const filePath = computed(() => tryGetFilePath(props.pair.call.input));
     const renderer = computed(() => getRenderer(props.pair.call.name) || DefaultRenderer);
     const expandable = computed(() => !!props.pair.result);
+    const durationText = computed(() => {
+      const ms = getCallDuration(props.pair);
+      return ms === undefined ? '' : formatDuration(ms);
+    });
 
-    return { displayName, arg, filePath, expandable, renderer };
+    return { displayName, arg, filePath, expandable, renderer, durationText };
   },
 });
 </script>

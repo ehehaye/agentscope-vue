@@ -39,6 +39,27 @@ export function getResultDiff(result) {
   return typeof diff === 'string' && diff.length > 0 ? diff : undefined;
 }
 
+/**
+ * 计算工具调用耗时（call.created_at → call.finished_at），未完成时返回 undefined。
+ */
+export function getCallDuration(pair) {
+  const { created_at, finished_at } = pair?.call || {};
+  if (!created_at || !finished_at) return undefined;
+  const start = Date.parse(created_at);
+  const end = Date.parse(finished_at);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return undefined;
+  return end - start;
+}
+
+export function formatDuration(ms) {
+  if (ms < 1000) return `${ms}ms`;
+  const seconds = ms / 1000;
+  if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+  return `${minutes}m${rest}s`;
+}
+
 export function countDiffStats(diffText) {
   let insertions = 0;
   let deletions = 0;
