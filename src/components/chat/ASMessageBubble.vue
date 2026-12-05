@@ -11,6 +11,17 @@
       class="tw-flex tw-w-full tw-min-w-0 tw-max-w-65pct tw-flex-col tw-gap-1"
       :class="isUser ? 'tw-items-end' : ''"
     >
+      <div
+        v-if="dataBlocks.length > 0"
+        class="tw-flex tw-flex-wrap tw-gap-4"
+      >
+        <ASBlock
+          v-for="(block, index) in dataBlocks"
+          :key="blockKey(block, index)"
+          :block="block"
+        />
+      </div>
+
       <div class="tw-flex tw-flex-col tw-gap-2">
         <template v-for="(block, index) in blocks">
           <Bubble
@@ -42,17 +53,6 @@
             {{ message.error?.message || (message.finished_reason === 'error' ? '未知错误' : '消息未送达，请重试') }}
           </p>
         </div>
-      </div>
-
-      <div
-        v-if="dataBlocks.length > 0"
-        class="tw-flex tw-flex-wrap tw-gap-4"
-      >
-        <ASBlock
-          v-for="(block, index) in dataBlocks"
-          :key="blockKey(block, index)"
-          :block="block"
-        />
       </div>
 
       <div

@@ -109,11 +109,21 @@
             :on-ask-user-submit="onAskUserSubmit"
             :on-subagent-ask-user-submit="onSubagentAskUserSubmit"
             :on-cwd-change="handleCwdChange"
+            :attachments="mentionAttachments"
             @send="handleSend"
             @user-confirm="onUserConfirm"
             @subagent-confirm="onSubagentConfirm"
             @interrupt="interrupt"
-          />
+            @remove-attachment="removeMentionAttachment"
+            @clear-attachments="clearMentionAttachments"
+          >
+            <template #actions>
+              <FormatMention
+                :disabled="sendDisabled"
+                v-model="mentionAttachments"
+              />
+            </template>
+          </ChatContent>
         </div>
       </div>
     </div>
@@ -168,6 +178,7 @@ import { toast } from '@/lib/toast';
 import { AppReplyPhase } from '@/constants/app-state';
 import Icon from '@/components/ui/Icon';
 import ChatContent from '@/components/chat/ChatContent.vue';
+import FormatMention from './FormatMention.vue';
 import ConnectionStatus from '@/components/chat/ConnectionStatus.vue';
 import SessionList from '@/components/chat/SessionList.vue';
 import PanelDock from '@/components/panel/PanelDock.vue';
@@ -193,6 +204,7 @@ export default defineComponent({
   components: {
     Icon,
     ChatContent,
+    FormatMention,
     ConnectionStatus,
     SessionList,
     PanelDock,
@@ -482,6 +494,18 @@ export default defineComponent({
       return body;
     }
 
+    // ── @ 引用：入口交互与候选数据在 BizMention，附件列表归页面所有 ──
+    // BizMention 通过 v-model 写入；TextInput 发送/删除 chip 冒泡上来后在此清空/移除。
+    const mentionAttachments = ref([]);
+
+    function removeMentionAttachment(index) {
+      mentionAttachments.value.splice(index, 1);
+    }
+
+    function clearMentionAttachments() {
+      mentionAttachments.value = [];
+    }
+
     /**
      * 发送消息入口：
      * - 已有会话：直接发送。
@@ -636,6 +660,9 @@ export default defineComponent({
       onAskUserSubmit,
       onSubagentAskUserSubmit,
       handleSend,
+      mentionAttachments,
+      removeMentionAttachment,
+      clearMentionAttachments,
       send,
       interrupt,
       isPanelOpen,

@@ -105,8 +105,11 @@
         :phase="inputPhase"
         :error="error"
         :allowed-input-types="allowedInputTypes"
+        :attachments="attachments"
         @send="onSend"
         @interrupt="onInterrupt"
+        @remove-attachment="onRemoveAttachment"
+        @clear-attachments="onClearAttachments"
       >
         <template #actions>
           <ExportButton
@@ -122,6 +125,7 @@
             :disabled="inputDisabled"
             :on-change="onCwdChange"
           />
+          <slot name="actions"></slot>
         </template>
       </TextInput>
     </div>
@@ -186,8 +190,9 @@ export default defineComponent({
     onAskUserSubmit: { type: Function, default: () => Promise.resolve(null) },
     onSubagentAskUserSubmit: { type: Function, default: () => Promise.resolve(null) },
     onCwdChange: { type: Function, default: () => Promise.resolve(null) },
+    attachments: { type: Array, default: () => [] },
   },
-  emits: ['send', 'user-confirm', 'subagent-confirm', 'interrupt'],
+  emits: ['send', 'user-confirm', 'subagent-confirm', 'interrupt', 'remove-attachment', 'clear-attachments'],
   setup(props, { emit }) {
     const isEmpty = computed(() => !props.loading && props.msgs.length === 0);
 
@@ -322,6 +327,14 @@ export default defineComponent({
       emit('interrupt');
     }
 
+    function onRemoveAttachment(index) {
+      emit('remove-attachment', index);
+    }
+
+    function onClearAttachments() {
+      emit('clear-attachments');
+    }
+
     function continueAfterMaxIters() {
       emit('send', [
         {
@@ -354,6 +367,8 @@ export default defineComponent({
       hitlKey,
       onSubagentConfirm,
       onInterrupt,
+      onRemoveAttachment,
+      onClearAttachments,
       continueAfterMaxIters,
     };
   },

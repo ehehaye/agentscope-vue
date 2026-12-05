@@ -71,7 +71,7 @@ views/                     # 业务页（路由层）
 | `hooks/useResourceDrawer` | 无 | 官方用统一 Drawer；本仓库每个面板独立组件。 |
 | `context/AudioContext.tsx`（`AudioProvider`） | `composables/useAudioCenter.js`（`provideAudioCenter` + `useAudioCenter`） | 同样的 provide/inject 音频中心。 |
 | `api/*.ts`（13 个） | `api/*.js`（15 个，文件名一致 + `mapping.js` 端点表 + `sop.js`） | 文件命名 1:1：`agent / channel / chat / client / credential / health / hub / knowledgeBase / mcp / model / schedule / session / skill / workspace`；另有 `sop` 为本仓库新增。 |
-| `components/chat/*`（消息/工具调用渲染） | `components/chat/*` | 一一对齐：`ASBlock / ASMessageBubble / AskUserCard / ChatContent / ConfirmCard / DataBlockView / FlipCard / MessageScroller / SessionList / SessionListItem / SubagentHitlCard / TextInput / TimeMarker / ToolCallGroup / ToolCallRow / ToolStateIcon`。 |
+| `components/chat/*`（消息/工具调用渲染） | `components/chat/*` | 一一对齐：`ASBlock / ASMessageBubble / AskUserCard / ChatContent / ConfirmCard / DataBlockView / FlipCard / MessageScroller / SessionList / SessionListItem / SubagentHitlCard / TextInput / TimeMarker / ToolCallGroup / ToolCallRow / ToolStateIcon`；另有本仓库特有的 `MentionPicker`（@ 引用交互容器，见第 4 节）。 |
 | `components/chat/tool-renderers/*`（官方为对应目录） | `components/chat/tool-renderers/*` | `Bash / Default / DiffPreview / Edit / Glob / Grep / Read / TaskCreate / Write` 一致。 |
 | `components/dialog/*` | `components/dialog/*` | `AddMCP / AddSkill / Agent / CreateCredential / CreateKnowledgeBase / EditAgent / EditCredential / EditKnowledgeBase / InstallMCP / MCPConfigForm / RenameSession / WorkingDirectory`。 |
 | `components/select/*`（`AgentSelect` 等） | `components/select/*`（`LlmSelect / PermissionModeSelect` 等） | 拆得更细一些。 |
@@ -98,6 +98,7 @@ views/                     # 业务页（路由层）
 - **`views/setup/`、`views/dev/`**：`setup` 为后端地址/凭证等初始化门禁（`router.beforeEach` 强校验）；`dev` 为内部 Markdown 渲染验证页（`/dev/markdown`），官方未对应。
 - **`components/sop/`**：SOP 业务组件（`SopCard` / `SopStepDefinitionList` / `SopRunTable` / `SopVerdictBar` / `SopStepStrip` / `SopStepDelivery` / `SopSessionViewer`）；`views/sop/` 只保留路由页与页面级状态容器。
 - **`components/exports/` + `utils/export.js` + `utils/word.js`**：本仓库特有的导出能力。`ExportButton` 按 `type` 分发 Word/PDF；会话消息先经 `utils/export.js#buildExportSections` 转成「角色标签 + 纯文本/Markdown」段落，再由 `utils/word.js` 复用渲染层的消毒 HTML 与自定义节点注册（`toDocx`）生成 `.docx`。`docx` 依赖按需 `import()`，不进入首屏包。
+- **`components/chat/MentionPicker.vue` + `views/chat/FormatMention.vue`（输入区外部附件 / @ 引用）**：本仓库特有的输入扩展。`TextInput` 支持外部传入 `attachments`（chips 展示在输入框顶部，发送时追加其 `block` 并冒泡清空事件）；`ChatContent` 只做 `attachments` / `#actions` 插槽 / 事件的透传；`MentionPicker` 是纯交互容器（@ 按钮 + 弹层外壳 + 单条限制，`select` 经作用域插槽回传）；`FormatMention` 是业务封装示例（el-tree 结构的大模型输出格式提示语库），经 `#actions` 插槽注册进聊天页。
 - **`utils/file.js#sanitizeFilename`**：下载文件名统一按最严格的 Windows 规则清洗（`\/:*?"<>|` → `_`），`triggerDownload` 内部自动调用。
 
 ## 5. 端点映射表 `mapping.js`（本仓库特有）

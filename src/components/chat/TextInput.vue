@@ -3,14 +3,14 @@
     class="tw-flex tw-flex-col"
     :class="$attrs.class"
   >
-    <div class="tw-flex tw-w-full tw-flex-col tw-rounded-28px tw-border tw-bg-background tw-px-2 tw-group">
+    <div class="tw-relative tw-flex tw-w-full tw-flex-col tw-rounded-28px tw-border tw-bg-background tw-px-2 tw-group">
       <div
-        v-if="files.length > 0"
+        v-if="files.length > 0 || attachments.length > 0"
         class="tw-flex tw-flex-wrap tw-gap-2 tw-px-1 tw-pt-1"
       >
         <div
           v-for="(file, index) in files"
-          :key="index"
+          :key="`file-${index}`"
           class="tw-flex tw-max-w-full tw-items-center tw-gap-2 tw-rounded-md tw-bg-muted tw-px-2 tw-py-1 tw-text-xs"
         >
           <Icon
@@ -22,6 +22,22 @@
             icon="lucide:x"
             class="tw-h-3 tw-w-3 tw-shrink-0 tw-cursor-pointer"
             @click.native="removeFile(index)"
+          />
+        </div>
+        <div
+          v-for="(attachment, index) in attachments"
+          :key="`attachment-${attachment.id}`"
+          class="tw-flex tw-max-w-full tw-items-center tw-gap-2 tw-rounded-md tw-bg-muted tw-px-2 tw-py-1 tw-text-xs"
+        >
+          <Icon
+            :icon="attachment.icon || 'lucide:paperclip'"
+            class="tw-h-3 tw-w-3 tw-shrink-0"
+          />
+          <span class="tw-truncate">{{ attachment.name }}</span>
+          <Icon
+            icon="lucide:x"
+            class="tw-h-3 tw-w-3 tw-shrink-0 tw-cursor-pointer"
+            @click.native="$emit('remove-attachment', index)"
           />
         </div>
       </div>
@@ -143,8 +159,9 @@ export default defineComponent({
     error: { type: [Object, String, Error], default: null },
     maxRows: { type: Number, default: 3 },
     maxlength: { type: Number, default: 200 },
+    attachments: { type: Array, default: () => [] },
   },
-  emits: ['send', 'interrupt'],
+  emits: ['send', 'interrupt', 'remove-attachment', 'clear-attachments'],
   setup(props, { emit }) {
     const value = ref('');
     const files = ref([]);
@@ -229,23 +246,28 @@ export default defineComponent({
       const text = value.value.trim();
       if (!text || props.disabled || sendButton.value.disabled) return;
 
+      // 与 ASMessageBubble 的渲染顺序保持一致：data 块统一置顶，其余块按提交顺序在后
+      const attachmentBlocks = [
+        ...files.value.map((file) => file.block),
+        ...props.attachments.map((attachment) => attachment.block),
+      ].filter(Boolean);
       const blocks = [
-        {
-          id: crypto.randomUUID(),
-          type: 'text',
-          text,
-          created_at: new Date().toISOString(),
-          finished_at: new Date().toISOString(),
-        },
+        ...attachmentBlocks.filter((block) => block.type === 'data'),
+        ...attachmentBlocks.filter((block) => block.type !== 'data'),
       ];
 
-      for (const file of files.value) {
-        if (file.block) blocks.push(file.block);
-      }
+      blocks.push({
+        id: crypto.randomUUID(),
+        type: 'text',
+        text,
+        created_at: new Date().toISOString(),
+        finished_at: new Date().toISOString(),
+      });
 
       emit('send', blocks);
       value.value = '';
       files.value = [];
+      if (props.attachments.length > 0) emit('clear-attachments');
     }
 
     function openFilePicker() {

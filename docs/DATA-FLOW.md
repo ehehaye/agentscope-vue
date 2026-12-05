@@ -95,9 +95,9 @@ main
 
 ### 2.3 输入入口：[TextInput](../src/components/chat/TextInput.vue) → [ChatContent](../src/components/chat/ChatContent.vue)
 
-`TextInput` 用 `el-input`（autosize 1~8 行）+ `el-button`（paperclip / send-or-stop）构造 `contentBlocks` 数组（`{ type: 'text' | 'image' | 'audio' | 'file', ... }`），按下发送或 Enter+Ctrl/Meta 时 `emit('send', contentBlocks)`。
+`TextInput` 用 `el-input`（autosize 1~8 行）+ `el-button`（paperclip / send-or-stop）构造 `contentBlocks` 数组（`{ type: 'text' | 'image' | 'audio' | 'file', ... }`），按下发送或 Enter+Ctrl/Meta 时 `emit('send', contentBlocks)`。外部附件（如 @ 引用）也是这里合入：`attachments` prop 中的每个 `block` 会追加到数组尾部，发送后 `emit('clear-attachments')` 通知使用方清空；chip 的 × 触发 `remove-attachment`。
 
-`ChatContent` 监听 `@send` → `emit('send', blocks)` 透传；同时它直接渲染 `MessageScroller + ASMessageBubble`、维护 `pendingToolCall / pendingAskUser / subagentHitl`（HITL 状态由 props 传入）、`showMaxItersAlert`、时间标记。
+`ChatContent` 监听 `@send` → `emit('send', blocks)` 透传；同时它直接渲染 `MessageScroller + ASMessageBubble`、维护 `pendingToolCall / pendingAskUser / subagentHitl`（HITL 状态由 props 传入）、`showMaxItersAlert`、时间标记。附件链路它也只做透传：`attachments` prop 下行给 `TextInput`，`remove-attachment` / `clear-attachments` 原样向上冒泡，工具栏按钮经 `#actions` 插槽注入（聊天页的 @ 引用入口即 `views/chat/FormatMention.vue` → `components/chat/MentionPicker.vue`，选中候选组装为 `{ id, name, icon, block }` 附件，`block` 由消费端组装——FormatMention 为 text block，getter 形式在发送时求值）。
 
 ### 2.4 发送分支：[views/chat/index.vue#handleSend](../src/views/chat/index.vue#L385-L402)
 
