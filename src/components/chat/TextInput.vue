@@ -78,13 +78,22 @@
             v-else-if="phase === AppReplyPhase.STREAMING"
           />
         </div>
+        <!-- 字符计数：仅在配置了 maxlength 时展示，接近上限时变红提醒 -->
+        <span
+          v-if="maxlength > 0"
+          v-show="value.length"
+          class="tw-shrink-0 tw-text-xs tw-tabular-nums"
+          :class="nearLimit ? 'tw-text-red-500 dark:tw-text-red-400' : 'tw-text-muted-foreground'"
+        >
+          {{ value.length }}/{{ maxlength }}
+        </span>
         <div class="actions tw-flex tw-shrink-0 tw-items-center">
           <!-- 修复 el-input[type="textarea"] 时 clearable 无效 -->
           <el-button
-            class="tw-opacity-0 tw-transition-opacity tw-duration-150 group-hover:tw-opacity-100 group-focus-within:tw-opacity-100"
             type="text"
             size="small"
             circle
+            title="清空输入"
             v-show="value.length"
             @click="value = ''"
           >
@@ -225,6 +234,9 @@ export default defineComponent({
     // 底部左侧：有错误时展示错误文案，否则在 streaming 阶段用三点跳动表示"工作中"
     const errorText = computed(() => (!props.error ? '' : props.error?.message || String(props.error)));
 
+    // 达到 90% 上限后计数变红提醒（maxlength <= 0 视为未配置）
+    const nearLimit = computed(() => props.maxlength > 0 && value.value.length >= props.maxlength * 0.9);
+
     // 输入框高度自适应，根据内容动态调整展示滚动条
     const inputHeight = computed(() => {
       const textRows = value.value.split('\n').length;
@@ -356,6 +368,7 @@ export default defineComponent({
       placeholder,
       sendButton,
       errorText,
+      nearLimit,
       inputHeight,
       handleKeyDown,
       handleSend,
