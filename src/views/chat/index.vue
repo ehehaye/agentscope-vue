@@ -494,8 +494,6 @@ export default defineComponent({
       return body;
     }
 
-    // ── @ 引用：入口交互与候选数据在 BizMention，附件列表归页面所有 ──
-    // BizMention 通过 v-model 写入；TextInput 发送/删除 chip 冒泡上来后在此清空/移除。
     const mentionAttachments = ref([]);
 
     function removeMentionAttachment(index) {
