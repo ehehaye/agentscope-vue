@@ -26,6 +26,7 @@ const TAIL_SYNC_LIMIT = 10;
  * @property {string|null} name 工具名（事件本身不携带，由消息块反查）
  * @property {string|null} input 工具调用参数（流式累积的 JSON 字符串）
  * @property {object[]|string|null} output 工具结果块数组
+ * @property {string|null} state 工具结果状态（取值见 SdkToolResultState）
  */
 
 /**

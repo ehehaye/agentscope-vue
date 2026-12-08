@@ -37,6 +37,14 @@ export const SdkToolCallState = {
 export const SdkToolResultState = {
   /** @type {import('@agentscope-ai/agentscope/message').ToolResultState} */
   SUCCESS: 'success',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolResultState} */
+  ERROR: 'error',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolResultState} */
+  INTERRUPTED: 'interrupted',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolResultState} */
+  DENIED: 'denied',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolResultState} */
+  RUNNING: 'running',
 };
 
 /** SDK 消息角色，见 `Msg.role` 与 `ReplyStartEvent.role`。 */

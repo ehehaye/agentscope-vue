@@ -122,6 +122,39 @@ describe('appendEventReactive 终态块冻结', () => {
   });
 });
 
+describe('TOOL_RESULT_END 回调透出结果状态', () => {
+  const evt = (type, replyId, extra = {}) => ({
+    id: `${type}-${Math.random()}`,
+    created_at: new Date().toISOString(),
+    type,
+    reply_id: replyId,
+    ...extra,
+  });
+
+  it('成功与失败都能从 tool.state 区分', () => {
+    const { state, commit } = makeContext();
+    const received = [];
+    const callbacks = { tools: { Bash: (tool) => received.push(tool) } };
+    const process = (event) => chat.actions.processEvent({ state, commit }, { event, callbacks });
+
+    process(evt(EventType.REPLY_START, 'r1', { name: 'a' }));
+    for (const [id, resultState] of [
+      ['c1', 'success'],
+      ['c2', 'error'],
+    ]) {
+      process(evt(EventType.TOOL_CALL_START, 'r1', { tool_call_id: id, tool_call_name: 'Bash' }));
+      process(evt(EventType.TOOL_CALL_END, 'r1', { tool_call_id: id }));
+      process(evt(EventType.TOOL_RESULT_START, 'r1', { tool_call_id: id, tool_call_name: 'Bash' }));
+      process(evt(EventType.TOOL_RESULT_END, 'r1', { tool_call_id: id, state: resultState }));
+    }
+
+    expect(received.map((t) => [t.name, t.state])).toEqual([
+      ['Bash', 'success'],
+      ['Bash', 'error'],
+    ]);
+  });
+});
+
 describe('chat/send 发送相位', () => {
   // send 在调用 chatApi 前会先 await 动态 import('@/api')，让出一个 macrotask 再放行。
   const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));

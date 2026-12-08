@@ -388,6 +388,7 @@ export default defineComponent({
           console.log(`[tool] ${tool.name} 执行结束`, {
             input: tool.input,
             output: tool.output,
+            state: tool.state,
           });
         },
       },

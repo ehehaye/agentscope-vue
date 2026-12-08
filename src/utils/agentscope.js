@@ -88,17 +88,20 @@ export function appendEventReactive(msg, event) {
  * @param {object[]} messages 当前会话的 `Msg[]`
  * @param {string} replyId 事件里的 `reply_id`，用于定位消息
  * @param {string} toolCallId 事件里的 `tool_call_id`
- * @returns {{ name: string|null, input: string|null, output: object[]|string|null }}
+ * @returns {{ name: string|null, input: string|null, output: object[]|string|null,
+ *   state: import('@agentscope-ai/agentscope/message').ToolResultState|null }}
+ *   `state` 取自 tool_result 块，取值见 `SdkToolResultState`。
  */
 export function findToolBlocks(messages, replyId, toolCallId) {
   const reply = messages.find((m) => m.id === replyId);
-  if (!reply) return { name: null, input: null, output: null };
+  if (!reply) return { name: null, input: null, output: null, state: null };
   const call = reply.content.find((b) => b.type === SdkBlockType.TOOL_CALL && b.id === toolCallId);
   const result = reply.content.find((b) => b.type === SdkBlockType.TOOL_RESULT && b.id === toolCallId);
   return {
     name: call?.name ?? result?.name ?? null,
     input: call?.input ?? null,
     output: result?.output ?? null,
+    state: result?.state ?? null,
   };
 }
 
