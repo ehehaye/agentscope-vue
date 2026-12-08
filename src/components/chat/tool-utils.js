@@ -40,10 +40,10 @@ export function getResultDiff(result) {
 }
 
 /**
- * 计算工具调用耗时（call.created_at → call.finished_at），未完成时返回 undefined。
+ * 计算工具执行耗时（result.created_at → result.finished_at），未完成时返回 undefined。
  */
 export function getCallDuration(pair) {
-  const { created_at, finished_at } = pair?.call || {};
+  const { created_at, finished_at } = pair?.result || {};
   if (!created_at || !finished_at) return undefined;
   const start = Date.parse(created_at);
   const end = Date.parse(finished_at);
