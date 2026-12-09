@@ -1,6 +1,8 @@
 /**
  * 工具调用渲染共享函数。
  */
+import { durationMs } from '@/utils/common';
+
 const TODO_TOOLS = new Set(['TaskGet', 'TaskUpdate', 'TaskList', 'TaskCreate']);
 const MCP_TOOL_PREFIX = 'mcp__';
 
@@ -45,10 +47,7 @@ export function getResultDiff(result) {
 export function getCallDuration(pair) {
   const { created_at, finished_at } = pair?.result || {};
   if (!created_at || !finished_at) return undefined;
-  const start = Date.parse(created_at);
-  const end = Date.parse(finished_at);
-  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return undefined;
-  return end - start;
+  return durationMs(created_at, finished_at);
 }
 
 export function formatDuration(ms) {

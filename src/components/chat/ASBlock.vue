@@ -69,7 +69,7 @@ import { defineComponent, ref, computed, watch, onUnmounted } from '@/composable
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ExpandableText from '@/components/ui/ExpandableText.vue';
-import { formatTime } from '@/utils/common';
+import { durationMs, formatTime } from '@/utils/common';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
 
@@ -108,9 +108,12 @@ export default defineComponent({
 
     const thinkingTitle = computed(() => {
       if (props.block.type !== 'thinking') return '';
-      const startMs = new Date(props.block.created_at).getTime();
-      const endMs = props.block.finished_at ? new Date(props.block.finished_at).getTime() : now.value;
-      const seconds = Math.max(0, (endMs - startMs) / 1000);
+      // 进行中读 now.value 建立响应式依赖，保证每秒刷新
+      const ms = durationMs(
+        props.block.created_at,
+        isThinkingRunning.value ? new Date(now.value) : props.block.finished_at,
+      );
+      const seconds = ms === undefined ? 0 : ms / 1000;
       const duration = formatTime(seconds);
       const status = isThinkingRunning.value ? '思考中' : '思考完成';
       const durationText = seconds > 1 ? `（用时${duration}）` : '';

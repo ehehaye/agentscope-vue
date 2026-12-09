@@ -164,7 +164,7 @@
 import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import { format } from 'date-fns';
-import { copyToClipboard, formatNumber, formatTime } from '@/utils/common';
+import { copyToClipboard, formatNumber, formatTime, durationMs } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
@@ -208,8 +208,12 @@ export default defineComponent({
     const startMs = new Date(props.message.created_at).getTime();
     const timeText = computed(() => format(startMs, 'MM-dd HH:mm:ss'));
     const elapsedText = computed(() => {
-      const endMs = isRunning.value ? now.value : new Date(props.message.finished_at).getTime();
-      return formatTime(Math.max(0, (endMs - startMs) / 1000));
+      // 进行中读 now.value 建立响应式依赖，保证每秒刷新
+      const ms = durationMs(
+        props.message.created_at,
+        isRunning.value ? new Date(now.value) : props.message.finished_at,
+      );
+      return ms === undefined ? '' : formatTime(ms / 1000);
     });
 
     const hasUsage = computed(

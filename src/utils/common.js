@@ -105,6 +105,20 @@ export const formatTime = (seconds, options = {}) => {
 };
 
 /**
+ * 计算两个时间戳之间的时长（毫秒）。
+ * @param {string} startIso 起始 ISO 时间
+ * @param {string|Date} [end] 结束时间（ISO 字符串或 Date）；缺省时用当前时间（适合进行中的场景）
+ * @returns {number|undefined} 毫秒数；起始缺失、时间无效或结束早于起始时返回 undefined
+ */
+export function durationMs(startIso, end) {
+  if (!startIso) return undefined;
+  const start = Date.parse(startIso);
+  const endMs = end == null ? Date.now() : end instanceof Date ? end.getTime() : Date.parse(end);
+  if (Number.isNaN(start) || Number.isNaN(endMs) || endMs < start) return undefined;
+  return endMs - start;
+}
+
+/**
  * 把 OKLCH 颜色转成 6 位 hex 字符串，兼容更多浏览器。仅供本文件内部使用。
  * @param {number} L 感知亮度（0..1）
  * @param {number} C 彩度（0..~0.4）
