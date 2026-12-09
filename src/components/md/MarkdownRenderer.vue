@@ -12,14 +12,13 @@
 import { defineComponent } from '@/composables/vue';
 import { parseDocument } from 'htmlparser2';
 import NodeRenderer from './NodeRenderer.vue';
-import diff from './diff';
+import { renderMarkdownToHtml } from './render';
 
 // 流式输出时最快每 120ms 重新解析一次，避免每来一小段就整篇重排
 const RENDER_INTERVAL_MS = 120;
 
 export default defineComponent({
   name: 'MarkdownRenderer',
-  mixins: [diff],
   components: {
     NodeRenderer,
   },
@@ -69,7 +68,7 @@ export default defineComponent({
     },
     renderAstTree() {
       this.lastRenderAt = performance.now();
-      const html = this.getHtml();
+      const html = renderMarkdownToHtml(this.content);
       if (this.lastHtml === html) {
         return;
       }
