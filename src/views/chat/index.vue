@@ -198,6 +198,7 @@ import PermissionModeSelect from '@/components/select/PermissionModeSelect.vue';
 import { PANEL_MENU, usePanelLayout } from './usePanelLayout';
 import { useModelConfig } from './useModelConfig';
 import { useSessionManager } from './useSessionManager';
+import { messageText } from '@/utils/export';
 
 export default defineComponent({
   name: 'ChatPage',
@@ -465,17 +466,11 @@ export default defineComponent({
     });
 
     /**
-     * 从内容块中提取会话标题（取文本内容，最长 50 字符）。
+     * 从内容块中提取会话标题（取第一个文本块，最长 50 字符）。
      */
     function extractTitle(contentBlocks) {
-      const text = (contentBlocks || [])
-        .filter((b) => b.type === 'text')
-        .slice(0, 1)
-        .map((b) => b.text || '')
-        .join(' ')
-        .trim();
-      if (!text) return '';
-      return text.length > 50 ? text.slice(0, 50) : text;
+      const firstTextBlock = (contentBlocks || []).find((b) => b.type === 'text');
+      return messageText(firstTextBlock ? [firstTextBlock] : undefined).slice(0, 50);
     }
 
     /**

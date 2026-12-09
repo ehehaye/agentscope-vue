@@ -164,6 +164,7 @@
 import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import { format } from 'date-fns';
+import { getContentBlocks, getTextContent } from '@agentscope-ai/agentscope/message';
 import { copyToClipboard, formatNumber, formatTime, durationMs } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
@@ -224,14 +225,11 @@ export default defineComponent({
 
     // 只判断「有没有文本块」：模板里用它决定复制按钮，不能读 block.text——
     // 否则每个文本增量都会让整个气泡重渲染。
-    const hasText = computed(() => props.message.content.some((b) => b.type === 'text'));
+    const hasText = computed(() => getContentBlocks(props.message, 'text').length > 0);
 
     const copied = ref(false);
     async function copyText() {
-      const text = props.message.content
-        .filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n\n');
+      const text = getTextContent(props.message, '\n\n') || '';
       if (!(await copyToClipboard(text))) return;
       copied.value = true;
       setTimeout(() => {
