@@ -323,11 +323,8 @@ function createConverter(docx) {
   }
 
   async function blocks(nodes, state = {}) {
-    const out = [];
-    for (const node of nodes || []) {
-      out.push(...(await nodeBlocks(node, state)));
-    }
-    return out;
+    const results = await Promise.all((nodes || []).map((node) => nodeBlocks(node, state)));
+    return results.flat();
   }
 
   return { blocks, orderedListDefinition };
