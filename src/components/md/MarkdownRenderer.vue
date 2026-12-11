@@ -158,12 +158,19 @@ export default defineComponent({
       border-bottom: 1px solid @border-color;
     }
 
+    // 纵向/横向滚动统一由本层承担（max-height 限高）；
+    // 若放任内层滚动，滚动条会挂在整个内容高度上，被可视区裁掉而看不见
     .md-code-scroll {
       display: flex;
-      overflow-x: hidden;
+      overflow: auto;
+      max-height: 560px;
     }
 
     .md-code-lines {
+      // 横向滚动时行号列钉在可视区左缘
+      position: sticky;
+      left: 0;
+      flex-shrink: 0;
       padding: @spacing-xs @spacing-sm;
       border-right: 1px solid @border-color;
       background-color: @surface-muted;
@@ -185,7 +192,9 @@ export default defineComponent({
       padding: @spacing-xs;
       margin: 0;
       flex: 1;
-      overflow-x: auto;
+      // 宽度随内容伸展，横向溢出交给外层 .md-code-scroll；
+      // 同时避免 hljs 主题给 code.hljs 的 overflow-x: auto 在深处再嵌一层滚动
+      min-width: max-content;
 
       .md-code {
         background: none;
