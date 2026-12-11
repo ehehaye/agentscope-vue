@@ -15,9 +15,10 @@ describe('renderMarkdownToHtml', () => {
     expect(renderMarkdownToHtml(null)).toBe('');
   });
 
-  it('Markdown 渲染为带 md-* 类名的 HTML', () => {
+  it('Markdown 渲染为带 md-* 类名与 data-comp 标记的 HTML', () => {
     const html = renderMarkdownToHtml('# 标题\n\n**加粗**');
-    expect(html).toContain('<h1 class="md-h1">标题</h1>');
+    expect(html).toContain('<h1 class="md-h1" data-comp="heading">标题</h1>');
+    expect(html).toContain('<p class="md-p" data-comp="paragraph">');
     expect(html).toContain('<strong>加粗</strong>');
   });
 

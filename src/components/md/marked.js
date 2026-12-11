@@ -7,7 +7,7 @@ export const MARKED_OPTIONS = { breaks: true, gfm: true };
 const renderer = {
   blockquote(token) {
     const inner = this.parser.parse(token.tokens);
-    return `<blockquote class="md-blockquote">${inner}</blockquote>`;
+    return `<blockquote class="md-blockquote" data-comp="blockquote">${inner}</blockquote>`;
   },
 
   code({ text, lang, raw }) {
@@ -19,45 +19,46 @@ const renderer = {
     // 未完全闭合的 code 可能混入反引号，完整性无法确认
     const lastLine = (raw || '').trimEnd().split('\n').pop().trim();
     const complete = /^(`{3,}|~{3,})/.test(lastLine);
-    return `<div class="md-code-wrapper" data-lang="${escapeHtml(lang || language)}" data-complete="${~~complete}">${langTag}<div class="md-code-scroll"><div class="md-code-lines">${lineNumbers}</div><pre class="md-pre"><code class="md-code hljs language-${language}">${highlighted}</code></pre></div></div>`;
+    // 包裹层标记 code-block 而非 code：内层 <code>（无标记）按 tagName 匹配时不会与块级注册相撞
+    return `<div class="md-code-wrapper" data-comp="code-block" data-lang="${escapeHtml(lang || language)}" data-complete="${~~complete}">${langTag}<div class="md-code-scroll"><div class="md-code-lines">${lineNumbers}</div><pre class="md-pre"><code class="md-code hljs language-${language}">${highlighted}</code></pre></div></div>`;
   },
 
   codespan({ text }) {
-    return `<code class="md-code">${escapeHtml(text)}</code>`;
+    return `<code class="md-code" data-comp="codespan">${escapeHtml(text)}</code>`;
   },
 
   heading({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
-    return `<h${depth} class="md-h${depth}">${text}</h${depth}>`;
+    return `<h${depth} class="md-h${depth}" data-comp="heading">${text}</h${depth}>`;
   },
 
   hr() {
-    return '<hr class="md-hr" />';
+    return '<hr class="md-hr" data-comp="hr" />';
   },
 
   image({ href, title, text }) {
-    return `<img class="md-img" src="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''} alt="${escapeHtml(text)}" />`;
+    return `<img class="md-img" data-comp="image" src="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''} alt="${escapeHtml(text)}" />`;
   },
 
   link({ href, title, text }) {
-    return `<a class="md-link" href="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''}>${text}</a>`;
+    return `<a class="md-link" data-comp="link" href="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''}>${text}</a>`;
   },
 
   list(token) {
     const tag = token.ordered ? 'ol' : 'ul';
     const start = token.ordered && token.start !== 1 ? ` start="${token.start}"` : '';
     const items = token.items.map((item) => this.listitem(item)).join('');
-    return `<${tag} class="md-list"${start}>${items}</${tag}>`;
+    return `<${tag} class="md-list" data-comp="list"${start}>${items}</${tag}>`;
   },
 
   listitem(token) {
     const inner = this.parser.parse(token.tokens);
-    return `<li class="md-li">${inner}</li>`;
+    return `<li class="md-li" data-comp="listitem">${inner}</li>`;
   },
 
   paragraph({ tokens }) {
     const inner = this.parser.parseInline(tokens);
-    return `<p class="md-p">${inner}</p>`;
+    return `<p class="md-p" data-comp="paragraph">${inner}</p>`;
   },
 
   table(token) {
@@ -66,7 +67,7 @@ const renderer = {
     const body = token.rows.map((row) => `<tr>${row.map((cell) => this.tablecell(cell)).join('')}</tr>`).join('');
 
     return `
-      <table class="md-table">
+      <table class="md-table" data-comp="table">
         <thead>${header}</thead>
         <tbody>${body}</tbody>
       </table>
@@ -74,12 +75,12 @@ const renderer = {
   },
 
   tablerow(token) {
-    return `<tr class="md-tr">${token.map((cell) => this.tablecell(cell)).join('')}</tr>`;
+    return `<tr class="md-tr" data-comp="tablerow">${token.map((cell) => this.tablecell(cell)).join('')}</tr>`;
   },
 
   tablecell(token) {
     const tag = token.header ? 'th' : 'td';
-    return `<${tag} class="md-${tag}">${this.parser.parseInline(token.tokens)}</${tag}>`;
+    return `<${tag} class="md-${tag}" data-comp="tablecell">${this.parser.parseInline(token.tokens)}</${tag}>`;
   },
 };
 

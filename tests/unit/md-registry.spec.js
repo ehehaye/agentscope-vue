@@ -129,6 +129,21 @@ describe('registerTagComp', () => {
     expect(resolveRenderer({ type: 'tag', tagName: 'filter-throw-tag', attribs: {} })).toBeNull();
   });
 
+  it('data-comp 语义标记优先于 tagName 匹配', () => {
+    registerTagComp('comp-priority', { component: { name: 'ByComp' }, resolve: () => ({ v: 'comp' }) });
+    registerTagComp('tag-priority', { component: { name: 'ByTag' }, resolve: () => ({ v: 'tag' }) });
+
+    const node = { type: 'tag', tagName: 'tag-priority', attribs: { 'data-comp': 'comp-priority' } };
+    expect(resolveRenderer(node).component.name).toBe('ByComp');
+  });
+
+  it('data-comp 未注册时回落 tagName 匹配', () => {
+    registerTagComp('comp-fallback', { component: { name: 'ByTag' } });
+
+    const node = { type: 'tag', tagName: 'comp-fallback', attribs: { 'data-comp': 'not-registered' } };
+    expect(resolveRenderer(node).component.name).toBe('ByTag');
+  });
+
   it('重复注册同一 tag 时输出 warning', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     registerTagComp('test-warn-tag', { component: { name: 'First' } });

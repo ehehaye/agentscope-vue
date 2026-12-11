@@ -7,7 +7,9 @@
  *     ```echarts
  *     {"xAxis":{"type":"category","data":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},"yAxis":{"type":"value"},"series":[{"data":[150,230,224,218,135,147,260],"type":"line"}]}
  *     ```
- *  2. registerTagComp(tag)：<my-tag> 映射为组件（可覆盖 a、p 等原生标签，子节点经默认插槽透传）
+ *  2. registerTagComp(tag)：data-comp（语义标记，由 marked 部分渲染器输出）优先、tagName 兜底匹配；
+ *     可覆盖 a、p 等原生标签，子节点经默认插槽透传。同一 tagName 的不同形态
+ *     （如块级 code-block 与行内 codespan）由注册方显式 filter 区分
  */
 import { extractCode } from '@/utils/ast';
 
@@ -37,13 +39,17 @@ export function registerTagComp(tag, { component, resolve, filter, toDocx }) {
   TAG_COMPONENTS.set(tag, { component, resolve, filter, toDocx });
 }
 
-// 渲染与导出共用同一套节点匹配规则：优先 data-lang（代码块），其次 tagName
+// 渲染与导出共用同一套节点匹配规则：优先 data-lang（代码块）；
+// 标签组件按 data-comp（语义标记）优先、tagName 兜底，并集查找。
+// marked 未覆盖所有标签（em/strong 等走默认渲染器，无标记），故不做"带标记即独占"的特例，
+// 同名 tagName 的不同形态由注册方显式 filter 区分。
 function matchRenderer(node) {
   if (!node || node.type !== 'tag') return null;
   const attribs = node.attribs || {};
   const lang = attribs['data-lang'];
   const codeEntry = lang && CODE_BLOCK_COMPONENTS.get(lang);
-  const entry = codeEntry || TAG_COMPONENTS.get(node.tagName);
+  const tagEntry = TAG_COMPONENTS.get(attribs['data-comp']) || TAG_COMPONENTS.get(node.tagName);
+  const entry = codeEntry || tagEntry;
   if (!entry) return null;
   const ctx = codeEntry ? { node, attribs, lang, code: extractCode(node) } : { node, attribs };
   // filter/resolve 由各注册方提供，出错时回退原生渲染，避免打断整棵渲染树

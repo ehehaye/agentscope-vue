@@ -1,11 +1,22 @@
 import { mount } from '@vue/test-utils';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
+// 触发 md/registry 注册（md-code → MdCodeBlock、echarts），与 App 启动行为一致
+import '@/plugins/md-components';
 
 /**
  * 首次渲染同步执行，之后按渲染间隔合并解析；
  * 内容更新相关用例用假定时器推进到下一次解析。
+ * 测试环境不装 element-ui，CopyButton/FullscreenButton 内部的 el-button 用原生 button 桩代替。
  */
-const render = (content) => mount(MarkdownRenderer, { propsData: { content } });
+const render = (content) =>
+  mount(MarkdownRenderer, {
+    propsData: { content },
+    stubs: {
+      'el-button': {
+        template: '<button class="el-button" type="button"><slot /></button>',
+      },
+    },
+  });
 
 describe('MarkdownRenderer 基础结构', () => {
   it('始终渲染根容器，空内容不产生节点', () => {
@@ -69,14 +80,16 @@ describe('MarkdownRenderer 块级元素', () => {
 });
 
 describe('MarkdownRenderer 代码块', () => {
-  it('代码块渲染带语言、行号与高亮', () => {
+  it('代码块渲染带语言、行号、高亮与操作按钮', () => {
     const wrapper = render('```js\nconst a = 1;\n```');
     const box = wrapper.find('.md-code-wrapper');
     expect(box.exists()).toBe(true);
     expect(box.attributes('data-lang')).toBe('js');
+    expect(box.attributes('data-complete')).toBe('1');
     expect(box.find('.md-code-lang').text()).toBe('js');
     expect(box.findAll('.md-code-lines span').length).toBeGreaterThan(0);
     expect(box.find('pre.md-pre code.hljs').exists()).toBe(true);
+    expect(box.findAll('.md-code-actions button')).toHaveLength(2);
   });
 
   it('行内代码使用 md-code 类名', () => {
