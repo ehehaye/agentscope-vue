@@ -165,6 +165,7 @@ import { defineComponent, ref, computed, watch, onUnmounted } from '@/composable
 import Icon from '@/components/ui/Icon';
 import { format } from 'date-fns';
 import { getContentBlocks, getTextContent } from '@agentscope-ai/agentscope/message';
+import { SdkMessageRole } from '@/constants/protocol';
 import { copyToClipboard, formatNumber, formatTime, durationMs } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
@@ -182,7 +183,7 @@ export default defineComponent({
   setup(props) {
     // role 在消息生命周期内不变，但 finished_at 会随 REPLY_END 变化，
     // 必须是 computed——setup 只执行一次，静态取值会让计时器永不停止。
-    const isUser = computed(() => props.message.role === 'user');
+    const isUser = computed(() => props.message.role === SdkMessageRole.USER);
     const isRunning = computed(() => !props.message.finished_at);
     const now = ref(Date.now());
     let timer = null;
