@@ -116,17 +116,10 @@
             :block="ab"
           />
         </Badge>
-        <el-button
+        <CopyButton
           v-if="hasText"
-          type="text"
-          size="mini"
-          @click="copyText"
-        >
-          <Icon
-            :icon="copied ? 'lucide:check' : 'lucide:copy'"
-            class="tw-h-3 tw-w-3"
-          />
-        </el-button>
+          :text="copyMessageText"
+        />
       </div>
       <div
         v-else
@@ -144,17 +137,10 @@
           <span>{{ pending.text }}</span>
         </span>
         <span class="tw-font-mono tw-text-xs tw-text-muted-foreground">{{ timeText }}</span>
-        <el-button
+        <CopyButton
           v-if="hasText"
-          type="text"
-          size="mini"
-          @click="copyText"
-        >
-          <Icon
-            :icon="copied ? 'lucide:check' : 'lucide:copy'"
-            class="tw-h-3 tw-w-3"
-          />
-        </el-button>
+          :text="copyMessageText"
+        />
       </div>
     </div>
   </div>
@@ -163,10 +149,11 @@
 <script>
 import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
+import CopyButton from '@/components/ui/CopyButton.vue';
 import { format } from 'date-fns';
 import { getContentBlocks, getTextContent } from '@agentscope-ai/agentscope/message';
 import { SdkMessageRole } from '@/constants/protocol';
-import { copyToClipboard, formatNumber, formatTime, durationMs } from '@/utils/common';
+import { formatNumber, formatTime, durationMs } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
@@ -174,7 +161,7 @@ import AudioInlineControl from './AudioInlineControl.vue';
 
 export default defineComponent({
   name: 'ASMessageBubble',
-  components: { Icon, Bubble, Badge, ASBlock, AudioInlineControl },
+  components: { Icon, Bubble, Badge, ASBlock, AudioInlineControl, CopyButton },
   props: {
     message: { type: Object, required: true },
     /** 发送/等待提示 `{ text, tip }`；由 ChatContent 只挂到最后一条用户消息上 */
@@ -228,15 +215,8 @@ export default defineComponent({
     // 否则每个文本增量都会让整个气泡重渲染。
     const hasText = computed(() => getContentBlocks(props.message, 'text').length > 0);
 
-    const copied = ref(false);
-    async function copyText() {
-      const text = getTextContent(props.message, '\n\n') || '';
-      if (!(await copyToClipboard(text))) return;
-      copied.value = true;
-      setTimeout(() => {
-        copied.value = false;
-      }, 2000);
-    }
+    // 复制文本以 getter 传给 CopyButton，点击时才求值，同样避免文本增量触发重渲染
+    const copyMessageText = () => getTextContent(props.message, '\n\n') || '';
 
     function groupToolCalls(content) {
       const callMap = new Map();
@@ -315,8 +295,7 @@ export default defineComponent({
       elapsedText,
       hasUsage,
       hasText,
-      copied,
-      copyText,
+      copyMessageText,
       blocks,
       dataBlocks,
       audioBlocks,
