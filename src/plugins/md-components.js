@@ -1,8 +1,23 @@
 /**
  * Markdown 自定义渲染注册
  */
-import { registerCodeBlockComp } from '@/components/md/registry';
-import { stringToFunction } from '@/utils/ast';
+import { registerCodeBlockComp, registerTagComp } from '@/components/md/registry';
+import { extractCode, stringToFunction } from '@/utils/ast';
+import MdCodeBlock from '@/components/md/MdCodeBlock.vue';
+
+registerTagComp('code-block', {
+  component: MdCodeBlock,
+  resolve({ node, attribs }) {
+    return {
+      lang: attribs['data-lang'] || '',
+      complete: attribs['data-complete'] || '0',
+      code: extractCode(node),
+    };
+  },
+  toDocx({ code }, api) {
+    return [api.codeBlock(code)];
+  },
+});
 
 registerCodeBlockComp('echarts', {
   component: () => import('@/components/echarts/VChart.vue'),

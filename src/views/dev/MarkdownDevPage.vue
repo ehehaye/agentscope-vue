@@ -64,6 +64,34 @@ import { defineComponent } from '@/composables/vue';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import { downloadDocxFromMarkdown } from '@/utils/word';
 
+/**
+ * 生成「代码块长文本测试」的规范样例数据（一段 JavaScript 代码块），覆盖三类场景：
+ *  1. 纵向滚动——常规行数超出限高，验证行号与代码同步滚动；
+ *  2. 横向滚动——ASCII / CJK 超长行长度逐级递增，验证横向滚动条与行号列 sticky；
+ *  3. 特殊字符——HTML 敏感字符的转义显示。
+ */
+function buildLongCodeBlock() {
+  const lines = ['// 代码块长文本测试样例（按下方分段生成）'];
+
+  // 1. 常规行 ×80：验证行号对齐与纵向滚动
+  for (let i = 1; i <= 80; i++) {
+    lines.push(`const item${i} = { id: ${i}, name: 'item-${i}', enabled: ${i % 2 === 0} };`);
+  }
+
+  // 2. 超长行：长度逐级递增，验证横向滚动
+  [120, 240, 480].forEach((width) => {
+    lines.push(`const longAscii${width} = '${'x'.repeat(width)}'; // ASCII 超长行（${width} 字符）`);
+    lines.push(`const longCjk${width} = '${'测'.repeat(width / 2)}'; // CJK 宽字符行（约 ${width} 列宽）`);
+  });
+
+  // 3. 特殊字符：验证 HTML 转义
+  lines.push(`const escaped = '<div class="demo">alert & "quotes"</div>';`);
+
+  return ['```javascript', ...lines, '```'].join('\n');
+}
+
+const LONG_CODE_BLOCK = buildLongCodeBlock();
+
 const STATIC_SAMPLE = `# AgentScope 渲染验证
 
 ## 文本样式
@@ -89,6 +117,9 @@ def fib(n: int) -> int:
 \`\`\`echarts
 {"xAxis":{"type":"category","data":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},"yAxis":{"type":"value"},"series":[{"data":[150,230,224,218,135,147,260],"type":"line"}]}
 \`\`\`
+
+## 代码块长文本测试
+${LONG_CODE_BLOCK}
 
 ## 表格
 | 事件类型 | 说明 | 数量 |

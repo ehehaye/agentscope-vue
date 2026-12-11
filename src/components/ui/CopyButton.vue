@@ -2,6 +2,7 @@
   <el-button
     type="text"
     size="mini"
+    title="复制到剪贴板"
     @click="onClick"
   >
     <Icon
