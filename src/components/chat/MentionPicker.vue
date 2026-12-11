@@ -40,14 +40,19 @@ export default defineComponent({
     const hasMention = computed(() => props.value.length > 0);
 
     function select(candidate) {
-      emit('input', [
-        {
-          id: crypto.randomUUID(),
-          name: candidate.token || candidate.name,
-          icon: candidate.icon || 'lucide:at-sign',
-          block: candidate.block,
-        },
-      ]);
+      emit(
+        'input',
+        candidate
+          ? [
+              {
+                id: crypto.randomUUID(),
+                name: candidate.token || candidate.name,
+                icon: candidate.icon || 'lucide:at-sign',
+                block: candidate.block,
+              },
+            ]
+          : [],
+      );
       visible.value = false;
     }
 
