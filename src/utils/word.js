@@ -204,12 +204,12 @@ function createConverter(docx) {
     codeBlock,
     inlineRuns,
     image: imageParagraph,
-    renderEcharts(option, opts = {}) {
+    async renderEcharts(option, opts = {}) {
       // 按 800×400 离屏渲染，再等比缩到正文宽度（最多 600px），避免图表在 Word 里溢出
       const renderWidth = opts.width || 800;
       const renderHeight = opts.height || 400;
       const displayWidth = Math.min(opts.displayWidth || 600, 600);
-      const dataUrl = renderEchartsDataUrl(option, { width: renderWidth, height: renderHeight });
+      const dataUrl = await renderEchartsDataUrl(option, { width: renderWidth, height: renderHeight });
       if (!dataUrl) return null;
       return imageParagraph(dataUrl, {
         width: displayWidth,
