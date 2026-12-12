@@ -3,10 +3,9 @@
  */
 import { registerCodeBlockComp, registerTagComp } from '@/components/md/registry';
 import { extractCode, stringToFunction } from '@/utils/ast';
-import MdCodeBlock from '@/components/md/MdCodeBlock.vue';
 
 registerTagComp('code-block', {
-  component: MdCodeBlock,
+  component: () => import('@/components/md/MdCodeBlock.vue'),
   resolve({ node, attribs }) {
     return {
       lang: attribs['data-lang'] || '',
