@@ -81,25 +81,6 @@ function noop() {
   return null;
 }
 
-const MESSAGE_FLASH_ATTR = 'data-sop-flash';
-let flashTimer = null;
-
-/**
- * 短暂高亮定位到的消息。
- * 用 data 属性而不是 class：消息节点由 Vue 管理，重新渲染会用绑定的 class 覆盖手动添加的类。
- */
-function flashMessage(el) {
-  if (flashTimer) clearTimeout(flashTimer);
-  el.removeAttribute(MESSAGE_FLASH_ATTR);
-  // 读取布局属性强制重排，让移除 / 添加属性之间的动画重新触发。
-  void el.offsetWidth;
-  el.setAttribute(MESSAGE_FLASH_ATTR, '');
-  flashTimer = setTimeout(() => {
-    el.removeAttribute(MESSAGE_FLASH_ATTR);
-    flashTimer = null;
-  }, 1600);
-}
-
 export default defineComponent({
   name: 'SopSessionViewer',
   components: { ChatContent, ConnectionStatus },
@@ -157,7 +138,7 @@ export default defineComponent({
       return index >= 0 ? msgs.value[index] : null;
     }
 
-    /** 把目标消息滚到视口中部并高亮。 */
+    /** 把目标消息滚到视口中部。 */
     function focusStepStart(request) {
       const target = messageForStep(request);
       if (!target) return;
@@ -167,7 +148,6 @@ export default defineComponent({
         if (!el) return;
         // 即时滚动：平滑滚动在部分环境中会被 MessageScroller 的自动滚底打断。
         el.scrollIntoView({ block: 'center', behavior: 'auto' });
-        flashMessage(el);
       }, 120);
     }
 
