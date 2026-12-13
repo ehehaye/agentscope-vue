@@ -18,6 +18,7 @@
 
 <script>
 import * as echarts from 'echarts';
+import { toChartDataUrl } from './image';
 import { defineComponent, ref, onMounted, onBeforeUnmount, watch, getCurrentInstance } from '@/composables/vue';
 import { usePrintEvents } from '@/composables/usePrintEvents';
 import { cn } from '@/lib/utils';
@@ -126,16 +127,7 @@ export default defineComponent({
     });
 
     watch(isPrint, (bool) => {
-      if (bool) {
-        img.value = chart?.getDataURL({
-          type: 'png',
-          pixelRatio: 3, // 高清
-          backgroundColor: '#fff',
-          excludeComponents: ['toolbox'],
-        });
-      } else {
-        img.value = '';
-      }
+      img.value = bool ? toChartDataUrl(chart, {}) : '';
     });
 
     onMounted(() => {
