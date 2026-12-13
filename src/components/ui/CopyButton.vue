@@ -2,7 +2,7 @@
   <el-button
     type="text"
     size="mini"
-    title="复制到剪贴板"
+    :title="copied ? '已复制' : '复制到剪贴板'"
     @click="onClick"
   >
     <Icon
