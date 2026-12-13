@@ -141,6 +141,12 @@
           >
             历史 {{ historyInfo.count }} 条 · {{ historyInfo.ms }} ms · 渲染 {{ historyInfo.renders }} 次
           </div>
+          <div
+            v-if="domInfo"
+            class="tw-font-mono tw-text-xs tw-text-muted-foreground"
+          >
+            DOM 元素 {{ domInfo.elements }} · 文本节点 {{ domInfo.texts }} · JS 堆 {{ domInfo.heap }}
+          </div>
         </div>
       </div>
 
@@ -230,6 +236,7 @@ export default defineComponent({
     const stats = ref(null);
     const historyLoading = ref(false);
     const historyInfo = ref(null);
+    const domInfo = ref(null);
     let cancelled = false;
     let controller = null;
 
@@ -259,12 +266,31 @@ export default defineComponent({
       progress.value = 0;
       totalEvents.value = 0;
       historyInfo.value = null;
+      domInfo.value = null;
       error.value = '';
     }
 
     function stop() {
       cancelled = true;
       controller?.abort();
+    }
+
+    /**
+     * 渲染结果的 DOM 占用统计：元素 / 文本节点数（TreeWalker 遍历 #as-chat-history）
+     * 与 JS 堆大小（performance.memory，仅 Chromium 提供）。
+     */
+    function collectDom() {
+      const root = document.getElementById('as-chat-history');
+      if (!root) return null;
+      let elements = 0;
+      let texts = 0;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.nodeType === Node.ELEMENT_NODE) elements += 1;
+        else if (node.nodeValue.trim()) texts += 1;
+      }
+      const heap = performance.memory ? `${Math.round(performance.memory.usedJSHeapSize / 1048576)} MB` : '不可用';
+      return { elements, texts, heap };
     }
 
     function collect(received, ms) {
@@ -339,6 +365,10 @@ export default defineComponent({
         if (controller === ctrl) controller = null;
         stats.value = collect(received, performance.now() - started);
         running.value = false;
+        // MarkdownRenderer 尾部解析按 120ms 节流，稍等最后一拍落地后再取 DOM 统计
+        setTimeout(() => {
+          domInfo.value = collectDom();
+        }, 300);
       }
     }
 
@@ -366,6 +396,8 @@ export default defineComponent({
           ms: Math.round(performance.now() - started),
           renders: renderProbe.total,
         };
+        // 历史整载的首渲染同步解析，nextTick 后 DOM 即就绪
+        domInfo.value = collectDom();
       } catch (e) {
         error.value = e?.message || String(e);
       } finally {
@@ -385,6 +417,7 @@ export default defineComponent({
       phase,
       historyLoading,
       historyInfo,
+      domInfo,
       clearMessages,
       runSse,
       loadHistory,
