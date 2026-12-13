@@ -1,50 +1,38 @@
-<template>
-  <component
-    :is="resolved.component"
-    v-bind="resolved.props"
-  >
-    <template v-for="(child, index) in node.children">
-      <TextNodeRenderer
-        v-if="child.type === 'text'"
-        :key="'text-' + index"
-        :data="child.data"
-      />
-      <NodeRenderer
-        v-else
-        :key="'node-' + index"
-        :node="child"
-      />
-    </template>
-  </component>
-</template>
-
 <script>
-import { defineComponent } from '@/composables/vue';
 import { resolveRenderer } from './registry';
 import TextNodeRenderer from './TextNodeRenderer.vue';
+import NodeRenderer from './NodeRenderer.vue';
 
-export default defineComponent({
+function resolveBinding(node) {
+  const resolved = resolveRenderer(node) || { component: node.tagName, props: node.attribs };
+  const { class: cls, style, ...rest } = resolved.props || {};
+  return { component: resolved.component, data: { class: cls, style, props: rest, attrs: rest } };
+}
+
+function renderChildren(h, node) {
+  const list = node.children || [];
+  return list.map((child, index) =>
+    child.type === 'text'
+      ? h(TextNodeRenderer, { key: 'text-' + index, props: { data: child.data } })
+      : h(NodeRenderer, { key: 'node-' + index, props: { node: child } }),
+  );
+}
+
+export default {
   name: 'NodeRenderer',
-  components: {
-    TextNodeRenderer,
-  },
+  functional: true,
   props: {
     node: {
       type: Object,
       required: true,
     },
   },
-  computed: {
-    resolved() {
-      return (
-        resolveRenderer(this.node) || {
-          component: this.node.tagName,
-          props: this.node.attribs,
-        }
-      );
-    },
+  render(h, ctx) {
+    const node = ctx.props.node;
+    const { component, data } = resolveBinding(node);
+    return h(component, data, renderChildren(h, node));
   },
-});
+};
 </script>
 
 <style lang="less"></style>
