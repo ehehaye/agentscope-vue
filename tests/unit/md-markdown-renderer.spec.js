@@ -7,6 +7,7 @@ import '@/plugins/md-components';
  * 首次渲染同步执行，之后按渲染间隔合并解析；
  * 内容更新相关用例用假定时器推进到下一次解析。
  * 测试环境不装 element-ui，CopyButton/FullscreenButton 内部的 el-button 用原生 button 桩代替。
+ * MdCodeBlock 经 registry 以异步组件注册（动态 import），相关用例需先 flushPromises 等解析完成。
  */
 const render = (content) =>
   mount(MarkdownRenderer, {
@@ -17,6 +18,10 @@ const render = (content) =>
       },
     },
   });
+
+async function flushPromises() {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+}
 
 describe('MarkdownRenderer 基础结构', () => {
   it('始终渲染根容器，空内容不产生节点', () => {
@@ -80,8 +85,11 @@ describe('MarkdownRenderer 块级元素', () => {
 });
 
 describe('MarkdownRenderer 代码块', () => {
-  it('代码块渲染带语言、行号、高亮与操作按钮', () => {
+  it('代码块渲染带语言、行号、高亮与操作按钮', async () => {
     const wrapper = render('```js\nconst a = 1;\n```');
+    // MdCodeBlock 是异步组件，等动态 import 解析并触发重渲染后再断言
+    await flushPromises();
+    await wrapper.vm.$nextTick();
     const box = wrapper.find('.md-code-wrapper');
     expect(box.exists()).toBe(true);
     expect(box.attributes('data-lang')).toBe('js');
