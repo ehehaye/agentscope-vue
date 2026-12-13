@@ -123,6 +123,45 @@ describe('MarkdownRenderer 安全与更新', () => {
     jest.useRealTimers();
   });
 
+  it('结构共享：内容未变的顶层节点复用旧对象，变化的节点被替换', async () => {
+    jest.useFakeTimers();
+    const wrapper = render('# Title\n\nfirst paragraph');
+    const prevTree = wrapper.vm.astTree;
+    expect(prevTree.length).toBeGreaterThan(1);
+
+    await wrapper.setProps({ content: '# Title\n\nfirst paragraph\n\nsecond paragraph' });
+    jest.advanceTimersByTime(200);
+    await wrapper.vm.$nextTick();
+
+    const nextTree = wrapper.vm.astTree;
+    // 同下标节点内容一致 → 引用不变（NodeRenderer 的 props 浅比较因此跳过更新）
+    expect(nextTree[0]).toBe(prevTree[0]);
+    expect(nextTree[1]).toBe(prevTree[1]);
+    // 尾部新增段落 → 节点数增加，新节点是新对象
+    expect(nextTree.length).toBe(prevTree.length + 1);
+    expect(wrapper.text()).toContain('second paragraph');
+    jest.useRealTimers();
+  });
+
+  it('结构共享：中间块变化时，其后的未变块仍复用旧引用', async () => {
+    jest.useFakeTimers();
+    const wrapper = render('# Title\n\nfirst paragraph\n\nlast paragraph');
+    const prevTree = wrapper.vm.astTree;
+    expect(prevTree.length).toBe(3);
+
+    await wrapper.setProps({ content: '# Title\n\nfirst paragraph edited\n\nlast paragraph' });
+    jest.advanceTimersByTime(200);
+    await wrapper.vm.$nextTick();
+
+    const nextTree = wrapper.vm.astTree;
+    // 逐位对齐：变化的中间块被替换，前后未变块引用不变
+    expect(nextTree[0]).toBe(prevTree[0]);
+    expect(nextTree[1]).not.toBe(prevTree[1]);
+    expect(nextTree[2]).toBe(prevTree[2]);
+    expect(wrapper.text()).toContain('first paragraph edited');
+    jest.useRealTimers();
+  });
+
   it('销毁时清理未执行的渲染定时器', async () => {
     jest.useFakeTimers();
     const wrapper = render('text');

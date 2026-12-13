@@ -1,4 +1,4 @@
-import { extractCode, findNode, getText, stringToFunction } from '@/utils/ast';
+import { extractCode, findNode, getText, reuseUnchanged, sameNode, stringToFunction } from '@/utils/ast';
 
 describe('findNode', () => {
   const tree = {
@@ -121,5 +121,92 @@ describe('stringToFunction', () => {
     expect(() => stringToFunction('')).toThrow();
     expect(() => stringToFunction('hello')).toThrow();
     expect(() => stringToFunction('function (p) { return p.name;')).toThrow();
+  });
+});
+
+describe('sameNode', () => {
+  const node = (data) => ({
+    type: 'tag',
+    tagName: 'p',
+    children: [{ type: 'text', data }],
+  });
+
+  it('内容一致的子树判定相等', () => {
+    expect(sameNode(node('文本'), node('文本'))).toBe(true);
+  });
+
+  it('文本不同判定不等', () => {
+    expect(sameNode(node('文本'), node('变化'))).toBe(false);
+  });
+
+  it('忽略 domhandler 挂的 parent/prev/next 指针', () => {
+    const a = node('文本');
+    const b = node('文本');
+    a.parent = { mark: 'a-parent' };
+    a.prev = a;
+    b.parent = { mark: 'b-parent' };
+    b.prev = b;
+    expect(sameNode(a, b)).toBe(true);
+  });
+});
+
+describe('reuseUnchanged', () => {
+  const node = (data) => ({
+    type: 'tag',
+    tagName: 'p',
+    children: [{ type: 'text', data }],
+  });
+
+  it('同下标未变节点复用旧引用，尾部新增节点保持新对象', () => {
+    const prev = [node('a'), node('b')];
+    const next = [node('a'), node('b'), node('c')];
+
+    const result = reuseUnchanged(prev, next);
+
+    // 返回副本，不修改入参
+    expect(result).not.toBe(next);
+    expect(next[0]).not.toBe(prev[0]);
+    expect(result[0]).toBe(prev[0]);
+    expect(result[1]).toBe(prev[1]);
+    expect(result[2]).toEqual(node('c'));
+  });
+
+  it('中间块变化时其后的未变块仍复用旧引用', () => {
+    const prev = [node('a'), node('b'), node('c')];
+    const next = [node('a'), node('b!'), node('c')];
+
+    const result = reuseUnchanged(prev, next);
+
+    expect(result[0]).toBe(prev[0]);
+    expect(result[1]).toEqual(node('b!'));
+    expect(result[2]).toBe(prev[2]);
+  });
+
+  it('结构错位（中间插入）时仅同下标一致的部分复用', () => {
+    const prev = [node('a'), node('b')];
+    const next = [node('a'), node('x'), node('b')];
+
+    const result = reuseUnchanged(prev, next);
+
+    expect(result[0]).toBe(prev[0]);
+    expect(result[1]).toEqual(node('x'));
+    // 内容与 prev[1] 一致但下标错位，不复用
+    expect(result[2]).toEqual(node('b'));
+    expect(result[2]).not.toBe(prev[1]);
+  });
+
+  it('prev 更长时多出的旧节点被忽略', () => {
+    const prev = [node('a'), node('b')];
+    const next = [node('a')];
+
+    const result = reuseUnchanged(prev, next);
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toBe(prev[0]);
+  });
+
+  it('任一侧为空数组时原样返回', () => {
+    expect(reuseUnchanged([], [node('a')])).toEqual([node('a')]);
+    expect(reuseUnchanged([node('a')], [])).toEqual([]);
   });
 });

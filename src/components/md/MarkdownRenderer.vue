@@ -13,6 +13,7 @@ import { defineComponent } from '@/composables/vue';
 import { parseDocument } from 'htmlparser2';
 import NodeRenderer from './NodeRenderer.vue';
 import { renderMarkdownToHtml } from './render';
+import { reuseUnchanged } from '@/utils/ast';
 
 // 流式输出时最快每 120ms 重新解析一次，避免每来一小段就整篇重排
 const RENDER_INTERVAL_MS = 120;
@@ -73,10 +74,8 @@ export default defineComponent({
         return;
       }
       this.lastHtml = html;
-      // 把 HTML 转成 vNode 树，让每次内容变化只触发 Vue diff 做增量更新。
-      // 冻结后 Vue 2 的 observe 会因对象不可扩展而跳过深度响应式转换，省掉每帧 O(树大小)
-      // 的递归遍历与闭包开销；代价是这棵树只能整体替换，不能再原地修改（严格模式下会抛错）。
-      this.astTree = Object.freeze(html ? parseDocument(html).children : []);
+      const children = reuseUnchanged(this.astTree, html ? parseDocument(html).children : []);
+      this.astTree = Object.freeze(children);
     },
   },
 });
