@@ -114,6 +114,7 @@
             @click="handleSubmit"
           >
             <Icon
+              v-if="!submitting"
               icon="lucide:arrow-up"
               class="tw-h-4 tw-w-4"
             />
