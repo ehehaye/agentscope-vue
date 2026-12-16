@@ -41,7 +41,7 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ## 开发期性能基准：SSE 回放
 
-聊天区的渲染成本主要来自 SSE 事件流：一次回复可能拆成数千条增量事件，逐条触发渲染会让耗时和组件更新次数迅速放大。仓库内置基准页 [/dev/benchmark](src/views/dev/benchmark.vue)（侧边栏「回放基准」），用真实抓包日志走真实 SSE 链路回放，便于做同机、可复现的前后对比。
+聊天区的渲染成本主要来自 SSE 事件流：一次回复可能拆成数千条增量事件，逐条触发渲染会让耗时和组件更新次数迅速放大。仓库内置基准页 [/dev/benchmark](src/views/dev/benchmark.vue)（侧边栏「回放基准」），用真实抓包日志走真实链路回放，便于做同机、可复现的前后对比。页面提供两条渲染路径：「SSE 拉流回放」按所选节奏送达事件，「拉取历史消息」一次性上屏完整消息，可对比两条路径的开销。
 
 ### 回放链路
 
@@ -49,6 +49,7 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 - **客户端**：与 [src/api/session.js](src/api/session.js) 的 `streamEvents` 一致——`fetch` + `ReadableStream` + 按 `data:` 行解析；每 200 条（`SSE_BATCH_MAX`）为一批同步处理，每批后 `nextTick`。
 - **节奏**：下拉框通过 `?speed=` 控制每秒事件数。`0`（全速）每拍写 200 帧；大于 0 时按 20 ms 节拍发送 `round(speed / 50)` 条。`13` 接近该日志的真实速率（约 13 条/秒）。
 - **收尾**：mock 发完不主动关连接（与真实 SSE 一致），客户端收到 `REPLY_END` 后主动 `abort`。
+- **历史整载**：devServer 中间件同时提供 `/mock/messages`，返回 `mock/messages.txt`——由同一份事件经 SDK（AssistantMsg + appendEvent）重放生成的完整消息列表，结构与真实接口一致。「拉取历史消息」按钮一次性 `SET_MESSAGES` 上屏，用于对比「事件流回放」与「历史整载」两条渲染路径，渲染次数走同一探针。
 
 ### 指标口径
 
@@ -57,9 +58,10 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 | 事件            | 已接收的事件数                                                                  |
 | 耗时            | 从发起 `fetch` 到渲染完成                                                       |
 | 每条            | 平均每条事件的耗时                                                              |
-| 组件渲染次数    | 全局 mixin 统计的 `updated` 次数；`window.__asRenderProbe` 可查看分组件明细     |
+| 渲染次数        | 全局 mixin 统计的 `updated` 次数；`window.__asRenderProbe` 可查看分组件明细（函数式组件没有 `updated` 钩子，不计入） |
 | 块数 / 文本字符 | 从渲染结果读回的内容块数与文本长度                                              |
 | 应与日志一致    | 渲染文本长度是否等于所有 `TEXT_BLOCK_DELTA` 的 `delta` 长度之和，用于发现丢事件 |
+| DOM 元素 / 文本节点 | TreeWalker 遍历渲染区统计；JS 堆取 `performance.memory`，仅 Chromium 提供，波动大只作参考 |
 
 ### 回放数据构成
 
@@ -84,10 +86,12 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 同一台机器、dev 模式、Chromium 内核浏览器下的一次运行：
 
-| 节奏       | 耗时   | 每条    | 组件渲染次数 | 块数 | 文本字符 | 与日志一致 |
-| ---------- | ------ | ------- | ------------ | ---- | -------- | ---------- |
-| 全速（0）  | 0.17 s | 0.03 ms | 627          | 39   | 7383     | 是         |
-| 1000 条/秒 | 6.2 s  | 1.06 ms | 6386         | 39   | 7383     | 是         |
+| 节奏       | 耗时   | 每条    | 渲染次数 | 块数 | 文本字符 | 与日志一致 |
+| ---------- | ------ | ------- | -------- | ---- | -------- | ---------- |
+| 全速（0）  | 0.15 s | 0.02 ms | 735      | 39   | 7383     | 是         |
+| 1000 条/秒 | 6.2 s  | 1.06 ms | 5859     | 39   | 7383     | 是         |
+
+两次回放的渲染结果 DOM 占用一致：元素 1080 个、文本节点 676 个。
 
 全速回放的耗时几乎都是渲染成本；节流回放的耗时由等待主导，但组件渲染次数会随网络分片变小而上升——每读到一批就重渲染一次，因此这一栏要结合节奏解读，不能跨节奏横向比较。
 
@@ -102,9 +106,10 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 主要手段：按网络分片批处理（200 条/批，同批只触发一次渲染）、只登记本次事件涉及的块、终态块冻结、助手消息原地更新、气泡块列表改用稳定 key 且模板不读取每段文本。
 
-MarkdownRenderer 的 **AST 结构共享**（[src/utils/ast.js](src/utils/ast.js) 的 `sameNode` / `reuseUnchanged`）用本页在同机复测：
+MarkdownRenderer 的 **AST 结构共享**（[src/utils/ast.js](src/utils/ast.js) 的 `sameNode` / `reuseUnchanged`）用本页在同机复测（`NodeRenderer` 尚为普通组件时）：
 
-- 手段：每次重解析后与上一棵 AST 逐块深比较（跳过 domhandler 挂的 `parent`/`prev`/`next` 指针），下标相同且内容一致的节点复用旧对象；`NodeRenderer` 因 props 引用未变整支跳过更新，只有变化的节点参与 diff。此前 `parseDocument` 每次产出全新对象树，每 120ms 节流刷新都会全树更新一次，渲染次数随消息长度线性放大。
+- 手段：每次重解析后与上一棵 AST 逐块深比较（跳过 domhandler 挂的 `parent`/`prev`/`next` 指针），下标相同且内容一致的节点复用旧对象，未变的块不再产生新节点引用。此前 `parseDocument` 每次产出全新对象树，每 120ms 节流刷新都会全树更新一次，渲染次数随消息长度线性放大。
+- 配套优化：[`0e76ab8`](https://github.com/ehehaye/agentscope-vue/commit/0e76ab8) 把 `NodeRenderer` 改为函数式组件，不再为每个元素节点创建组件实例；函数式组件没有 `updated` 钩子，探针的渲染次数口径随之变化，前后数字不可直接混比，当前代码的同机实测见上文「实测结果」。
 - 结果（两种节奏下块数 / 文本字符 / 与日志一致均不变）：
 
 | 节奏       | 优化前渲染次数 | 优化后渲染次数 |
@@ -114,7 +119,7 @@ MarkdownRenderer 的 **AST 结构共享**（[src/utils/ast.js](src/utils/ast.js)
 
 全速回放 0.2 s 内 MarkdownRenderer 只重解析一两次，渲染次数主要来自批次处理，故变化不大；节流节奏下每次解析不再全树更新，渲染次数下降约 42%。剩余部分主要来自每个网络 chunk 触发的祖先链更新（1000 条/秒 ≈ 50 批/秒 × 气泡/块组件链），继续压需要把消费节奏与网络分片解耦（按帧合并缓冲）。
 
-以上数字受机器、浏览器与 dev 工具链影响，只适合同机前后对比；判断是否回归时，先看「块数 / 文本字符 / 与日志一致」有没有变化，再看渲染次数与耗时。
+以上数字受机器、浏览器与 dev 工具链影响，只适合同机前后对比；渲染次数还受网络分片影响，跨节奏、跨口径不可横向比较。判断是否回归时，先看「块数 / 文本字符 / 与日志一致」有没有变化，再看渲染次数与耗时。
 
 ### 复现方式
 
@@ -242,9 +247,10 @@ src/
 useMessages(effectiveAgentId, effectiveSessionId, {
   tools: {
     Bash: (tool) => {
-      // tool = { name, input, output }
+      // tool = { name, input, output, state }
       // input：工具调用参数经流式累积后的完整 JSON 字符串
       // output：ToolResultBlock 的结果块数组
+      // state：工具结果状态（取值见 constants/protocol.js 的 SdkToolResultState）
     },
     mcp__github__create_issue: (tool) => {},
     '*': (tool) => {}, // 未命中具体工具时的兜底
@@ -260,10 +266,6 @@ useMessages(effectiveAgentId, effectiveSessionId, {
 
 1. **直接用于 Vue 2.6 老项目**：将 `src/` 源码迁移至 Vue 2.6.14 + vue-cli 4 工程。Element UI 2.x、vue-router 3.x、vuex 3.x 均无需升级，改动成本最低。全局依赖（`@vue/composition-api`、Element UI、字体、样式）已拆分为 `src/plugins` 下各自独立的 setup 函数，入口只需调用 `setupPlugins(Vue)`；旧版浏览器所需的 `AbortSignal` 等能力由 `src/polyfills` 补齐。
 2. **升级至 Vue 3**：当前代码已统一使用 Composition API 风格（通过 `src/composables` 桥接层导入）。升级时替换桥接层与 `src/plugins` 中的注册逻辑为 Vue 3 内置 API 即可；Element UI 可替换为 Element Plus，vue-router 与 vuex 分别升级至 4.x，整体迁移量可控。
-
-## 待办事项
-
-- **会话消息分页**：`openConversation` 目前一次加载最新 200 条（接口单页上限），超过 200 条的会话无法查看更早的消息。后续可使用响应中的 `has_more` 与当前页最早一条的 `id`（作为 `before`）循环补齐；该接口为游标分页且不返回总数，只能加载完成后累计。
 
 ## 相关链接
 
