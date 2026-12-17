@@ -239,6 +239,7 @@ export default defineComponent({
     let pollTimer = null;
     let requestSeq = 0;
     let initialized = false;
+    let disposed = false;
 
     const { agents } = useAgents();
 
@@ -337,13 +338,13 @@ export default defineComponent({
 
     async function load({ silent = false } = {}) {
       const runId = sopRunId.value;
-      if (!runId) return;
+      if (!runId || disposed) return;
       const seq = ++requestSeq;
       if (!silent) loading.value = true;
       error.value = '';
       try {
         const res = await sopApi.getRun(runId);
-        if (seq !== requestSeq) return;
+        if (disposed || seq !== requestSeq) return;
         // 中转层偶现把取消/499 吞成空响应：跳过本次结果，保留当前页面数据等下一轮轮询。
         if (_.isEmpty(res)) return;
         // 深链中的 sopId 可能与运行实际归属不一致，以运行记录为准纠正路由。
@@ -361,14 +362,15 @@ export default defineComponent({
           initialized = true;
         }
       } catch (e) {
-        if (seq === requestSeq) error.value = e?.message || String(e);
+        if (!disposed && seq === requestSeq) error.value = e?.message || String(e);
       } finally {
-        if (seq === requestSeq) loading.value = false;
+        if (!disposed && seq === requestSeq) loading.value = false;
       }
     }
 
     async function poll() {
       await load({ silent: run.value !== null });
+      if (disposed) return;
       if (sopRunId.value && shouldPoll()) {
         pollTimer = setTimeout(poll, POLL_INTERVAL_MS);
       }
@@ -376,12 +378,13 @@ export default defineComponent({
 
     function startPolling() {
       clearTimer();
-      if (sopRunId.value) poll();
+      if (!disposed && sopRunId.value) poll();
     }
 
     async function refresh() {
       clearTimer();
       await load();
+      if (disposed) return;
       if (sopRunId.value && shouldPoll()) {
         pollTimer = setTimeout(poll, POLL_INTERVAL_MS);
       }
@@ -404,7 +407,11 @@ export default defineComponent({
       { immediate: true },
     );
 
-    onUnmounted(clearTimer);
+    onUnmounted(() => {
+      disposed = true;
+      clearTimer();
+      requestSeq += 1;
+    });
 
     async function handleVerdict({ passed, message = '' } = {}) {
       if (awaitingHumanIndex.value < 0 || submittingVerdict.value) return;
@@ -418,13 +425,14 @@ export default defineComponent({
           passed,
           message,
         });
+        if (disposed) return;
         run.value = updated;
         if (shouldPoll()) {
           clearTimer();
           pollTimer = setTimeout(poll, POLL_INTERVAL_MS);
         }
       } catch (e) {
-        verdictError.value = e?.message || String(e);
+        if (!disposed) verdictError.value = e?.message || String(e);
       } finally {
         submittingVerdict.value = false;
       }
