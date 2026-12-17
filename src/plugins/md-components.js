@@ -2,7 +2,7 @@
  * Markdown 自定义渲染注册
  */
 import { registerCodeBlockComp, registerTagComp } from '@/components/md/registry';
-import { extractCode, stringToFunction } from '@/utils/ast';
+import { escapeRawNewlinesInLiterals, extractCode, stringToFunction } from '@/utils/ast';
 
 registerTagComp('code-block', {
   component: () => import('@/components/md/MdCodeBlock.vue'),
@@ -26,7 +26,7 @@ registerCodeBlockComp('echarts', {
         option: JSON.parse(code?.trim(), (key, value) => {
           // 还原 formatter 等函数式配置
           if (typeof value === 'string' && (value.includes('function') || value.includes('=>'))) {
-            return stringToFunction(value);
+            return stringToFunction(escapeRawNewlinesInLiterals(value));
           }
           return value;
         }),

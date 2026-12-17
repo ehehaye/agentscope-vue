@@ -28,6 +28,45 @@ export const extractCode = (node) => {
 };
 
 /**
+ * 将文本中「字符串字面量内的裸换行」还原为转义序列，引号外的换行原样保留。
+ *
+ * 典型来源是上游数据少转义一层（如 JSON 嵌套）：文本被解析后，单/双引号字符串内残留真实换行，
+ * 逐字符扫描区分引号内外，已有转义与其他字符均不改动，适用于任意待求值的源码文本。
+ *
+ * @example
+ * escapeRawNewlinesInLiterals('return "a\nb"');                  // 'return "a\\nb"' —— 裸换行变转义
+ * escapeRawNewlinesInLiterals('function () {\n  return 1;\n}');   // 引号外换行原样保留
+ * escapeRawNewlinesInLiterals('return "a\\nb"');                 // 'return "a\\nb"' —— 已有转义不重复处理
+ */
+export function escapeRawNewlinesInLiterals(src = '') {
+  let out = '';
+  let quote = '';
+  let escaped = false;
+  for (const ch of String(src)) {
+    if (quote) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === '\\') {
+        out += ch;
+        escaped = true;
+      } else if (ch === quote) {
+        quote = '';
+        out += ch;
+      } else if (ch === '\n' || ch === '\r') {
+        out += ch === '\n' ? '\\n' : '\\r';
+      } else {
+        out += ch;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    out += ch;
+  }
+  return out;
+}
+
+/**
  * 把函数源码字符串还原成函数对象。
  * 包一层括号使其成为表达式，参数、箭头、默认值全部交给引擎解析，避免手写切片出错。
  */

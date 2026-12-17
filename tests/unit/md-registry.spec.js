@@ -1,4 +1,6 @@
 import { registerCodeBlockComp, registerTagComp, resolveRenderer } from '@/components/md/registry';
+// 注册实际 echarts 代码块渲染器，验证其 resolve 对上游数据的容错
+import '@/plugins/md-components';
 
 /** 构造 htmlparser2 风格的 code block 节点 */
 const codeNode = (lang, code, { complete = '1' } = {}) => ({
@@ -166,5 +168,29 @@ describe('registerTagComp', () => {
     // 同样是 dual 标签，但无 data-lang → 走标签注册
     const viaTag = resolveRenderer({ type: 'tag', tagName: 'dual', attribs: {} });
     expect(viaTag.component.name).toBe('TagComp');
+  });
+});
+
+describe('md-components - echarts resolve', () => {
+  it('上游少转义一层时字符串字面量内的换行被还原', () => {
+    // JSON 里只有 \n，解析后 formatter 源码的字符串字面量内是真实换行
+    const code = JSON.stringify({
+      series: [{ label: { formatter: "function (p) { return p.name + '\n' + p.value.toFixed(2); }" } }],
+    });
+
+    const result = resolveRenderer(codeNode('echarts', code));
+    expect(result).not.toBeNull();
+    const formatter = result.props.option.series[0].label.formatter;
+    expect(typeof formatter).toBe('function');
+    expect(formatter({ name: '规模', value: 1.5 })).toBe('规模\n1.50');
+  });
+
+  it('多行函数体中的换行保持原样', () => {
+    const code = JSON.stringify({
+      series: [{ label: { formatter: 'function (p) {\n  return p.value * 2;\n}' } }],
+    });
+
+    const result = resolveRenderer(codeNode('echarts', code));
+    expect(result.props.option.series[0].label.formatter({ value: 21 })).toBe(42);
   });
 });

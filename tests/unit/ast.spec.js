@@ -1,4 +1,12 @@
-import { extractCode, findNode, getText, reuseUnchanged, sameNode, stringToFunction } from '@/utils/ast';
+import {
+  escapeRawNewlinesInLiterals,
+  extractCode,
+  findNode,
+  getText,
+  reuseUnchanged,
+  sameNode,
+  stringToFunction,
+} from '@/utils/ast';
 
 describe('findNode', () => {
   const tree = {
@@ -80,6 +88,18 @@ describe('extractCode', () => {
   it('没有 code 节点时返回空串', () => {
     expect(extractCode({ type: 'tag', tagName: 'pre', children: [] })).toBe('');
     expect(extractCode(null)).toBe('');
+  });
+});
+
+describe('escapeRawNewlinesInLiterals', () => {
+  it('字面量内裸换行转为转义序列，已有转义不重复处理', () => {
+    expect(escapeRawNewlinesInLiterals('return "a\nb"')).toBe('return "a\\nb"');
+    expect(escapeRawNewlinesInLiterals('return "a\\nb"')).toBe('return "a\\nb"');
+  });
+
+  it('引号外换行保持原样，转义引号不提前闭合字面量', () => {
+    expect(escapeRawNewlinesInLiterals('function () {\n  return 1;\n}')).toBe('function () {\n  return 1;\n}');
+    expect(escapeRawNewlinesInLiterals("return 'it\\'s\nb'")).toBe("return 'it\\'s\\nb'");
   });
 });
 
