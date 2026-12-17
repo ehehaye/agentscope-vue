@@ -157,6 +157,7 @@
 </template>
 
 <script>
+import _ from 'lodash';
 import { defineComponent, ref, computed, watch, onUnmounted, nextTick } from '@/composables/vue';
 import { useRoute, useRouter } from '@/composables/vue-router';
 import Icon from '@/components/ui/Icon';
@@ -344,7 +345,7 @@ export default defineComponent({
         const res = await sopApi.getRun(runId);
         if (seq !== requestSeq) return;
         // 中转层偶现把取消/499 吞成空响应：跳过本次结果，保留当前页面数据等下一轮轮询。
-        if (!res) return;
+        if (_.isEmpty(res)) return;
         // 深链中的 sopId 可能与运行实际归属不一致，以运行记录为准纠正路由。
         const actualSopId = resolveRunSopId(res, sopId.value);
         if (actualSopId && actualSopId !== sopId.value) {
