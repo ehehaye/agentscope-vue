@@ -6,12 +6,17 @@
     "type": "git",
     "url": "https://github.com/ehehaye/agentscope-vue.git"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vue-cli-service serve",
     "build": "vue-cli-service build",
     "preview": "vue-cli-service serve --mode production",
     "test:unit": "jest",
     "test:unit:watch": "jest --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "lint": "eslint . --ext .js,.vue",
     "lint:fix": "eslint . --ext .js,.vue --fix",
     "format": "prettier --write \"./**/*.{js,vue,css,less}\" \"*.{js,json}\"",
@@ -35,7 +40,7 @@
     "cron-parser": "^5.5.0",
     "date-fns": "^2.30.0",
     "docx": "^9.13.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "echarts": "^6.1.0",
     "element-ui": "^2.15.14",
     "highlight.js": "^11.11.1",
@@ -53,6 +58,7 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-numeric-separator": "^7.22.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss7-compat": "^2.2.17",
     "@vue/cli-plugin-babel": "~4.5.19",
     "@vue/cli-plugin-eslint": "~4.5.19",
