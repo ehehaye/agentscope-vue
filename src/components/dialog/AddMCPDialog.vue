@@ -139,7 +139,6 @@
 
 <script>
 import { defineComponent, ref, computed, watch } from '@/composables/vue';
-import Icon from '@/components/ui/Icon';
 import Spinner from '@/components/ui/Spinner.vue';
 import { useMCPs } from '@/composables/useMCPs';
 import MCPConfigForm from './MCPConfigForm.vue';
@@ -184,7 +183,7 @@ function parseMcpConfig(raw, keepAlive) {
 
 export default defineComponent({
   name: 'AddMCPDialog',
-  components: { Icon, Spinner, MCPConfigForm },
+  components: { Spinner, MCPConfigForm },
   props: {
     present: { type: Set, default: () => new Set() },
     onAdd: { type: Function, default: () => Promise.resolve(null) },

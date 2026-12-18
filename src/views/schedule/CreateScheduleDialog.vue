@@ -152,7 +152,7 @@
     >
       <el-button
         size="small"
-        @click="visible = false"
+        @click="dialogVisible = false"
         :disabled="loading"
         >取消</el-button
       >

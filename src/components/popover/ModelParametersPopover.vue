@@ -148,7 +148,6 @@
 
 <script>
 import { defineComponent, ref, computed, watch } from '@/composables/vue';
-import Icon from '@/components/ui/Icon';
 import { useAvailableTTSModels } from '@/composables/useAvailableTTSModels';
 import { credentialLabel } from '@/utils/common';
 
@@ -166,7 +165,6 @@ function resolveType(prop) {
 
 export default defineComponent({
   name: 'ModelParametersPopover',
-  components: { Icon },
   props: {
     /** 当前模型配置 { type, credential_id, model, parameters } */
     modelConfig: { type: Object, default: null },

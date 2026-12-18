@@ -9,7 +9,7 @@
         @resized="onResized"
       >
         <pane
-          v-for="(column, colIdx) in normalizedLayout"
+          v-for="column in normalizedLayout"
           :key="column[0]"
           :size="columnSize"
         >

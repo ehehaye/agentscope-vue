@@ -52,9 +52,7 @@ async function renderSections(builder, sections) {
     children.push(sectionLabel(docx, section.label));
     if (!section.content) continue;
     const blocks =
-      section.format === 'text'
-        ? plainBlocks(docx, section.content)
-        : await builder.markdownBlocks(section.content);
+      section.format === 'text' ? plainBlocks(docx, section.content) : await builder.markdownBlocks(section.content);
     children.push(...blocks);
   }
   return children;

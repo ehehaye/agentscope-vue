@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-drawer
-      :visible.sync="visible"
+      :visible.sync="dialogVisible"
       :title="schedule?.data?.name || ''"
       size="30rem"
       :with-header="true"
@@ -102,6 +102,11 @@ export default defineComponent({
       return props.schedule?.agent_id || '';
     });
 
+    const dialogVisible = computed({
+      get: () => props.visible,
+      set: (value) => emit('update:visible', value),
+    });
+
     const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
     const scheduleInfoItems = computed(() => {
@@ -174,6 +179,7 @@ export default defineComponent({
       sessionsLoading,
       scheduleInfoItems,
       agentName,
+      dialogVisible,
       goToSession,
       handleDelete,
     };

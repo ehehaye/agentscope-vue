@@ -110,7 +110,7 @@
           wrapClass="tw-overflow-x-hidden tw-pr-1"
         >
           <Collapsible
-            v-for="(group, index) in dayGroups"
+            v-for="group in dayGroups"
             :key="group.key"
             :cls="(isOpen) => [isOpen ? 'tw-mb-1' : 'tw-mb-4', 'tw-pr-1']"
             content-class="tw-mt-2 tw-mb-1"

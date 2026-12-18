@@ -1,14 +1,14 @@
 <template>
   <el-dialog
     append-to-body
-    :visible.sync="visible"
+    :visible.sync="dialogVisible"
     title="编辑频道"
     width="560px"
     :close-on-click-modal="false"
     @closed="handleClose"
   >
     <ChannelForm
-      v-if="visible && channel"
+      v-if="dialogVisible && channel"
       v-model="form"
       mode="edit"
       :agents="agents"
@@ -30,7 +30,7 @@
     >
       <el-button
         size="small"
-        @click="visible = false"
+        @click="dialogVisible = false"
         >取消</el-button
       >
       <el-button
@@ -96,7 +96,7 @@ export default defineComponent({
     }
 
     return {
-      visible: computed({ get: () => props.visible, set: (v) => emit('update:visible', v) }),
+      dialogVisible: computed({ get: () => props.visible, set: (v) => emit('update:visible', v) }),
       form,
       channelTypes,
       loading,

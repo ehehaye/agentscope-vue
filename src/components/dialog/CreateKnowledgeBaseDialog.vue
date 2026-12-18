@@ -344,7 +344,6 @@ export default defineComponent({
       embeddingKey,
       embeddingValue,
       reset,
-      onAddCredential: props.onAddCredential,
     };
   },
 });
