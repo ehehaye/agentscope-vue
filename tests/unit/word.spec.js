@@ -241,3 +241,91 @@ describe('word.js registry toDocx 自定义节点', () => {
     expect(blocks[0].props.children[0].props.text).toBe('兜底文本');
   });
 });
+
+describe('word.js 嵌套结构转换', () => {
+  it('多层引用块逐层保留引用样式，退出后不残留', async () => {
+    const blocks = await blocksOf(
+      '<blockquote><blockquote><p>深层</p></blockquote><p>外层</p></blockquote><p>正文</p>',
+    );
+
+    expect(kinds(blocks)).toEqual(['Paragraph', 'Paragraph', 'Paragraph']);
+    for (const block of blocks.slice(0, 2)) {
+      expect(block.props.indent).toEqual({ left: 400 });
+      expect(block.props.border.left.color).toBe('409EFF');
+    }
+    expect(blocks[2].props.indent).toBeUndefined();
+    expect(blocks[2].props.border).toBeUndefined();
+  });
+
+  it('列表项内段落转行内，子列表与引用块按文档顺序跟在后面', async () => {
+    const blocks = await blocksOf(
+      '<ul><li><p>前缀</p><ul><li>子项</li></ul><blockquote><p>引文</p></blockquote></li></ul>',
+    );
+
+    expect(blocks).toHaveLength(3);
+    expect(blocks[0].props.bullet).toEqual({ level: 0 });
+    expect(textOf(blocks[0].props.children[0])).toBe('前缀');
+    expect(blocks[1].props.bullet).toEqual({ level: 1 });
+    expect(textOf(blocks[1].props.children[0])).toBe('子项');
+    // 引用块继承列表层级上下文，但不继承 bullet
+    expect(blocks[2].props.bullet).toBeUndefined();
+    expect(blocks[2].props.indent).toEqual({ left: 400 });
+    expect(textOf(blocks[2].props.children[0])).toBe('引文');
+  });
+
+  it('三层嵌套有序列表共享同一编号实例，层级逐级递增', async () => {
+    const blocks = await blocksOf('<ol><li>一<ol><li>二<ol><li>三</li></ol></li></ol></li></ol>');
+
+    const numbered = blocks.filter((b) => b.props.numbering);
+    expect(numbered.map((b) => b.props.numbering.instance)).toEqual([1, 1, 1]);
+    expect(numbered.map((b) => b.props.numbering.level)).toEqual([0, 1, 2]);
+  });
+
+  it('无序列表内嵌有序列表时内层独立编号', async () => {
+    const blocks = await blocksOf('<ul><li>外层<ol><li>一</li><li>二</li></ol></li></ul>');
+
+    const bullets = blocks.filter((b) => b.props.bullet);
+    const numbered = blocks.filter((b) => b.props.numbering);
+    expect(bullets.map((b) => b.props.bullet)).toEqual([{ level: 0 }]);
+    expect(numbered.map((b) => b.props.numbering.instance)).toEqual([1, 1]);
+    expect(numbered.map((b) => b.props.numbering.level)).toEqual([1, 1]);
+  });
+
+  it('表格收集 thead/tbody/tfoot 全部行，并保留单元格内行内样式', async () => {
+    const blocks = await blocksOf(
+      '<table><thead><tr><th>A</th></tr></thead>' +
+        '<tbody><tr><td><strong>粗</strong><em>斜</em></td></tr></tbody>' +
+        '<tfoot><tr><td>尾</td></tr></tfoot></table>',
+    );
+
+    const rows = blocks[0].props.rows;
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.props.tableHeader)).toEqual([true, false, false]);
+    // TableRow → TableCell → Paragraph → TextRun[]
+    const cellRuns = rows[1].props.children[0].props.children[0].props.children;
+    expect(cellRuns.map((run) => run.props)).toMatchObject([
+      { bold: true, text: '粗' },
+      { italics: true, text: '斜' },
+    ]);
+    expect(textOf(rows[2].props.children[0].props.children[0].props.children[0])).toBe('尾');
+  });
+
+  it('链接/加粗/行内代码深层嵌套时样式累积', async () => {
+    const blocks = await blocksOf('<p><a href="#"><strong><code>深</code></strong></a></p>');
+
+    expect(blocks[0].props.children[0].props).toMatchObject({
+      color: '0563C1',
+      underline: {},
+      bold: true,
+      font: 'Courier New',
+      text: '深',
+    });
+  });
+
+  it('未识别的嵌套标签逐层递归展开为块级内容', async () => {
+    const blocks = await blocksOf('<div><section><p>递归</p></section></div>');
+
+    expect(kinds(blocks)).toEqual(['Paragraph']);
+    expect(textOf(blocks[0].props.children[0])).toBe('递归');
+  });
+});
