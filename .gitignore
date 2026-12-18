@@ -35,3 +35,8 @@ dist.zip
 
 # AI
 .claude/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/

@@ -33,7 +33,8 @@ const cdnExternals = useCdn ? { 'highlight.js/lib/common': 'hljs' } : {};
 // （http-proxy-middleware 0.19 没有声明这个选项，但会把它原样透传给 http-proxy@1.18。）
 const DEV_PROXY = {
   '/proxy': {
-    target: 'http://localhost:8000',
+    // E2E 通过 DEV_PROXY_TARGET 指向假后端，避免与本机真实 Python 服务（8000）互相干扰
+    target: process.env.DEV_PROXY_TARGET || 'http://localhost:8000',
     changeOrigin: true,
     pathRewrite: (url) => url.replace('/proxy', ''),
     selfHandleResponse: true,
