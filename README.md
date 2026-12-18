@@ -2,6 +2,8 @@
 
 本项目将 [AgentScope 官方 Web UI 示例](https://github.com/agentscope-ai/agentscope/tree/main/examples/web_ui) 由 React 迁移至 Vue 2，面向国内常见的 Vue 2 老项目技术栈（vue-cli 4，Webpack 4 / 5），在不改变后端协议与交互逻辑的前提下，提供可直接运行、可复用、可二次开发的 Web 控制台。
 
+> 在线预览：<https://as-vue.3mo.me/setup>
+
 ## 项目背景
 
 原示例基于 React 实现。为便于已有 Vue 2 业务以较低成本接入 AgentScope 的聊天、知识库、MCP、定时任务、SOP 等能力，本项目将其完整迁移为 Vue 组件体系，并保留原有交互逻辑与后端协议。
