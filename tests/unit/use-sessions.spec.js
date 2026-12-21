@@ -5,7 +5,9 @@
  * - agentId 变化触发拉取、空 agentId 不发请求
  * - SOP 来源会话过滤、error/loading 状态复位
  * - silent 刷新不切换 loading、旧请求晚返回不覆盖新结果（reqId 竞态守卫）
+ * - 同一 agent 的并发刷新复用在途请求，结束后再刷新会重新发起
  * - create/createWithInput/update/remove 与 chat 模块状态、列表刷新的协作
+ * - create 后先本地插入会话，列表静默刷新失败也保留该条目
  */
 import Vue from 'vue';
 import CompositionApi, { ref } from '@vue/composition-api';
@@ -148,6 +150,63 @@ describe('useSessions 列表拉取', () => {
     wrapper.destroy();
   });
 
+  it('同一 agent 的并发刷新复用同一在途请求', async () => {
+    const { wrapper, api } = mountSessions('a1');
+    await flushPromises();
+    sessionApi.list.mockClear();
+
+    const pending = deferred();
+    sessionApi.list.mockReturnValueOnce(pending.promise);
+
+    const first = api.refetch();
+    const second = api.refetch({ silent: true });
+    expect(sessionApi.list).toHaveBeenCalledTimes(1);
+
+    pending.resolve({ sessions: [{ session: { id: 's1' } }] });
+    const [a, b] = await Promise.all([first, second]);
+
+    expect(sessionApi.list).toHaveBeenCalledTimes(1);
+    expect(ids(a)).toEqual(['s1']);
+    expect(b).toEqual(a);
+    expect(api.loading.value).toBe(false);
+    wrapper.destroy();
+  });
+
+  it('force 刷新忽略在途请求重新拉取，旧快照不落地', async () => {
+    const { wrapper, api } = mountSessions('a1');
+    await flushPromises();
+    sessionApi.list.mockClear();
+
+    const first = deferred();
+    const second = deferred();
+    sessionApi.list.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+
+    const reused = api.refetch({ silent: true });
+    const forced = api.refetch({ silent: true, force: true });
+    expect(sessionApi.list).toHaveBeenCalledTimes(2);
+
+    second.resolve({ sessions: [{ session: { id: 'new' } }] });
+    await forced;
+    expect(ids(api.sessions.value)).toEqual(['new']);
+
+    first.resolve({ sessions: [{ session: { id: 'old' } }] });
+    await reused;
+    expect(ids(api.sessions.value)).toEqual(['new']);
+    wrapper.destroy();
+  });
+
+  it('在途请求结束后再次刷新会重新发起请求', async () => {
+    const { wrapper, api } = mountSessions('a1');
+    await flushPromises();
+    sessionApi.list.mockClear();
+
+    await api.refetch({ silent: true });
+    await api.refetch({ silent: true });
+
+    expect(sessionApi.list).toHaveBeenCalledTimes(2);
+    wrapper.destroy();
+  });
+
   it('旧请求晚返回时不覆盖新请求的结果', async () => {
     const first = deferred();
     const second = deferred();
@@ -179,20 +238,63 @@ describe('useSessions 写操作', () => {
     sessionApi.list.mockResolvedValue({ sessions: [] });
   });
 
-  it('create 期间驱动 chat 的 creating 状态，并刷新列表', async () => {
+  it('create 期间驱动 chat 的 creating 状态，并在列表刷新前返回', async () => {
     sessionApi.create.mockResolvedValue({ session_id: 's-new' });
     const { wrapper, api } = mountSessions('a1');
     await flushPromises();
     store.dispatch.mockClear();
     sessionApi.list.mockClear();
 
-    const res = await api.create({ name: '新会话' });
+    // 列表刷新挂起：create 不应等它
+    const pendingList = deferred();
+    sessionApi.list.mockReturnValueOnce(pendingList.promise);
+
+    const res = await api.create({ agent_id: 'a1', name: '新会话' });
 
     expect(store.dispatch).toHaveBeenNthCalledWith(1, 'chat/startCreating');
     expect(store.dispatch).toHaveBeenNthCalledWith(2, 'chat/endCreating');
-    expect(sessionApi.create).toHaveBeenCalledWith({ name: '新会话' });
+    expect(sessionApi.create).toHaveBeenCalledWith({ agent_id: 'a1', name: '新会话' });
     expect(sessionApi.list).toHaveBeenCalledWith('a1');
     expect(res).toEqual({ session_id: 's-new' });
+    wrapper.destroy();
+  });
+
+  it('create 后立即本地插入新会话，静默刷新返回后以其为准', async () => {
+    sessionApi.create.mockResolvedValue({ session_id: 's-new' });
+    const { wrapper, api } = mountSessions('a1');
+    await flushPromises();
+    sessionApi.list.mockClear();
+
+    const pendingList = deferred();
+    sessionApi.list.mockReturnValueOnce(pendingList.promise);
+
+    await api.create({ agent_id: 'a1', name: '新会话', chat_model_config: { model: 'm1' } });
+
+    // 列表请求仍在途，新会话已可见：侧栏与 view 不依赖全量刷新
+    expect(ids(api.sessions.value)).toEqual(['s-new']);
+    expect(api.sessions.value[0].session.config).toEqual({ name: '新会话', chat_model_config: { model: 'm1' } });
+    expect(api.loading.value).toBe(false);
+
+    pendingList.resolve({ sessions: [{ session: { id: 's-new', source: 'user' } }] });
+    await flushPromises();
+
+    expect(ids(api.sessions.value)).toEqual(['s-new']);
+    expect(api.sessions.value[0].session.source).toBe('user');
+    wrapper.destroy();
+  });
+
+  it('create 的静默刷新失败时保留本地插入的会话', async () => {
+    sessionApi.create.mockResolvedValue({ session_id: 's-new' });
+    const { wrapper, api } = mountSessions('a1');
+    await flushPromises();
+    sessionApi.list.mockClear();
+
+    sessionApi.list.mockRejectedValueOnce(new Error('list failed'));
+
+    await api.create({ agent_id: 'a1', name: '新会话' });
+    await flushPromises();
+
+    expect(ids(api.sessions.value)).toEqual(['s-new']);
     wrapper.destroy();
   });
 
