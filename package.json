@@ -37,7 +37,7 @@
     "abort-signal-polyfill": "^1.0.0",
     "clsx": "^2.1.1",
     "core-js": "^3.38.0",
-    "cron-parser": "^5.5.0",
+    "cron-parser": "^5.10.1",
     "date-fns": "^2.30.0",
     "docx": "^9.13.0",
     "dompurify": "^3.5.1",
