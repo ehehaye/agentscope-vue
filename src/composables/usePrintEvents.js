@@ -1,12 +1,6 @@
-import { onMounted, onBeforeUnmount } from '@/composables/vue';
+import { useEvents } from './useEvents';
 
 export function usePrintEvents({ beforePrint = () => {}, afterPrint = () => {} }) {
-  onMounted(() => {
-    window.addEventListener('beforeprint', beforePrint);
-    window.addEventListener('afterprint', afterPrint);
-  });
-  onBeforeUnmount(() => {
-    window.removeEventListener('beforeprint', beforePrint);
-    window.removeEventListener('afterprint', afterPrint);
-  });
+  useEvents(window, 'beforeprint', beforePrint);
+  useEvents(window, 'afterprint', afterPrint);
 }
