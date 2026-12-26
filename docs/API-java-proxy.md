@@ -185,6 +185,7 @@
 | sessionApi.update | `/sessions/{sessionId}` | PATCH | `/sessions/{sessionId}/update` | POST | Query：`agent_id`；Body：会话更新字段（透传） | 标准 JSON；前端支持 silent |
 | sessionApi.remove | `/sessions/{sessionId}` | DELETE | `/sessions/{sessionId}/delete` | POST | Query：`agent_id`；无 Body | 标准 JSON |
 | sessionApi.interrupt | `/sessions/{sessionId}/interrupt` | POST | `/sessions/{sessionId}/interrupt` | POST | Query：`agent_id`；Body：`null` | 标准 JSON；中断正在进行的生成 |
+| sessionApi.status | `/sessions/{sessionId}/status` | GET | `/sessions/{sessionId}/status` | GET | Query：`agent_id` | 标准 JSON；返回 `{ session_id, status }`，四值枚举 `running / idle / awaiting_permission / awaiting_external_result` |
 | sessionApi.messages | `/sessions/{sessionId}/messages` | GET | `/sessions/{sessionId}/messages` | GET | Query：`agent_id`、`before`（可选）、`limit`（可选） | 标准 JSON |
 | sessionApi.streamEvents | `/sessions/{sessionId}/stream` | GET（stream） | `/sessions/{sessionId}/stream` | GET | Query：`agent_id` | **SSE 流（`text/event-stream`），非 JSON 单次响应**：长连接，逐行读取 `data: {json}` 事件；Java 层必须以流式/SSE 透传（关闭缓冲、支持请求中止 signal），不能缓存整体响应 |
 

@@ -64,6 +64,17 @@ export const sessionApi = {
       body: null,
     }),
 
+  /**
+   * 探测会话高层状态（运行锁 + 持久化 context 尾部派生，单值枚举）。
+   * @returns {Promise<{ session_id: string, status: string }>} status 取值见 `BackendSessionStatus`
+   */
+  status: (sessionId, agentId, options) =>
+    client.request('session.status', {
+      pathParams: { sessionId },
+      params: { agent_id: agentId },
+      ...options,
+    }),
+
   messages: (sessionId, agentId, params) =>
     client.request('session.messages', {
       pathParams: { sessionId },

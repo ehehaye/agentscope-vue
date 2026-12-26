@@ -292,6 +292,10 @@ export const ENDPOINTS = {
   'session.interrupt': {
     direct: { method: 'POST', path: '/sessions/{sessionId}/interrupt' },
   },
+  /** 探测会话高层状态，返回 `{ session_id, status }`，status 取值见 `BackendSessionStatus`。 */
+  'session.status': {
+    direct: { method: 'GET', path: '/sessions/{sessionId}/status' },
+  },
   'session.messages': {
     direct: { method: 'GET', path: '/sessions/{sessionId}/messages' },
   },

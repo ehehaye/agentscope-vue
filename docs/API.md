@@ -178,6 +178,7 @@
 | sessionApi.update | `/sessions/{sessionId}` | PATCH | Query：`agent_id`；Body：会话更新字段（透传；支持 options.silent） |
 | sessionApi.remove | `/sessions/{sessionId}` | DELETE | Query：`agent_id` |
 | sessionApi.interrupt | `/sessions/{sessionId}/interrupt` | POST | Query：`agent_id`；Body：`null` |
+| sessionApi.status | `/sessions/{sessionId}/status` | GET | Query：`agent_id`；返回 `{ session_id, status }`，`status` 为四值枚举：`running`（集群运行锁被占用）/ `idle` / `awaiting_permission` / `awaiting_external_result`（见 `BackendSessionStatus`），后两者仅在没有 worker 运行时按持久化 context 尾部派生 |
 | sessionApi.messages | `/sessions/{sessionId}/messages` | GET | Query：`agent_id`、`before`（可选）、`limit`（可选） |
 | sessionApi.messagesAll | 同上（自动翻页） | GET | 前端封装：以当前页最早消息 id 作为 `before` 循环拉取，直到 `has_more` 为 false；按时间升序返回全部消息，返回结构与 `messages` 一致（`{ messages, is_running }`，`is_running` 取自各页响应） |
 | sessionApi.streamEvents | `/sessions/{sessionId}/stream` | GET（`stream: true`，SSE 事件流） | Query：`agent_id`；options.signal 可中止；解析 `data:` 行 JSON |
