@@ -24,14 +24,7 @@
         @command="handleCommand"
         @click.native.stop
       >
-        <span
-          class="tw-inline-flex tw-h-5 tw-w-5 tw-items-center tw-justify-center tw-rounded tw-opacity-0 tw-transition-opacity tw-duration-150 group-hover:tw-opacity-100 hover:tw-bg-muted"
-        >
-          <Icon
-            icon="lucide:ellipsis"
-            class="tw-h-3 tw-w-3"
-          />
-        </span>
+        <SessionStatus :status="view?.status" />
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item command="rename">
             <span class="tw-inline-flex tw-items-center tw-gap-1.5">
@@ -63,6 +56,7 @@
 <script>
 import { defineComponent, computed } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
+import SessionStatus from './SessionStatus.vue';
 import { format } from 'date-fns';
 
 const SOURCE_ICON = {
@@ -73,7 +67,7 @@ const SOURCE_ICON = {
 
 export default defineComponent({
   name: 'SessionListItem',
-  components: { Icon },
+  components: { Icon, SessionStatus },
   props: {
     view: { type: Object, required: true },
     active: { type: Boolean, default: false },

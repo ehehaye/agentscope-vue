@@ -68,6 +68,19 @@ export const BackendSessionOriginType = {
 };
 
 /**
+ * 后端 `SessionStatus`：会话的高层状态，统一「集群存活（消息总线运行锁）」
+ * 与「持久化 context 尾部的工具调用挂起态」为单值枚举。
+ * 后端定义见 agentscope `app/_service/_session.py#SessionStatus`（StrEnum）。
+ * 优先级：`RUNNING` 由分布式运行锁决定；未运行时才按持久化尾部派生其余取值。
+ */
+export const BackendSessionStatus = {
+  RUNNING: 'running',
+  IDLE: 'idle',
+  AWAITING_PERMISSION: 'awaiting_permission',
+  AWAITING_EXTERNAL_RESULT: 'awaiting_external_result',
+};
+
+/**
  * 后端通过 `EventType.CUSTOM` 下发的自定义事件名。
  *
  * 非 SDK 定义：SDK 只声明了 `CustomEvent { type: 'CUSTOM', name, value }` 这个外壳，
