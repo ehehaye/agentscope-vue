@@ -43,11 +43,32 @@ export function getResultDiff(result) {
 
 /**
  * 计算工具执行耗时（result.created_at → result.finished_at），未完成时返回 undefined。
+ *
+ * 只有 success / error 代表真的执行过：denied（用户拒绝）、interrupted（中断）
+ * 从未进入执行，后端这两个时间戳只相差构造 block 的瞬间，量出来恒为 0ms，不予展示。
  */
 export function getCallDuration(pair) {
-  const { created_at, finished_at } = pair?.result || {};
+  const { created_at, finished_at, state } = pair?.result || {};
+  if (state !== 'success' && state !== 'error') return undefined;
   if (!created_at || !finished_at) return undefined;
   return durationMs(created_at, finished_at);
+}
+
+/** 等待确认时长低于该值视为「未等待」（如权限规则直接拒绝），不予展示。 */
+const WAIT_MIN_MS = 1000;
+
+/**
+ * 计算「等待确认」时长（tool_call 参数就绪 → 结果产生）。
+ *
+ * 仅 denied / interrupted 适用：它们没有执行窗口，result 的 created_at 与
+ * finished_at 只差构造 block 的瞬间，量不出耗时；真正的起点是 TOOL_CALL_END
+ * （SDK 记在 tool_call.finished_at），即进入 asking、开始等用户确认的时刻。
+ */
+export function getWaitDuration(pair) {
+  const { state, created_at: createdAt } = pair?.result || {};
+  if (state !== 'denied' && state !== 'interrupted') return undefined;
+  const ms = durationMs(pair?.call?.finished_at, createdAt);
+  return ms !== undefined && ms >= WAIT_MIN_MS ? ms : undefined;
 }
 
 export function formatDuration(ms) {
@@ -56,7 +77,8 @@ export function formatDuration(ms) {
   if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)}s`;
   const minutes = Math.floor(seconds / 60);
   const rest = Math.round(seconds % 60);
-  return `${minutes}m${rest}s`;
+  if (minutes < 60) return `${minutes}m${rest}s`;
+  return `${Math.floor(minutes / 60)}h${minutes % 60}m`;
 }
 
 export function countDiffStats(diffText) {

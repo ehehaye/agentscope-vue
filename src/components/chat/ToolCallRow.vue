@@ -29,7 +29,14 @@
 import { defineComponent, computed } from '@/composables/vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ToolStateIcon from './ToolStateIcon.vue';
-import { parseInput, tryGetFileName, tryGetFilePath, getCallDuration, formatDuration } from './tool-utils';
+import {
+  parseInput,
+  tryGetFileName,
+  tryGetFilePath,
+  getCallDuration,
+  getWaitDuration,
+  formatDuration,
+} from './tool-utils';
 import { getRenderer } from './tool-renderers/index';
 import DefaultRenderer from './tool-renderers/DefaultRenderer.vue';
 
@@ -56,6 +63,9 @@ export default defineComponent({
     const renderer = computed(() => getRenderer(props.pair.call.name) || DefaultRenderer);
     const expandable = computed(() => !!props.pair.result);
     const durationText = computed(() => {
+      // 拒绝 / 中断没有执行耗时，改为展示等了多久才做出决定
+      const wait = getWaitDuration(props.pair);
+      if (wait !== undefined) return `等待 ${formatDuration(wait)}`;
       const ms = getCallDuration(props.pair);
       return ms === undefined ? '' : formatDuration(ms);
     });
