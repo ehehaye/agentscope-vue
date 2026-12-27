@@ -46,12 +46,15 @@ export function getResultDiff(result) {
  *
  * 只有 success / error 代表真的执行过：denied（用户拒绝）、interrupted（中断）
  * 从未进入执行，后端这两个时间戳只相差构造 block 的瞬间，量出来恒为 0ms，不予展示。
+ * 成功时下限 1ms：极快工具（缓存命中等）的 START/END 常落在同一毫秒，量出 0ms
+ * 展示成 1ms，避免「没量到」的观感。
  */
 export function getCallDuration(pair) {
   const { created_at, finished_at, state } = pair?.result || {};
   if (state !== 'success' && state !== 'error') return undefined;
   if (!created_at || !finished_at) return undefined;
-  return durationMs(created_at, finished_at);
+  const ms = durationMs(created_at, finished_at);
+  return ms === undefined ? undefined : Math.max(ms, 1);
 }
 
 /** 等待确认时长低于该值视为「未等待」（如权限规则直接拒绝），不予展示。 */
