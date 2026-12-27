@@ -2,15 +2,7 @@
   <div class="tw-mb-2 tw-w-full tw-space-y-3 tw-rounded-28px tw-bg-muted tw-px-5 tw-py-4 tw-ring-1 tw-ring-border">
     <div class="tw-text-sm tw-font-medium tw-text-secondary-foreground">{{ displayName }}</div>
     <div class="tw-max-h-200px tw-overflow-y-auto tw-rounded-sm tw-bg-background tw-px-3 tw-py-2 tw-text-xs">
-      <component
-        :is="renderer"
-        v-if="renderer"
-        :pair="{ call: toolCall }"
-      />
-      <pre
-        v-else
-        class="tw-whitespace-pre-wrap tw-break-all"
-        >{{ confirmBody }}</pre>
+      <pre class="tw-whitespace-pre-wrap tw-break-all">{{ confirmBody }}</pre>
     </div>
     <div class="tw-space-y-1 tw-text-sm">
       <div class="tw-mb-1 tw-font-medium tw-text-secondary-foreground">确认执行该工具调用？</div>
@@ -101,12 +93,12 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, onMounted, onUnmounted } from '@/composables/vue';
+import { defineComponent, ref, computed } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import Spinner from '@/components/ui/Spinner.vue';
 import Kbd from '@/components/ui/Kbd.vue';
+import { useEvents } from '@/composables/useEvents';
 import { parseInput } from './tool-utils';
-import { getRenderer } from './tool-renderers';
 
 export default defineComponent({
   name: 'ConfirmCard',
@@ -123,16 +115,8 @@ export default defineComponent({
 
     const displayName = computed(() => props.toolCall.name);
 
-    const renderer = computed(() => {
-      const name = props.toolCall.name;
-      // 确认卡片正文只对能可视化入参的工具（文件路径、命令等）有意义，
-      // 其余工具统一回退为 JSON 展示。
-      if (name === 'Bash' || name === 'Read' || name === 'Write' || name === 'Edit') {
-        return getRenderer(name);
-      }
-      return null;
-    });
-
+    // 确认卡正文统一展示入参 JSON：此刻工具尚未执行，没有 result，
+    // 而文件类渲染器（Write / Edit / Read）的预览完全派生自 result，接进来只会渲染空。
     const confirmBody = computed(() => {
       const input = props.toolCall.input || '{}';
       try {
@@ -177,15 +161,13 @@ export default defineComponent({
       }
     }
 
-    onMounted(() => window.addEventListener('keydown', onKeyDown));
-    onUnmounted(() => window.removeEventListener('keydown', onKeyDown));
+    useEvents(window, 'keydown', onKeyDown);
 
     return {
       selected,
       hasConfirmed,
       hasSuggestedRules,
       displayName,
-      renderer,
       confirmBody,
       yesWithRuleText,
       handleConfirm,
