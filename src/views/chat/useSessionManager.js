@@ -8,8 +8,8 @@ import { confirmDialog } from '@/utils/common';
  * @param {object} ctx
  * @param {object} route 当前路由对象
  * @param {object} router 路由实例
- * @param {import('@vue/composition-api').Ref} agentId 路由中的 agentId
- * @param {import('@vue/composition-api').Ref} sessionId 路由中的 sessionId
+ * @param {import('@/composables/vue').Ref} agentId 路由中的 agentId
+ * @param {import('@/composables/vue').Ref} sessionId 路由中的 sessionId
  * @param {(sessionId: string, agentId: string, body: object) => Promise<any>} updateSession
  * @param {(sessionId: string, agentId: string) => Promise<void>} removeSession
  * @param {(agentId: string) => Promise<void>} removeAgent

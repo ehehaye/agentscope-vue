@@ -17,10 +17,10 @@ export function sessionDateKey(view) {
  * 因此省去草稿 / 已生效条件（filters / queryState）的分离，filters 一变就重新过滤。
  * 分组、空状态等展示逻辑留在 SessionList，这里只产出过滤后的会话。
  *
- * @param {Function|import('vue').Ref|any[]} sessionsSource
+ * @param {Function|import('@/composables/vue').Ref|any[]} sessionsSource
  *   会话列表来源。注意：组件里的 props 数组不是响应式源，直接传数组只会拿到挂载时的快照，
  *   列表后续更新后 rows 不会重算。请传 getter（`() => props.sessions`）或 ref。
- * @returns {{ rows: import('vue').ComputedRef<any[]>, filters: { date: string } }}
+ * @returns {{ rows: import('@/composables/vue').ComputedRef<any[]>, filters: { date: string } }}
  */
 export function useSessionsQuery(sessionsSource) {
   const filters = reactive({ ...EMPTY_FILTERS });

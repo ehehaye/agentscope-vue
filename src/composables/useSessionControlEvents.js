@@ -10,8 +10,8 @@
  * 订阅不带 `after`：控制流只关心 CUSTOM 事件，后端日志正常只保留未落库的尾巴，
  * 即使重放少量非 CUSTOM 事件也会被忽略；为拿游标额外请求一次 messages 不划算。
  *
- * @param {import('vue').Ref<string|null>|string|null} agentId
- * @param {import('vue').Ref<string|null>|string|null} sessionId
+ * @param {import('@/composables/vue').Ref<string|null>|string|null} agentId
+ * @param {import('@/composables/vue').Ref<string|null>|string|null} sessionId
  * @param {{ onTeamUpdated?: () => void, onSessionUpdated?: () => void }} [handlers]
  */
 import { EventType } from '@agentscope-ai/agentscope/event';

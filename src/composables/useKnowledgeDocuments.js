@@ -1,7 +1,7 @@
 /**
  * 知识库文档列表。
  * 拉取某知识库的全部文档（分页耗尽），knowledgeBaseId 变化时重拉。
- * @param {import('vue').Ref<string|null>|string|null} knowledgeBaseId
+ * @param {import('@/composables/vue').Ref<string|null>|string|null} knowledgeBaseId
  */
 import { ref, watch } from '@/composables/vue';
 import { knowledgeBaseApi } from '@/api';

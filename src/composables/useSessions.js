@@ -10,7 +10,7 @@ import store from '@/store';
  * `chat/startCreating`、`chat/endCreating`（AppConnectionState.CREATING 的进出）
  * 与 `chat/stageInput`（新建会话首发的暂存消息）。SDK 不参与这些状态。
  *
- * @param {import('vue').Ref<string|null>|string|null} agentId
+ * @param {import('@/composables/vue').Ref<string|null>|string|null} agentId
  */
 export function useSessions(agentId) {
   const sessions = ref([]);

@@ -10,7 +10,7 @@ const POLL_INTERVAL_MS = 2500;
  * 对 UI 暴露的接口与服务端分页一致（条件 + 页码 → 当前页数据 + 总数）。
  * 列表里存在未结束（pending / running / awaiting）的运行时会定时静默刷新；
  * 全部结束或拉取异常时自动停止，后续成功的刷新会恢复轮询。
- * @param {import('vue').Ref<string|null>|string|null} sopId
+ * @param {import('@/composables/vue').Ref<string|null>|string|null} sopId
  * @param {{ filters?: object, sort?: object, page?: number, pageSize?: number }} [initialQuery]
  */
 export function useSopRuns(sopId, initialQuery = {}) {

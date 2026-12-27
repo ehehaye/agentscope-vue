@@ -3,7 +3,7 @@ import { sopApi } from '@/api';
 
 /**
  * SOP 流程列表 CRUD composable。
- * @returns {{ sops: import('vue').Ref<any[]>, loading: import('vue').Ref<boolean>, error: import('vue').Ref<Error|null>, refetch: () => Promise<any[]>, create: (data: any) => Promise<any>, update: (id: string, data: any) => Promise<any>, remove: (id: string) => Promise<void> }}
+ * @returns {{ sops: import('@/composables/vue').Ref<any[]>, loading: import('@/composables/vue').Ref<boolean>, error: import('@/composables/vue').Ref<Error|null>, refetch: () => Promise<any[]>, create: (data: any) => Promise<any>, update: (id: string, data: any) => Promise<any>, remove: (id: string) => Promise<void> }}
  */
 export function useSops() {
   const sops = ref([]);

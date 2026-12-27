@@ -9,10 +9,10 @@ import { sessionApi } from '@/api';
  * - 切换会话时从会话配置回填，缺省时自动选中首个可用模型。
  *
  * @param {object} ctx
- * @param {import('@vue/composition-api').Ref} agentId 路由中的 agentId
- * @param {import('@vue/composition-api').Ref} sessionId 路由中的 sessionId
- * @param {import('@vue/composition-api').Ref} view 当前会话（useSessions 列表项）
- * @param {import('@vue/composition-api').Ref} modelGroups 可用模型分组（useAvailableModels）
+ * @param {import('@/composables/vue').Ref} agentId 路由中的 agentId
+ * @param {import('@/composables/vue').Ref} sessionId 路由中的 sessionId
+ * @param {import('@/composables/vue').Ref} view 当前会话（useSessions 列表项）
+ * @param {import('@/composables/vue').Ref} modelGroups 可用模型分组（useAvailableModels）
  * @param {() => Promise<any[]>} refetchSessions 刷新会话列表
  */
 export function useModelConfig({ agentId, sessionId, view, modelGroups, refetchSessions }) {

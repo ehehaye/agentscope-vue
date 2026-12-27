@@ -23,7 +23,7 @@ export function useAudioCenter() {
 /**
  * 订阅单个音频 DataBlock 的播放状态。无 provider 时返回惰性空值，
  * 消息气泡仍可正常渲染。
- * @param {import('vue').Ref<string>|string} blockId
+ * @param {import('@/composables/vue').Ref<string>|string} blockId
  */
 export function useAudioBlock(blockId) {
   const manager = useAudioCenter();
