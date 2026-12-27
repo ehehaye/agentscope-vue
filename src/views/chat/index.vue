@@ -167,6 +167,7 @@ import _ from 'lodash';
 import { useMessages } from '@/composables/useMessages';
 import { useSessionControlEvents } from '@/composables/useSessionControlEvents';
 import { useSessions } from '@/composables/useSessions';
+import { useSessionStatusPolling } from '@/composables/useSessionStatusPolling';
 import { useAgents } from '@/composables/useAgents';
 import { useWorkspace } from '@/composables/useWorkspace';
 import { useWorkspaceStatus } from '@/composables/useWorkspaceStatus';
@@ -405,6 +406,9 @@ export default defineComponent({
         onSessionUpdated: handleSessionUpdated,
       },
     );
+
+    // ── 侧边栏会话状态轮询（在途会话 + 当前打开会话） ─────────
+    useSessionStatusPolling({ sessions, agentId, sessionId, phase });
 
     // 切到成员会话时补拉一次：控制流只在成员视图期间在线，离线期间或已滚出
     // replay 窗口的 team_updated 需要在这里补上。
