@@ -20,8 +20,8 @@ import { BackendSessionStatus } from '@/constants/protocol';
 const STATUS_META = {
   [BackendSessionStatus.RUNNING]: { icon: 'lucide:loader-2', label: '运行中', spin: true },
   [BackendSessionStatus.IDLE]: { icon: 'lucide:ellipsis', label: '更多操作' },
-  [BackendSessionStatus.AWAITING_PERMISSION]: { icon: 'lucide:bell-ring', label: '等待权限确认', accent: true },
-  [BackendSessionStatus.AWAITING_EXTERNAL_RESULT]: { icon: 'lucide:bell-ring', label: '等待外部结果', accent: true },
+  [BackendSessionStatus.AWAITING_PERMISSION]: { icon: 'lucide:bell-ring', label: '待确认', accent: true },
+  [BackendSessionStatus.AWAITING_EXTERNAL_RESULT]: { icon: 'lucide:bell-ring', label: '待确认', accent: true },
 };
 
 export default defineComponent({
