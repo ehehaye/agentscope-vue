@@ -8,3 +8,10 @@ Vue.use(CompositionApi);
 if (typeof globalThis.crypto?.randomUUID !== 'function') {
   globalThis.crypto.randomUUID = require('crypto').randomUUID;
 }
+
+// jsdom 不提供 TextEncoder/TextDecoder，而 SSE 解析（api/session.js#readEventBatches）依赖它们。
+if (typeof globalThis.TextEncoder !== 'function') {
+  const { TextEncoder, TextDecoder } = require('util');
+  globalThis.TextEncoder = TextEncoder;
+  globalThis.TextDecoder = TextDecoder;
+}

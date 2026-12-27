@@ -2,6 +2,7 @@
  * Sessions API：会话列表 / 创建 / 消息流式读取。
  */
 import { client } from './client';
+import { SseBatchStream } from '../utils/SseBatchStream';
 
 /**
  * 新建会话的一次性标记集合。
@@ -15,8 +16,6 @@ const freshlyCreated = new Set();
 
 /** 消息接口单页上限。 */
 const MESSAGES_PAGE_LIMIT = 200;
-/** SSE 单批事件数上限：限制一次同步处理（进而一次渲染）的事件量。 */
-const SSE_BATCH_MAX = 200;
 
 /**
  * 检查并消费"刚创建"标记。
@@ -117,11 +116,11 @@ export const sessionApi = {
   },
 
   /**
-   * 订阅会话的 SSE 实时事件流，按网络分片成批产出事件。
+   * 订阅会话的 SSE 实时事件流，按攒批节奏产出事件（见 `SseBatchStream`）。
    *
-   * 一批 = 一个 chunk 解析出的全部事件（超过 `SSE_BATCH_MAX` 时再切片）。调用方在一个
-   * 同步循环里处理完一批，同一批内的状态变更只会触发一次渲染；逐条 yield 会让每条事件
-   * 各占一个微任务，Vue 的调度器就在每条之间各刷一次。
+   * 一批 = 一次放行的事件切片（≤ `SSE_BATCH_MAX`）。调用方在一个同步循环里处理完一批，
+   * 同一批内的状态变更只会触发一次渲染；逐条 yield 会让每条事件各占一个微任务，
+   * Vue 的调度器就在每条之间各刷一次。
    *
    * @param {string} sessionId
    * @param {string} agentId
@@ -138,33 +137,6 @@ export const sessionApi = {
     });
     onReady?.();
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        const batch = [];
-        for (const line of lines) {
-          if (line.startsWith('data:')) {
-            const json = line.slice(5).trim();
-            if (json) batch.push(JSON.parse(json));
-          }
-        }
-        // 单个 chunk 可能包含整段积压（追平回放），切小以限制单次同步处理的时长。
-        for (let i = 0; i < batch.length; i += SSE_BATCH_MAX) {
-          yield batch.slice(i, i + SSE_BATCH_MAX);
-        }
-      }
-    } finally {
-      reader.releaseLock();
-    }
+    yield* new SseBatchStream(res.body);
   },
 };

@@ -119,6 +119,20 @@
               </dd>
             </div>
           </dl>
+          <div
+            v-if="stats && stats.topComponents.length > 0"
+            class="tw-mt-2 tw-border-t tw-border-border tw-pt-2"
+          >
+            <div class="tw-text-10px tw-text-muted-foreground">组件更新 Top 8</div>
+            <div
+              v-for="[name, count] in stats.topComponents"
+              :key="name"
+              class="tw-flex tw-justify-between tw-text-10px"
+            >
+              <span class="tw-text-muted-foreground">{{ name }}</span>
+              <span class="tw-font-mono">{{ count }}</span>
+            </div>
+          </div>
           <p
             v-else
             class="tw-mt-3 tw-text-xs tw-text-muted-foreground"
@@ -169,13 +183,12 @@ import Vue from 'vue';
 import chat from '@/store/modules/chat';
 import ChatContent from '@/components/chat/ChatContent.vue';
 import { AppReplyPhase } from '@/constants/app-state';
+import { SseBatchStream } from '@/utils/SseBatchStream';
 
 /** 开发期 mock SSE（见 vue.config.js），把 mock/stream.txt 当真实事件流发送。 */
 const SSE_URL = '/mock/stream';
 /** 开发期 mock 历史消息（见 vue.config.js），返回 messages.txt 生成的 /messages 响应。 */
 const MESSAGES_URL = '/mock/messages';
-/** 与 `api/session.js` 的 SSE_BATCH_MAX 保持一致，保证回放节奏与生产一致。 */
-const SSE_BATCH_MAX = 200;
 
 /**
  * 渲染次数探针：全局 mixin 对每个组件的每次更新计数。
@@ -305,12 +318,15 @@ export default defineComponent({
         textChars: got.textChars,
         expectedChars: expectedText(received),
         finished: Boolean(message && message.finished_at),
+        topComponents: Object.entries(renderProbe.byComp)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8),
       };
     }
 
     /**
      * 通过 mock SSE 拉流。
-     * 读取方式与 api/session.js#streamEvents 一致（fetch + ReadableStream + 按 `data:` 行解析）。
+     * 事件读取与攒批与生产 `api/session.js#streamEvents` 完全共用同一段实现。
      */
     async function runSse() {
       if (running.value) return;
@@ -327,42 +343,25 @@ export default defineComponent({
         const res = await fetch(`${SSE_URL}?speed=${speed.value}`, { signal: ctrl.signal });
         if (!res.ok || !res.body) throw new Error(`SSE ${res.status}`);
         totalEvents.value = Number(res.headers.get('X-Total-Events')) || 0;
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let finished = false;
-        while (!cancelled && !finished) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-          const batch = [];
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            const json = line.slice(5).trim();
-            if (json) batch.push(JSON.parse(json));
-          }
-          if (batch.length === 0 || cancelled) continue;
-          // 与 openConversation 一致：同一次读取出来的事件作为一批同步处理，
-          // 并沿用 api/session.js 的 200 条/批上限。
-          for (let i = 0; i < batch.length; i += SSE_BATCH_MAX) {
-            const slice = batch.slice(i, i + SSE_BATCH_MAX);
-            received.push(...slice);
-            processEvents(slice);
-            await nextTick();
-          }
-          progress.value = received.length;
+        for await (const batch of new SseBatchStream(res.body)) {
+          if (cancelled) break;
+          // 与 openConversation 一致：每批同步处理完再等下一批。
+          received.push(...batch);
+          processEvents(batch);
+          await nextTick();
           // 流式过程中实时刷新统计，面板不再显示「尚未运行」；结束后在 finally 里做最终统计。
+          progress.value = received.length;
           stats.value = collect(received, performance.now() - started);
           // mock 服务发完不回关连接（与真实 SSE 一致），这里按 REPLY_END 收尾。
-          if (batch.some((event) => event.type === 'REPLY_END')) finished = true;
+          if (batch.some((event) => event.type === 'REPLY_END')) break;
         }
-        await reader.cancel().catch(() => {});
+        // generator 收尾时已 releaseLock，这里把底层流取消掉，让 mock 服务端停表。
+        await res.body.cancel().catch(() => {});
       } catch (e) {
         if (!cancelled) error.value = e?.message || String(e);
       } finally {
         if (controller === ctrl) controller = null;
+        progress.value = received.length;
         stats.value = collect(received, performance.now() - started);
         running.value = false;
         // MarkdownRenderer 尾部解析按 120ms 节流，稍等最后一拍落地后再取 DOM 统计
