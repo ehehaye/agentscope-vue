@@ -182,11 +182,14 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, watch, onBeforeUnmount } from '@/composables/vue';
+import { defineComponent, ref, computed, watch } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import { channelApi } from '@/api';
 import { useChannels } from '@/composables/useChannels';
 import { useAgents } from '@/composables/useAgents';
+import { useIntervalFn } from '@/composables/useIntervalFn';
+import { useForeground } from '@/composables/useForeground';
+import { useLatestWins } from '@/composables/useLatestWins';
 import TypeAvatar from './TypeAvatar.vue';
 import ChannelStatusBadge from './ChannelStatusBadge.vue';
 import ChannelDetailPanel from './ChannelDetailPanel.vue';
@@ -284,9 +287,7 @@ export default defineComponent({
     }
     loadTypes();
 
-    // 轮询已启用 channel 状态
-    let timer = null;
-    let alive = true;
+    // 轮询已启用 channel 状态：前台每 10s 一次，页面隐藏 / keep-alive 收起即暂停
     async function fetchStatus(id) {
       try {
         const s = await channelApi.status(id);
@@ -295,33 +296,36 @@ export default defineComponent({
         return null;
       }
     }
-    async function pollStatuses() {
+    const pollStatuses = useLatestWins(async (isLatest) => {
+      if (document.hidden) return;
       const ids = channels.value.filter((c) => c.enabled).map((c) => c.id);
       if (ids.length === 0) {
         statuses.value = {};
         return;
       }
       const results = await Promise.all(ids.map((id) => fetchStatus(id)));
-      if (!alive) return;
+      if (!isLatest()) return; // 已有更新的一轮在跑：丢弃过期响应
       const next = {};
       for (const r of results) if (r) next[r[0]] = r[1];
       statuses.value = next;
-    }
+    });
 
+    const { pause, resume } = useIntervalFn(pollStatuses, 10000);
+    useForeground({
+      onForeground: () => {
+        pollStatuses();
+        resume();
+      },
+      onBackground: pause,
+    });
     watch(
       () => channels.value.map((c) => c.id + ':' + c.enabled).join(','),
       () => {
-        if (timer) clearInterval(timer);
         pollStatuses();
-        timer = setInterval(pollStatuses, 10000);
+        resume();
       },
       { immediate: true },
     );
-
-    onBeforeUnmount(() => {
-      alive = false;
-      if (timer) clearInterval(timer);
-    });
 
     return {
       channels,
