@@ -14,11 +14,94 @@ import { EventType } from '@agentscope-ai/agentscope/event';
 import { AssistantMsg, UserMsg } from '@agentscope-ai/agentscope/message';
 import { AppConnectionState, AppReplyPhase } from '@/constants/app-state';
 import { BackendCustomEventName, SdkBlockType, SdkMessageRole, SdkToolResultState } from '@/constants/protocol';
+import { set } from '@/composables/vue';
 import { appendEventReactive, findToolBlocks, hasPendingToolCall, hitlKey, replaceMessage } from '@/utils/agentscope';
 
 const INTERRUPT_TIMEOUT_MS = 10000;
 /** 补拉条数：覆盖一次回复前服务端追加的消息，远小于接口默认的一页 50 条。 */
 const TAIL_SYNC_LIMIT = 10;
+
+/** TeamAssign 参数里的成员名，用来把成员事件归到对应的派发调用上。 */
+function teamMemberOf(call) {
+  try {
+    const input = JSON.parse(call.input || '{}');
+    return typeof input.member === 'string' ? input.member : '';
+  } catch {
+    // 参数还在流式生成，JSON 不完整
+    return '';
+  }
+}
+
+/** 收集仍在执行的 TeamAssign 调用（参数已出、结果未结束）。 */
+function activeTeamAssigns(state) {
+  const calls = [];
+  for (const message of state.messages) {
+    const blocks = message.content || [];
+    const results = new Map();
+    for (const block of blocks) {
+      if (block.type === 'tool_result') results.set(block.id, block);
+    }
+    for (const block of blocks) {
+      if (block.type !== 'tool_call' || block.name !== 'TeamAssign') continue;
+      const result = results.get(block.id);
+      if (result && result.state !== 'running') continue;
+      calls.push({ call: block, member: teamMemberOf(block) });
+    }
+  }
+  return calls;
+}
+
+/**
+ * 把成员事件归到所属的 TeamAssign 调用：
+ * 成员会话 id 形如 `<团队id>-attributionsIntentionAgent`，后缀以 member 名开头；
+ * 优先按这个前缀匹配，匹配不上退化为「最近开始、且还在跑的派发」。
+ */
+function ownerTeamAssign(state, event) {
+  const candidates = activeTeamAssigns(state);
+  if (candidates.length === 0) return null;
+  const session = typeof event.session_id === 'string' ? event.session_id : '';
+  const suffix = session.includes('-') ? session.slice(session.lastIndexOf('-') + 1) : session;
+  const matched = candidates.filter((c) => c.member && suffix.toLowerCase().startsWith(c.member.toLowerCase()));
+  const pool = matched.length > 0 ? matched : candidates;
+  return pool.reduce((a, b) => ((b.call.created_at || '') > (a.call.created_at || '') ? b : a)).call;
+}
+
+/**
+ * 团队流水线的成员事件：后端把成员（子会话）的完整事件流包在 `CUSTOM(team_event)`
+ * 的 `value.event` 里，与主回复事件同构，但不属于本会话。
+ * 这里不并入 messages（否则会干扰 phase / currentReplyId），而是按 reply_id 归集到
+ * 所属 TeamAssign 调用的 `metadata.subagentReplies`，由 TeamAssignRenderer 做二级时间线。
+ */
+function applyTeamEvent(state, event) {
+  // 成员自己再派发子团队时信封会再套一层
+  if (event.type === EventType.CUSTOM && event.name === BackendCustomEventName.TEAM_EVENT) {
+    const nested = event.value?.event;
+    if (nested && typeof nested === 'object') applyTeamEvent(state, nested);
+    return;
+  }
+  const owner = ownerTeamAssign(state, event);
+  if (!owner) return;
+  let list = owner.metadata?.subagentReplies;
+  if (!list) {
+    list = [];
+    // SDK 建 tool_call 块时不带 metadata，新增键必须走 Vue.set 才有响应式
+    set(owner, 'metadata', { ...(owner.metadata || {}), subagentReplies: list });
+  }
+  let sub = list.find((m) => m.id === event.reply_id);
+  if (!sub) {
+    // 只把「成员回复」本身当子消息：SOP_STEP_* 这类同样挂在成员会话上的事件
+    // 没有 REPLY_START，直接跳过，避免时间线里冒出无名卡片
+    if (event.type !== EventType.REPLY_START) return;
+    sub = AssistantMsg({
+      id: event.reply_id,
+      name: event.name || '',
+      content: [],
+      created_at: event.created_at,
+    });
+    list.push(sub);
+  }
+  appendEventReactive(sub, event);
+}
 
 /** 结果块是否已终态（finished_at 已写）。用于在事件应用前判定 TOOL_RESULT_END 是否为历史重放。 */
 function hasFinishedToolResult(msg, toolCallId) {
@@ -310,6 +393,9 @@ export default {
             'SET_SUBAGENT_HITL',
             state.subagentHitl.filter((x) => hitlKey(x) !== hitlKey(v)),
           );
+        } else if (custom.name === BackendCustomEventName.TEAM_EVENT) {
+          const inner = custom.value?.event;
+          if (inner && typeof inner === 'object') applyTeamEvent(state, inner);
         }
         return;
       }

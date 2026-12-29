@@ -9,6 +9,7 @@ import GlobRenderer from './GlobRenderer.vue';
 import GrepRenderer from './GrepRenderer.vue';
 import TaskCreateRenderer from './TaskCreateRenderer.vue';
 import AskUserRenderer from './AskUserRenderer.vue';
+import TeamAssignRenderer from './TeamAssignRenderer.vue';
 
 export const renderers = {
   Bash: BashRenderer,
@@ -19,6 +20,7 @@ export const renderers = {
   Grep: GrepRenderer,
   TaskCreate: TaskCreateRenderer,
   AskUser: AskUserRenderer,
+  TeamAssign: TeamAssignRenderer,
 };
 
 export function getRenderer(toolName) {

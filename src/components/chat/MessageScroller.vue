@@ -3,8 +3,8 @@
     <Scrollbar
       ref="scrollerRef"
       class="tw-h-full tw-w-full tw-overflow-x-hidden"
-      wrap-class="tw-overflow-x-hidden"
-      view-class="tw-flex tw-min-h-full tw-flex-col tw-gap-6 tw-p-4"
+      :wrap-class="wrapClass"
+      :view-class="viewClass"
     >
       <slot />
     </Scrollbar>
@@ -49,6 +49,10 @@ export default defineComponent({
   props: {
     /** 是否开启自动滚动；关闭后仅在用户点击按钮时回到底部 */
     autoScroll: { type: Boolean, default: true },
+    /** 内容容器的排版类名；嵌在其它容器里（如工具卡片）时可换成更紧凑的间距 */
+    viewClass: { type: String, default: 'tw-flex tw-min-h-full tw-flex-col tw-gap-6 tw-p-4' },
+    /** 滚动容器的类名；嵌在高度自适应的容器里时可在此加 max-h 让滚动区封顶 */
+    wrapClass: { type: String, default: 'tw-overflow-x-hidden' },
   },
   setup(props) {
     // 模板 ref，指向 el-scrollbar 组件实例（通过它拿到内部的 wrap / view 元素）

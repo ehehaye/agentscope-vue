@@ -157,6 +157,7 @@ import { formatNumber, formatTime, durationMs } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
+import { groupMessageBlocks, messageBlockKey } from './message-blocks';
 import AudioInlineControl from './AudioInlineControl.vue';
 
 export default defineComponent({
@@ -218,73 +219,10 @@ export default defineComponent({
     // 复制文本以 getter 传给 CopyButton，点击时才求值，同样避免文本增量触发重渲染
     const copyMessageText = () => getTextContent(props.message, '\n\n') || '';
 
-    function groupToolCalls(content) {
-      const callMap = new Map();
-      const orphanResults = [];
-      const ordering = [];
+    // 工具调用分组与块 key 的规则与二级时间线（成员过程）共用，见 message-blocks.js
+    const blockKey = messageBlockKey;
 
-      for (const block of content) {
-        if (block.type === 'tool_call') {
-          callMap.set(block.id, { call: block });
-          ordering.push({ type: 'tool', id: block.id });
-        } else if (block.type === 'tool_result') {
-          const matching = callMap.get(block.id);
-          if (matching) matching.result = block;
-          else orphanResults.push(block);
-        } else {
-          ordering.push({ type: 'other', block });
-        }
-      }
-
-      const result = [];
-      let current = [];
-      function flush() {
-        if (current.length === 0) return;
-        result.push({ type: 'tool_call_group', calls: current });
-        current = [];
-      }
-
-      for (const item of ordering) {
-        if (item.type === 'other') {
-          flush();
-          result.push(item.block);
-        } else {
-          const entry = callMap.get(item.id);
-          if (entry) current.push(entry);
-        }
-      }
-      flush();
-
-      for (const block of orphanResults) {
-        result.push({
-          type: 'tool_call_group',
-          calls: [
-            {
-              call: {
-                type: 'tool_call',
-                id: block.id,
-                name: block.name,
-                input: '',
-                state: 'finished',
-                created_at: block.created_at,
-                finished_at: block.finished_at,
-              },
-              result: block,
-            },
-          ],
-        });
-      }
-
-      return result;
-    }
-
-    // 块的稳定 key：索引在「中间插入新块」时会整体错位，导致整串组件重挂。
-    function blockKey(block, index) {
-      if (block.type === 'tool_call_group') return `group:${block.calls[0]?.call?.id ?? index}`;
-      return block.id ?? `index:${index}`;
-    }
-
-    const blocks = computed(() => groupToolCalls(props.message.content).filter((b) => b.type !== 'data'));
+    const blocks = computed(() => groupMessageBlocks(props.message));
     const dataBlocks = computed(() => props.message.content.filter((b) => b.type === 'data'));
     const audioBlocks = computed(() => dataBlocks.value.filter((b) => b.source?.media_type?.startsWith('audio/')));
 

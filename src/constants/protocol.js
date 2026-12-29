@@ -91,6 +91,8 @@ export const BackendSessionStatus = {
  * `name` 的取值由后端约定，前端在 `processEvent` 里按名分发。
  */
 export const BackendCustomEventName = {
+  /** 团队流水线信封：内层 `value.event` 是成员（子会话）的完整事件流。 */
+  TEAM_EVENT: 'team_event',
   TEAM_UPDATED: 'team_updated',
   STATE_UPDATED: 'state_updated',
   SESSION_UPDATED: 'session_updated',
