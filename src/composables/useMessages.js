@@ -13,8 +13,9 @@ import store from '@/store';
  * `store/modules/chat.js` 的 `ChatEventCallbacks`：
  * - `tools`：按工具名监听 TOOL_RESULT_END，handler 签名为 `(tool) => {}`，
  *   如 `{ Bash: handler, '*': fallback }`；未命中具体工具时回落到 `'*'`。
- *   `tool` 为 `{ name, input, output, state }`（input 是流式累积的 JSON 字符串，output 是结果块数组，
- *   state 取 `SdkToolResultState`，可据此区分成功 / 失败）；
+ *   `tool` 为 `{ name, input, output, state, replayed }`（input 是流式累积的 JSON 字符串，output 是结果块数组，
+ *   state 取 `SdkToolResultState`，可据此区分成功 / 失败；replayed 为 true 表示这是进入会话时
+ *   SSE 重放的历史事件，副作用类监听可据此忽略）。
  * - 另有 `onTeamUpdated` / `onStateUpdated` / `onSessionUpdated` / `onReplyStart` / `onAudio*`。
  *
  * @param {string|object} agentId Agent ID（字符串或 ref）

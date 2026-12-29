@@ -15,6 +15,14 @@ const TERMINAL_BY_TYPE = {
   hint: () => true,
 };
 
+/**
+ * tool_call 的等待用户态与已决策态。SDK 的 `REQUIRE_USER_CONFIRM` /
+ * `REQUIRE_EXTERNAL_EXECUTION` 会无条件把状态写成等待态；SSE 从头重放时，
+ * 已决策（allowed / finished）的调用会被退回，导致已确认过的 HITL 卡片短暂复活。
+ */
+const WAITING_TOOL_CALL_STATES = new Set([SdkToolCallState.ASKING, SdkToolCallState.SUBMITTED]);
+const RESOLVED_TOOL_CALL_STATES = new Set([SdkToolCallState.ALLOWED, SdkToolCallState.FINISHED]);
+
 /** 事件负载里可能出现的块 id；各事件类型字段不同，统一收集一份，避免逐类型枚举。 */
 function collectBlockIds(event) {
   const ids = new Set();
@@ -65,7 +73,20 @@ export function appendEventReactive(msg, event) {
     }
   }
 
+  // 重放守卫：记录事件前已进入终态的 tool_call，事件后若被 `REQUIRE_*` 事件
+  // 退回等待态（asking / submitted）则还原，防止重放让已确认的 HITL 卡片复活。
+  const resolvedCalls = new Map();
+  for (const block of tracked) {
+    if (block.type === SdkBlockType.TOOL_CALL && RESOLVED_TOOL_CALL_STATES.has(block.state)) {
+      resolvedCalls.set(block, block.state);
+    }
+  }
+
   appendEvent(msg, event);
+
+  for (const [block, resolved] of resolvedCalls) {
+    if (WAITING_TOOL_CALL_STATES.has(block.state)) block.state = resolved;
+  }
 
   // 新追加的块随 push 已被 observe；仍过一遍，未 observe 时补上。
   const touched = msg.content.slice(appendedFrom).concat(tracked);

@@ -31,6 +31,10 @@ export const SdkToolCallState = {
   ASKING: 'asking',
   /** @type {import('@agentscope-ai/agentscope/message').ToolCallState} */
   SUBMITTED: 'submitted',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolCallState} */
+  ALLOWED: 'allowed',
+  /** @type {import('@agentscope-ai/agentscope/message').ToolCallState} */
+  FINISHED: 'finished',
 };
 
 /** SDK `ToolResultState`。 */

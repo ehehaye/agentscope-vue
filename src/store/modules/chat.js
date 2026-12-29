@@ -20,6 +20,12 @@ const INTERRUPT_TIMEOUT_MS = 10000;
 /** 补拉条数：覆盖一次回复前服务端追加的消息，远小于接口默认的一页 50 条。 */
 const TAIL_SYNC_LIMIT = 10;
 
+/** 结果块是否已终态（finished_at 已写）。用于在事件应用前判定 TOOL_RESULT_END 是否为历史重放。 */
+function hasFinishedToolResult(msg, toolCallId) {
+  const block = msg.content.find((b) => b.type === SdkBlockType.TOOL_RESULT && b.id === toolCallId);
+  return !!block?.finished_at;
+}
+
 /**
  * TOOL_RESULT_END 回调收到的工具结果摘要。
  * @typedef {object} ToolResultSummary
@@ -27,6 +33,8 @@ const TAIL_SYNC_LIMIT = 10;
  * @property {string|null} input 工具调用参数（流式累积的 JSON 字符串）
  * @property {object[]|string|null} output 工具结果块数组
  * @property {string|null} state 工具结果状态（取值见 SdkToolResultState）
+ * @property {boolean} replayed 是否为重放的历史事件（结果块在本事件到达前已终态）；
+ *   进入会话时 SSE 会从头重放进行中回复已产生的事件，副作用类监听（toast、刷新等）可据此忽略
  */
 
 /**
@@ -73,6 +81,12 @@ export default {
     abortController: null,
     /** 本应用自定义：中断兜底计时器。 */
     interruptTimer: null,
+    /**
+     * 已分发过 TOOL_RESULT_END 回调的 `${reply_id}:${tool_call_id}` 集合。
+     * SSE 从头重放时同一结束事件会再次到达，据此保证 handler 只触发一次。
+     * 仅作内部记账，Set 不参与响应式。
+     */
+    firedToolResults: new Set(),
   }),
 
   mutations: {
@@ -128,6 +142,7 @@ export default {
       state.activeReplyIds = [];
       state.connection = AppConnectionState.IDLE;
       state.pendingInput = null;
+      state.firedToolResults.clear();
       if (state.abortController) {
         state.abortController.abort();
         state.abortController = null;
@@ -299,6 +314,8 @@ export default {
         return;
       }
 
+      // TOOL_RESULT_END 是否为重放的历史事件，在事件应用前判定（见 hasFinishedToolResult）。
+      let toolResultReplayed = false;
       if (event.type === EventType.REPLY_START) {
         // 在追加占位消息前通知，回调可据此判断本轮输入是否已在本地。
         callbacks.onReplyStart?.(event);
@@ -328,9 +345,13 @@ export default {
         const replyId = event.reply_id || state.currentReplyId;
         if (replyId) {
           const reply = state.messages.find((m) => m.id === replyId);
-          // 原地更新：块与消息的响应式通知由 appendEventReactive 精确发出。
-          // 不再重建消息对象与内容数组——那样每条事件都会让整条消息的组件子树重渲染。
-          if (reply) appendEventReactive(reply, event);
+          if (reply) {
+            toolResultReplayed =
+              event.type === EventType.TOOL_RESULT_END && hasFinishedToolResult(reply, event.tool_call_id);
+            // 原地更新：块与消息的响应式通知由 appendEventReactive 精确发出。
+            // 不再重建消息对象与内容数组——那样每条事件都会让整条消息的组件子树重渲染。
+            appendEventReactive(reply, event);
+          }
         }
         if (event.type === EventType.REPLY_END) {
           commit('REMOVE_ACTIVE_REPLY', event.reply_id);
@@ -362,11 +383,18 @@ export default {
 
       // 工具结果结束事件：按工具名分发给 `callbacks.tools` 里对应的处理器，未命中时回落到 `'*'`。
       // 放在消息状态更新之后，回调里可直接读取到对应的 tool_result 块。
+      // 同一 tool_call_id 只分发一次：进入会话时 SSE 会从头重放该回复已产生的
+      // 结束事件，不去重会让 handler（toast、刷新文件树等副作用）反复触发。
+      // `tool.replayed` 标记该事件是否为重放的历史事件，副作用类监听可据此忽略。
       if (event.type === EventType.TOOL_RESULT_END) {
-        const tool = findToolBlocks(state.messages, event.reply_id, event.tool_call_id);
-        const handlers = callbacks.tools;
-        const onEnd = handlers && ((tool.name && handlers[tool.name]) || handlers['*']);
-        onEnd?.(tool);
+        const firedKey = `${event.reply_id}:${event.tool_call_id}`;
+        if (!state.firedToolResults.has(firedKey)) {
+          state.firedToolResults.add(firedKey);
+          const tool = findToolBlocks(state.messages, event.reply_id, event.tool_call_id);
+          const handlers = callbacks.tools;
+          const onEnd = handlers && ((tool.name && handlers[tool.name]) || handlers['*']);
+          onEnd?.({ ...tool, replayed: toolResultReplayed });
+        }
       }
     },
 

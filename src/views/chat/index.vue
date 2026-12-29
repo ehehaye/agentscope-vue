@@ -384,9 +384,12 @@ export default defineComponent({
       onAudioAppend: (blockId, data) => audioManager?.append(blockId, data),
       onAudioEnd: (blockId) => audioManager?.end(blockId),
       onAudioStopAll: () => audioManager?.stopAllPlayback(),
-      // 示例：按工具名监听 TOOL_RESULT_END，可同时声明多个工具
+      // 示例：按工具名监听 TOOL_RESULT_END，可同时声明多个工具。
+      // tool.replayed 为 true 表示这是进入会话时 SSE 重放的历史事件，
+      // 副作用类监听（toast、刷新文件树等）应据此忽略，避免重复触发。
       tools: {
         '*': (tool) => {
+          if (tool.replayed) return;
           console.log(`[tool] ${tool.name} 执行结束`, {
             input: tool.input,
             output: tool.output,
