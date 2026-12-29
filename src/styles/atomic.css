@@ -62,6 +62,10 @@
 .tw-max-h-80 {
   max-height: 20rem;
 }
+/* 成员时间线这类需要纵向阅读的卡片：比弹窗滚动区高一档（512px），仍然封顶避免撑满整屏。 */
+.tw-max-h-32rem {
+  max-height: 32rem;
+}
 .tw-max-h-45vh {
   max-height: 45vh;
 }

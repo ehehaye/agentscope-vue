@@ -10,11 +10,11 @@
       >
     </div>
     <!-- 正文随成员流式增长，交给 MessageScroller 吸底：新内容出现时钉在最底部，
-         用户上翻查看历史时不被强行拉回；scrollbar 的 wrap 用 max-h 封顶（20rem），
+         用户上翻查看历史时不被强行拉回；scrollbar 的 wrap 用 max-h 封顶（32rem），
          高度自适应而不是固定高度，内容短时不会留空白 -->
     <div class="tw-flex tw-flex-col">
       <MessageScroller
-        wrap-class="tw-overflow-x-hidden tw-max-h-80"
+        wrap-class="tw-overflow-x-hidden tw-max-h-32rem"
         view-class="tw-flex tw-flex-col tw-gap-2"
       >
         <div v-if="promptText">
