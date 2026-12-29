@@ -26,7 +26,7 @@
           >
             <p
               v-if="chunksError"
-              class="tw-text-sm tw-text-danger"
+              class="tw-text-sm tw-text-red-600"
             >
               {{ chunksError }}
             </p>
@@ -77,7 +77,7 @@
           >
             <p
               v-if="previewError"
-              class="tw-text-sm tw-text-danger"
+              class="tw-text-sm tw-text-red-600"
             >
               {{ previewError }}
             </p>

@@ -35,10 +35,7 @@
               重命名
             </span>
           </el-dropdown-item>
-          <el-dropdown-item
-            command="delete"
-            class="tw-text-danger"
-          >
+          <el-dropdown-item command="delete">
             <span class="tw-inline-flex tw-items-center tw-gap-1.5">
               <Icon
                 icon="lucide:trash-2"
