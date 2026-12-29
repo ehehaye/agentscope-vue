@@ -8,7 +8,8 @@
         <p class="tw-mt-0.5 tw-text-xs tw-text-muted-foreground">
           同一份 mock 数据、两条渲染路径的对比：SSE 回放通过 /mock/stream 拉取 mock/stream.txt，按所选节奏以真实 SSE
           送达（fetch + 流式读取 + 按批渲染）；历史整载通过 /mock/messages 拉取由事件重放生成的
-          mock/messages.txt，一次性上屏。均统计耗时并用渲染探针校验结果。
+          mock/messages.txt，一次性上屏。均统计耗时并用渲染探针校验结果。「选择日志文件回放」不经过
+          devServer，直接回放本地 SSE 抓包（如团队流水线 TeamPipeline.txt）。
         </p>
       </div>
       <div class="tw-flex-1"></div>
@@ -63,6 +64,21 @@
               :value="option.value"
             />
           </el-select>
+          <div class="tw-flex tw-gap-2">
+            <el-button
+              size="small"
+              :disabled="running || historyLoading"
+              @click="pickFile"
+              >选择日志文件回放</el-button
+            >
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".txt,.log,.sse"
+              class="tw-hidden"
+              @change="onFileChange"
+            />
+          </div>
           <div
             v-if="error"
             class="tw-text-xs tw-text-destructive"
@@ -74,7 +90,7 @@
         <!-- 统计 -->
         <div class="tw-mt-4 tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-4">
           <div class="tw-flex tw-items-center tw-gap-2">
-            <span class="tw-text-sm tw-font-medium">SSE 拉流回放</span>
+            <span class="tw-text-sm tw-font-medium">回放统计</span>
             <span
               v-if="stats"
               class="tw-rounded tw-bg-muted tw-px-1.5 tw-py-0.5 tw-font-mono tw-text-10px tw-text-muted-foreground"
@@ -156,6 +172,12 @@
             历史 {{ historyInfo.count }} 条 · {{ historyInfo.ms }} ms · 渲染 {{ historyInfo.renders }} 次
           </div>
           <div
+            v-if="localInfo"
+            class="tw-font-mono tw-text-xs tw-text-muted-foreground"
+          >
+            {{ localInfo.name }} · {{ localInfo.size }} · {{ localInfo.events }} 条事件
+          </div>
+          <div
             v-if="domInfo"
             class="tw-font-mono tw-text-xs tw-text-muted-foreground"
           >
@@ -170,7 +192,7 @@
           :msgs="messages"
           :phase="phase"
           hide-input
-          empty-text="点击「SSE 拉流回放」后，这里会显示由 SSE 事件流渲染出的消息。"
+          empty-text="点击「SSE 拉流回放」或「选择日志文件回放」后，这里会显示由 SSE 事件流渲染出的消息。"
         />
       </div>
     </div>
@@ -180,6 +202,7 @@
 <script>
 import { defineComponent, ref, reactive, computed, nextTick, onMounted, onUnmounted } from '@/composables/vue';
 import Vue from 'vue';
+import { EventType } from '@agentscope-ai/agentscope/event';
 import chat from '@/store/modules/chat';
 import ChatContent from '@/components/chat/ChatContent.vue';
 import { AppReplyPhase } from '@/constants/app-state';
@@ -218,16 +241,33 @@ function expectedText(events) {
   return events.filter((e) => e.type === 'TEXT_BLOCK_DELTA').reduce((sum, e) => sum + (e.delta || '').length, 0);
 }
 
-/** 从渲染结果里取实际值。 */
-function inspect(message) {
-  const blocks = message ? message.content : [];
-  return {
-    blocks: blocks.length,
-    textChars: blocks
+/** 从渲染结果里取实际值：团队流水线有多条回复并存，按所有消息汇总。 */
+function inspect(messages) {
+  let blocks = 0;
+  let textChars = 0;
+  for (const message of messages) {
+    const content = (message && message.content) || [];
+    blocks += content.length;
+    textChars += content
       .filter((b) => b.type === 'text')
       .map((b) => b.text)
-      .join('').length,
-  };
+      .join('').length;
+  }
+  return { blocks, textChars };
+}
+
+/**
+ * 把一份 SSE 抓包文本拆成事件数组：按 `data:` 行解析（与 SseBatchStream 同口径），
+ * 注释帧（`:heartbeat`）与空行跳过。
+ */
+function parseSseText(text) {
+  const events = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.startsWith('data:')) continue;
+    const json = line.slice(5).trim();
+    if (json) events.push(JSON.parse(json));
+  }
+  return events;
 }
 
 export default defineComponent({
@@ -250,6 +290,8 @@ export default defineComponent({
     const historyLoading = ref(false);
     const historyInfo = ref(null);
     const domInfo = ref(null);
+    const localInfo = ref(null);
+    const fileInput = ref(null);
     let cancelled = false;
     let controller = null;
 
@@ -280,6 +322,7 @@ export default defineComponent({
       totalEvents.value = 0;
       historyInfo.value = null;
       domInfo.value = null;
+      localInfo.value = null;
       error.value = '';
     }
 
@@ -307,8 +350,7 @@ export default defineComponent({
     }
 
     function collect(received, ms) {
-      const message = state.messages[state.messages.length - 1] || null;
-      const got = inspect(message);
+      const got = inspect(state.messages);
       return {
         events: received.length,
         ms: Math.round(ms),
@@ -317,11 +359,47 @@ export default defineComponent({
         blocks: got.blocks,
         textChars: got.textChars,
         expectedChars: expectedText(received),
-        finished: Boolean(message && message.finished_at),
+        finished: state.messages.length > 0 && state.messages.every((message) => message.finished_at),
         topComponents: Object.entries(renderProbe.byComp)
           .sort((a, b) => b[1] - a[1])
           .slice(0, 8),
       };
+    }
+
+    /**
+     * 逐批消费事件：SSE 拉流与本地日志回放共用同一段流程。
+     * 每批同步处理完再 nextTick（一批只渲染一次），并实时刷新统计面板。
+     * @param {AsyncIterable<object[]>} batches
+     * @param {object[]} received 已接收事件，供统计读回
+     * @param {number} started performance.now() 起点
+     * @param {{ stopOnReplyEnd?: boolean }} [options]
+     *   stopOnReplyEnd：mock/抓包发完不关连接，需要按 REPLY_END 主动收尾；
+     *   本地日志是有限序列，自然跑完即可（团队流水线里本就有多个 REPLY_END）。
+     */
+    async function consumeBatches(batches, received, started, { stopOnReplyEnd = false } = {}) {
+      for await (const batch of batches) {
+        if (cancelled) break;
+        // 与 openConversation 一致：每批同步处理完再等下一批。
+        received.push(...batch);
+        processEvents(batch);
+        await nextTick();
+        // 流式过程中实时刷新统计，面板不再显示「尚未运行」；结束后在 finish 里做最终统计。
+        progress.value = received.length;
+        stats.value = collect(received, performance.now() - started);
+        if (stopOnReplyEnd && batch.some((event) => event.type === EventType.REPLY_END)) break;
+      }
+    }
+
+    /** 收尾：写最终统计、复位运行态，并在 Markdown 尾部节流落地后再取 DOM 统计。 */
+    function finish(received, started) {
+      controller = null;
+      progress.value = received.length;
+      stats.value = collect(received, performance.now() - started);
+      running.value = false;
+      // MarkdownRenderer 尾部解析按 120ms 节流，稍等最后一拍落地后再取 DOM 统计
+      setTimeout(() => {
+        domInfo.value = collectDom();
+      }, 300);
     }
 
     /**
@@ -343,32 +421,77 @@ export default defineComponent({
         const res = await fetch(`${SSE_URL}?speed=${speed.value}`, { signal: ctrl.signal });
         if (!res.ok || !res.body) throw new Error(`SSE ${res.status}`);
         totalEvents.value = Number(res.headers.get('X-Total-Events')) || 0;
-        for await (const batch of new SseBatchStream(res.body)) {
-          if (cancelled) break;
-          // 与 openConversation 一致：每批同步处理完再等下一批。
-          received.push(...batch);
-          processEvents(batch);
-          await nextTick();
-          // 流式过程中实时刷新统计，面板不再显示「尚未运行」；结束后在 finally 里做最终统计。
-          progress.value = received.length;
-          stats.value = collect(received, performance.now() - started);
-          // mock 服务发完不回关连接（与真实 SSE 一致），这里按 REPLY_END 收尾。
-          if (batch.some((event) => event.type === 'REPLY_END')) break;
-        }
+        await consumeBatches(new SseBatchStream(res.body), received, started, { stopOnReplyEnd: true });
         // generator 收尾时已 releaseLock，这里把底层流取消掉，让 mock 服务端停表。
         await res.body.cancel().catch(() => {});
       } catch (e) {
         if (!cancelled) error.value = e?.message || String(e);
       } finally {
-        if (controller === ctrl) controller = null;
-        progress.value = received.length;
-        stats.value = collect(received, performance.now() - started);
-        running.value = false;
-        // MarkdownRenderer 尾部解析按 120ms 节流，稍等最后一拍落地后再取 DOM 统计
-        setTimeout(() => {
-          domInfo.value = collectDom();
-        }, 300);
+        finish(received, started);
       }
+    }
+
+    /**
+     * 本地 SSE 抓包回放：读文件 → 解析 `data:` 帧 → 按所选节奏
+     * 喂给与 SSE 拉流相同的消费流程。与 /mock/stream 的区别只是数据来源，
+     * 因此大体积抓包（如团队流水线 TeamPipeline.txt）不必进仓库。
+     */
+    async function playLocal(file) {
+      if (!file || running.value) return;
+      error.value = '';
+      let events;
+      try {
+        events = parseSseText(await file.text());
+      } catch (e) {
+        error.value = `日志解析失败：${e?.message || String(e)}`;
+        return;
+      }
+      clearMessages();
+      resetRenderProbe();
+      running.value = true;
+      cancelled = false;
+      progress.value = 0;
+      totalEvents.value = events.length;
+      localInfo.value = {
+        name: file.name,
+        size: `${(file.size / 1048576).toFixed(1)} MB`,
+        events: events.length,
+      };
+      const received = [];
+      const started = performance.now();
+      try {
+        await consumeBatches(localBatches(events), received, started);
+      } catch (e) {
+        if (!cancelled) error.value = e?.message || String(e);
+      } finally {
+        finish(received, started);
+      }
+    }
+
+    /**
+     * 把事件切批放行，节奏口径与 /mock/stream 一致：20 ms 一拍、每拍 round(speed / 50) 条；
+     * speed 为 0（全速）时按 SSE_BATCH_MAX 的 200 条一批，只让出主线程不额外等待。
+     */
+    async function* localBatches(events) {
+      const perTick = speed.value > 0 ? Math.max(1, Math.round(speed.value / 50)) : 200;
+      const interval = speed.value > 0 ? Math.round((perTick / speed.value) * 1000) : 0;
+      for (let index = 0; index < events.length; index += perTick) {
+        if (cancelled) return;
+        yield events.slice(index, index + perTick);
+        // 放行后让出主线程，浏览器才有机会把这一批真正画出来
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      }
+    }
+
+    function pickFile() {
+      fileInput.value?.click();
+    }
+
+    function onFileChange(event) {
+      const file = event.target.files?.[0];
+      // 复位 value，否则再次选择同一个文件不会触发 change
+      event.target.value = '';
+      if (file) playLocal(file);
     }
 
     /**
@@ -417,9 +540,13 @@ export default defineComponent({
       historyLoading,
       historyInfo,
       domInfo,
+      localInfo,
+      fileInput,
       clearMessages,
       runSse,
       loadHistory,
+      pickFile,
+      onFileChange,
       stop,
     };
   },
