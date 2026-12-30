@@ -89,21 +89,29 @@ export const sessionApi = {
    * 接口为游标分页：用当前页最早一条的 id 作为 `before` 继续向前翻，直到 `has_more` 为 false。
    * @param {string} sessionId
    * @param {string} agentId
-   * @returns {Promise<{ messages: object[], is_running: boolean }>} SDK Msg 列表
+   * @returns {Promise<{ messages: object[], is_running: boolean, eventCursor: string|null }>}
+   *   SDK Msg 列表 + 运行标记 + 重放游标。`eventCursor` 是后端在最新页响应里给出的
+   *   重放检查点（仅不带 `before` 的那次请求会计算），供订阅 SSE 时作为 `after`
+   *   跳过已落库事件的重放——否则流会把这些事件重发一遍，SDK appendEvent 会重复建块
+   *   （空白 thinking/text 块）并把 DELTA 重复追加进已有块（内容翻倍）。
    */
   messagesAll: async (sessionId, agentId) => {
     const pages = [];
     let before = null;
     let isRunning = false;
+    let eventCursor = null;
     for (;;) {
       const {
         messages = [],
         has_more: hasMore,
         is_running: isRunningPage,
+        event_cursor: cursor,
       } = await sessionApi.messages(sessionId, agentId, {
         limit: MESSAGES_PAGE_LIMIT,
         ...(before != null && { before }),
       });
+      // 后端只在「不带 before 的最新页」响应里返回 event_cursor
+      if (before == null) eventCursor = cursor ?? null;
       if (isRunningPage != null) isRunning = isRunningPage;
       if (messages.length === 0) break;
       pages.unshift(messages);
@@ -112,7 +120,7 @@ export const sessionApi = {
       if (!hasMore || earliest == null || earliest === before) break;
       before = earliest;
     }
-    return { messages: pages.flat(), is_running: isRunning };
+    return { messages: pages.flat(), is_running: isRunning, eventCursor };
   },
 
   /**
@@ -126,12 +134,16 @@ export const sessionApi = {
    * @param {string} agentId
    * @param {AbortSignal} [signal]
    * @param {() => void} [onReady] 连接建立后（响应头到达）回调
+   * @param {{ after?: string|null }} [options]
+   *   `after`：`messagesAll` 返回的重放游标（`eventCursor`）。传入后后端只重放该
+   *   检查点之后的事件；不带历史一起打开时（如刚创建的会话）保持 undefined，
+   *   后端会从 run 开头重放，与「未拉历史」的本地状态正好衔接。
    * @returns {AsyncGenerator<import('@agentscope-ai/agentscope/event').AgentEvent[]>}
    */
-  streamEvents: async function* (sessionId, agentId, signal, onReady) {
+  streamEvents: async function* (sessionId, agentId, signal, onReady, { after } = {}) {
     const res = await client.request('session.streamEvents', {
       pathParams: { sessionId },
-      params: { agent_id: agentId },
+      params: { agent_id: agentId, ...(after != null && { after }) },
       stream: true,
       signal,
     });

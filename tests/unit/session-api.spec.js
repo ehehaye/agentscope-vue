@@ -48,6 +48,7 @@ describe('sessionApi.messagesAll', () => {
     await expect(sessionApi.messagesAll('s1', 'a1')).resolves.toEqual({
       messages: [],
       is_running: false,
+      eventCursor: null,
     });
     expect(client.request).toHaveBeenCalledTimes(1);
   });
@@ -61,5 +62,44 @@ describe('sessionApi.messagesAll', () => {
 
     expect(all.map((msg) => msg.id)).toEqual(['m1', 'm3']);
     expect(isRunning).toBe(true);
+  });
+
+  it('透传最新页响应里的 event_cursor 作为重放游标', async () => {
+    client.request
+      .mockResolvedValueOnce({ messages: [{ id: 'm3' }], has_more: true, event_cursor: 'cur-1' })
+      .mockResolvedValueOnce({ messages: [{ id: 'm1' }], has_more: false });
+
+    const { eventCursor } = await sessionApi.messagesAll('s1', 'a1');
+
+    expect(eventCursor).toBe('cur-1');
+  });
+
+  it('streamEvents 把 after 游标透传为查询参数', async () => {
+    // body 非法让生成器在建流时失败即可，断言重点是请求参数
+    client.request.mockResolvedValue({ body: undefined });
+
+    await sessionApi
+      .streamEvents('s1', 'a1', undefined, undefined, { after: 'cur-1' })
+      .next()
+      .catch(() => {});
+
+    expect(client.request).toHaveBeenCalledWith(
+      'session.streamEvents',
+      expect.objectContaining({ params: { agent_id: 'a1', after: 'cur-1' } }),
+    );
+  });
+
+  it('streamEvents 不传 after 时不带该查询参数', async () => {
+    client.request.mockResolvedValue({ body: undefined });
+
+    await sessionApi
+      .streamEvents('s1', 'a1')
+      .next()
+      .catch(() => {});
+
+    expect(client.request).toHaveBeenCalledWith(
+      'session.streamEvents',
+      expect.objectContaining({ params: { agent_id: 'a1' } }),
+    );
   });
 });

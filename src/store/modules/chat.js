@@ -256,6 +256,8 @@ export default {
       const controller = new AbortController();
       commit('SET_ABORT_CONTROLLER', controller);
 
+      // 历史快照的重放检查点（见 sessionApi.messagesAll）；未拉历史时保持 null
+      let eventCursor = null;
       try {
         const { sessionApi, takeFreshlyCreated } = await import('@/api');
 
@@ -266,7 +268,12 @@ export default {
           commit('SET_CONNECTION', AppConnectionState.CONNECTING);
         } else {
           try {
-            const { messages, is_running: isRunning } = await sessionApi.messagesAll(sessionId, agentId);
+            const {
+              messages,
+              is_running: isRunning,
+              eventCursor: cursor,
+            } = await sessionApi.messagesAll(sessionId, agentId);
+            eventCursor = cursor;
             if (state.currentKey !== key) return;
             commit('SET_MESSAGES', messages || []);
             const tail = messages && messages.length > 0 ? messages[messages.length - 1] : null;
@@ -287,12 +294,21 @@ export default {
 
         if (state.currentKey !== key) return;
 
-        for await (const events of sessionApi.streamEvents(sessionId, agentId, controller.signal, () => {
-          if (state.currentKey !== key) return;
-          commit('SET_CONNECTION', AppConnectionState.READY);
-          // 订阅已建立，此时才能安全触发首条消息，否则回复事件会丢
-          if (pending && pending.key === key) dispatch('send', pending.content);
-        })) {
+        for await (const events of sessionApi.streamEvents(
+          sessionId,
+          agentId,
+          controller.signal,
+          () => {
+            if (state.currentKey !== key) return;
+            commit('SET_CONNECTION', AppConnectionState.READY);
+            // 订阅已建立，此时才能安全触发首条消息，否则回复事件会丢
+            if (pending && pending.key === key) dispatch('send', pending.content);
+          },
+          // 已拉过历史：从历史快照的重放检查点之后开始订阅，避免流把已落库事件
+          // 重放一遍（SDK appendEvent 重复建块 + DELTA 重复追加，产生空白块/内容翻倍）。
+          // 刚创建的会话没拉历史，eventCursor 为 null，保持从 run 开头重放。
+          { after: eventCursor },
+        )) {
           if (state.currentKey !== key) break;
           // 同一网络分片内的事件同步处理完，只触发一次渲染
           dispatch('processEvents', { events, callbacks });
