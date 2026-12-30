@@ -8,20 +8,38 @@
     >
       <slot />
     </Scrollbar>
-    <!-- 用户上翻阅读历史时才出现的「回到底部」浮层按钮 -->
-    <el-button
-      v-if="showScrollButton"
-      type="default"
-      size="mini"
-      circle
-      class="tw-absolute tw-bottom-4 tw-left-1/2 tw--translate-x-1/2"
-      @click="scrollToBottom"
+    <!-- 用户上翻阅读历史时才出现的浮层按钮组：「回到顶部」「回到底部」并排展示 -->
+    <div
+      v-if="showScrollButton || showTopButton"
+      class="tw-absolute tw-bottom-4 tw-left-1/2 tw-flex tw--translate-x-1/2 tw-gap-2"
     >
-      <Icon
-        icon="lucide:arrow-down"
-        class="tw-h-4 tw-w-4"
-      />
-    </el-button>
+      <el-button
+        v-if="showTopButton"
+        type="default"
+        size="mini"
+        circle
+        title="回到顶部"
+        @click="scrollToTop"
+      >
+        <Icon
+          icon="lucide:chevrons-up"
+          class="tw-h-4 tw-w-4"
+        />
+      </el-button>
+      <el-button
+        v-if="showScrollButton"
+        type="default"
+        size="mini"
+        circle
+        title="回到底部"
+        @click="scrollToBottom"
+      >
+        <Icon
+          icon="lucide:chevrons-down"
+          class="tw-h-4 tw-w-4"
+        />
+      </el-button>
+    </div>
   </div>
 </template>
 
@@ -37,7 +55,7 @@ import Scrollbar from '@/components/ui/Scrollbar.vue';
  *
  * 两类行为：
  *  1) 自动滚底：内容变化时，若用户未主动上翻，则滚到最底（尊重 autoScroll 开关）。
- *  2) 手动回底：用户上翻后出现浮层按钮，点击立即回到底部。
+ *  2) 手动回底/回顶：用户上翻后出现「回到底部」「回到顶部」浮层按钮，点击立即跳转。
  *
  * 两个触发源（覆盖不同层的「内容变多」）：
  *  - MutationObserver → 消息增删与同一消息内部内容增长（流式 token、tool_call 块追加等）
@@ -59,6 +77,8 @@ export default defineComponent({
     const scrollerRef = ref(null);
     // 控制「回到底部」按钮显隐
     const showScrollButton = ref(false);
+    // 控制「回到顶部」按钮显隐：仅在上翻阅读（userScrolledUp）且未到达顶部时出现
+    const showTopButton = ref(false);
 
     // 用户是否主动上翻：true 时内容增长不强制拉底，避免打断历史阅读。
     // 只按「scrollTop 变小」判定（见 onScroll），不能用「离底部超过阈值」判定：
@@ -76,6 +96,12 @@ export default defineComponent({
     // 观察内容子树变化（view）
     let mutationObserver = null;
 
+    // 是否已滚动到「接近顶部」（阈值 80px，与 isNearBottom 保持一致）
+    function isNearTop() {
+      if (!wrapEl) return true;
+      return wrapEl.scrollTop < 80;
+    }
+
     // 是否已滚动到「接近底部」（阈值 80px）：
     // 用一个范围而非精确相等，规避亚像素/舍入误差导致的误判
     function isNearBottom() {
@@ -89,6 +115,13 @@ export default defineComponent({
       wrapEl.scrollTop = wrapEl.scrollHeight;
       userScrolledUp = false;
       showScrollButton.value = false;
+    }
+
+    // 同步滚到顶：写入 scrollTop 即可，onScroll 会根据「仍在底部之外」保持
+    // 「回到底部」按钮可见，并根据 nearTop 自动隐藏本按钮
+    function scrollToTop() {
+      if (!wrapEl) return;
+      wrapEl.scrollTop = 0;
     }
 
     // 内容变化后滚底：必须在 MutationObserver 回调（微任务）里同步写入 scrollTop，
@@ -117,6 +150,7 @@ export default defineComponent({
         userScrolledUp = false;
       }
       showScrollButton.value = !nearBottom;
+      showTopButton.value = userScrolledUp && !isNearTop();
     }
 
     // el-scrollbar 不对外暴露 @scroll，滚动监听与尺寸监听需手动绑定到内部 wrap
@@ -159,7 +193,7 @@ export default defineComponent({
       mutationObserver = null;
     });
 
-    return { scrollerRef, showScrollButton, onScroll, scrollToBottom };
+    return { scrollerRef, showScrollButton, showTopButton, onScroll, scrollToBottom, scrollToTop };
   },
 });
 </script>
