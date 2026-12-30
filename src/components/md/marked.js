@@ -13,7 +13,9 @@ const renderer = {
   code({ text, lang, raw }) {
     const language = hljs.getLanguage(lang) ? lang : 'plaintext';
     const highlighted = hljs.highlight(text, { language }).value;
-    const langTag = lang ? `<div class="md-code-lang">${escapeHtml(lang)}</div>` : '';
+    // 语言栏始终渲染（未指定语言时回退 plaintext）：语言栏是操作按钮的落位区，
+    // 缺栏时按钮会绝对定位压到代码首行上
+    const langTag = `<div class="md-code-lang">${escapeHtml(lang || language)}</div>`;
     const lines = text.split('\n');
     const lineNumbers = lines.map((_, i) => `<span>${i + 1}</span>`).join('');
     // 未完全闭合的 code 可能混入反引号，完整性无法确认

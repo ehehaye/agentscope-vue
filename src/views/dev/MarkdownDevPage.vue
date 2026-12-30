@@ -113,6 +113,12 @@ def fib(n: int) -> int:
     return n if n < 2 else fib(n - 1) + fib(n - 2)
 \`\`\`
 
+## 无语言代码块（语言栏回退 plaintext）
+\`\`\`
+const noLang = '裸围栏代码块，验证语言栏始终渲染';
+const veryLongLine = '${'x'.repeat(160)}'; // 超长行横向滚动到右上角不应被操作按钮遮挡
+\`\`\`
+
 ## 代码块自定义渲染
 \`\`\`echarts
 {"xAxis":{"type":"category","data":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},"yAxis":{"type":"value"},"series":[{"data":[150,230,224,218,135,147,260],"type":"line"}]}

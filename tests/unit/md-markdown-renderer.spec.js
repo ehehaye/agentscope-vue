@@ -100,6 +100,15 @@ describe('MarkdownRenderer 代码块', () => {
     expect(box.findAll('.md-code-actions button')).toHaveLength(2);
   });
 
+  it('未指定语言的代码块也渲染语言栏（回退 plaintext，供操作按钮落位）', async () => {
+    const wrapper = render('```\nconst a = 1;\n```');
+    await flushPromises();
+    await wrapper.vm.$nextTick();
+    const box = wrapper.find('.md-code-wrapper');
+    expect(box.attributes('data-lang')).toBe('plaintext');
+    expect(box.find('.md-code-lang').text()).toBe('plaintext');
+  });
+
   it('行内代码使用 md-code 类名', () => {
     const wrapper = render('use `npm install` now');
     expect(wrapper.find('code.md-code').text()).toBe('npm install');
