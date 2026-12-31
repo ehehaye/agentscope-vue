@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-relative tw-min-h-0 tw-flex-1">
+  <div class="as-message-scroller tw-relative tw-min-h-0 tw-flex-1">
     <Scrollbar
       ref="scrollerRef"
       class="tw-h-full tw-w-full tw-overflow-x-hidden"
@@ -8,37 +8,35 @@
     >
       <slot />
     </Scrollbar>
-    <!-- 用户上翻阅读历史时才出现的浮层按钮组：「回到顶部」「回到底部」并排展示 -->
+    <!-- 用户上翻阅读历史时才出现的浮层按钮组：竖排放在右下角胶囊内，避开中间正文阅读列 -->
     <div
       v-if="showScrollButtons && (showScrollButton || showTopButton)"
-      class="tw-absolute tw-bottom-4 tw-left-1/2 tw-flex tw--translate-x-1/2 tw-gap-2"
+      class="tw-absolute tw-bottom-4 tw-right-4 tw-flex tw-flex-col tw-gap-1 tw-rounded-full tw-border tw-border-border tw-bg-background tw-p-1 tw-shadow-md"
     >
-      <el-button
+      <button
         v-if="showTopButton"
-        type="default"
-        size="mini"
-        circle
+        type="button"
         title="回到顶部"
+        class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
         @click="scrollToTop"
       >
         <Icon
           icon="lucide:chevrons-up"
           class="tw-h-4 tw-w-4"
         />
-      </el-button>
-      <el-button
+      </button>
+      <button
         v-if="showScrollButton"
-        type="default"
-        size="mini"
-        circle
+        type="button"
         title="回到底部"
+        class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
         @click="scrollToBottom"
       >
         <Icon
           icon="lucide:chevrons-down"
           class="tw-h-4 tw-w-4"
         />
-      </el-button>
+      </button>
     </div>
   </div>
 </template>
@@ -203,3 +201,10 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="less">
+/* 关闭浏览器滚动锚定，避免程序钉底后被锚点补偿把 scrollTop 拉回，导致末尾内容停在折叠线下 */
+.as-message-scroller .el-scrollbar__wrap {
+  overflow-anchor: none;
+}
+</style>
