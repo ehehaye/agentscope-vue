@@ -14,6 +14,7 @@
          高度自适应而不是固定高度，内容短时不会留空白 -->
     <div class="tw-flex tw-flex-col">
       <MessageScroller
+        :show-scroll-buttons="false"
         wrap-class="tw-overflow-x-hidden tw-max-h-32rem"
         view-class="tw-flex tw-flex-col tw-gap-2"
       >

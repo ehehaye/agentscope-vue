@@ -31,7 +31,13 @@
           </div>
         </template>
         <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm tw-text-muted-foreground">
-          <MarkdownRenderer :content="block.thinking" />
+          <MessageScroller
+            :show-scroll-buttons="false"
+            wrap-class="tw-overflow-x-hidden tw-max-h-96"
+            view-class="tw-flex tw-flex-col"
+          >
+            <MarkdownRenderer :content="block.thinking" />
+          </MessageScroller>
         </div>
       </Collapsible>
     </template>
@@ -72,10 +78,11 @@ import ExpandableText from '@/components/ui/ExpandableText.vue';
 import { durationMs, formatTime } from '@/utils/common';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
+import MessageScroller from './MessageScroller.vue';
 
 export default defineComponent({
   name: 'ASBlock',
-  components: { MarkdownRenderer, Collapsible, ExpandableText, DataBlockView, ToolCallGroup },
+  components: { MarkdownRenderer, Collapsible, ExpandableText, DataBlockView, ToolCallGroup, MessageScroller },
   props: {
     block: { type: Object, required: true },
     plain: { type: Boolean, default: false },

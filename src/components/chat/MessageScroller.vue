@@ -10,7 +10,7 @@
     </Scrollbar>
     <!-- 用户上翻阅读历史时才出现的浮层按钮组：「回到顶部」「回到底部」并排展示 -->
     <div
-      v-if="showScrollButton || showTopButton"
+      v-if="showScrollButtons && (showScrollButton || showTopButton)"
       class="tw-absolute tw-bottom-4 tw-left-1/2 tw-flex tw--translate-x-1/2 tw-gap-2"
     >
       <el-button
@@ -55,7 +55,7 @@ import Scrollbar from '@/components/ui/Scrollbar.vue';
  *
  * 两类行为：
  *  1) 自动滚底：内容变化时，若用户未主动上翻，则滚到最底（尊重 autoScroll 开关）。
- *  2) 手动回底/回顶：用户上翻后出现「回到底部」「回到顶部」浮层按钮，点击立即跳转。
+ *  2) 手动回底/回顶：用户上翻后出现「回到底部」「回到顶部」浮层按钮，点击立即跳转（可由 showScrollButtons 关闭）。
  *
  * 两个触发源（覆盖不同层的「内容变多」）：
  *  - MutationObserver → 消息增删与同一消息内部内容增长（流式 token、tool_call 块追加等）
@@ -67,6 +67,8 @@ export default defineComponent({
   props: {
     /** 是否开启自动滚动；关闭后仅在用户点击按钮时回到底部 */
     autoScroll: { type: Boolean, default: true },
+    /** 是否展示「回到顶部」「回到底部」浮层按钮；嵌套的小滚动区可关闭 */
+    showScrollButtons: { type: Boolean, default: true },
     /** 内容容器的排版类名；嵌在其它容器里（如工具卡片）时可换成更紧凑的间距 */
     viewClass: { type: String, default: 'tw-flex tw-min-h-full tw-flex-col tw-gap-6 tw-p-4' },
     /** 滚动容器的类名；嵌在高度自适应的容器里时可在此加 max-h 让滚动区封顶 */
