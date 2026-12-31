@@ -26,7 +26,7 @@ import { defineComponent } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 
 export default defineComponent({
-  name: 'ToolStateIcon',
+  name: 'StateIcon',
   components: { Icon },
   props: {
     state: { type: String, default: 'running' },

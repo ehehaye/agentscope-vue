@@ -2,22 +2,21 @@
   <Collapsible
     :expandable="expandable"
     :open="open"
+    stretch
     @update:open="onOpenChange"
   >
     <template #trigger>
-      <div class="tw-group tw-flex tw-items-center tw-gap-2 tw-min-w-0 tw-flex-1">
+      <div class="tw-group tw-flex tw-items-center tw-gap-2 tw-min-w-0">
         <span class="tw-shrink-0">{{ displayName }}</span>
         <span
           v-if="arg"
           class="tw-min-w-0 tw-truncate tw-font-medium"
           >{{ arg }}</span
         >
-        <ToolStateIcon :state="pair.result?.state" />
-        <span
-          v-if="durationText"
-          class="tw-shrink-0 tw-text-xs tw-text-gray-400 tw-tabular-nums"
-          >{{ durationText }}</span
-        >
+        <StateMeta
+          :state="pair.result?.state"
+          :duration="durationText"
+        />
       </div>
     </template>
     <div class="tw-mt-2">
@@ -30,23 +29,18 @@
 </template>
 
 <script>
-import { defineComponent, computed, ref, watch } from '@/composables/vue';
+import { defineComponent, computed } from '@/composables/vue';
+import { useAutoOpen } from '@/composables/useAutoOpen';
 import Collapsible from '@/components/ui/Collapsible.vue';
-import ToolStateIcon from './ToolStateIcon.vue';
-import {
-  parseInput,
-  tryGetFileName,
-  tryGetFilePath,
-  getCallDuration,
-  getWaitDuration,
-  formatDuration,
-} from './tool-utils';
+import StateMeta from './StateMeta.vue';
+import { parseInput, tryGetFileName, tryGetFilePath, getCallDuration, getWaitDuration } from './tool-utils';
+import { formatDuration } from '@/utils/common';
 import { getRenderer } from './tool-renderers/index';
 import DefaultRenderer from './tool-renderers/DefaultRenderer.vue';
 
 export default defineComponent({
   name: 'ToolCallRow',
-  components: { Collapsible, ToolStateIcon },
+  components: { Collapsible, StateMeta },
   props: {
     pair: { type: Object, required: true },
   },
@@ -74,22 +68,10 @@ export default defineComponent({
      * 展开后保持展开（成员执行、结束都能直接看输出），用户手动点过之后以用户为准。
      * 其它工具保持默认折叠，避免执行中大量工具行一起弹开。
      */
-    const autoOpen = computed(
-      () => isTeamAssign.value && (!props.pair.call.finished_at || props.pair.result?.state === 'running'),
+    const { open, onOpenChange } = useAutoOpen(
+      computed(() => isTeamAssign.value && (!props.pair.call.finished_at || props.pair.result?.state === 'running')),
+      { latch: true },
     );
-    const latchedOpen = ref(false);
-    watch(
-      autoOpen,
-      (active) => {
-        if (active) latchedOpen.value = true;
-      },
-      { immediate: true },
-    );
-    const manualOpen = ref(null);
-    const open = computed(() => (manualOpen.value === null ? latchedOpen.value : manualOpen.value));
-    function onOpenChange(value) {
-      manualOpen.value = value;
-    }
     const durationText = computed(() => {
       // 拒绝 / 中断没有执行耗时，改为展示等了多久才做出决定
       const wait = getWaitDuration(props.pair);

@@ -71,7 +71,7 @@ views/                     # 业务页（路由层）
 | `hooks/useResourceDrawer` | 无 | 官方用统一 Drawer；本仓库每个面板独立组件。 |
 | `context/AudioContext.tsx`（`AudioProvider`） | `composables/useAudioCenter.js`（`provideAudioCenter` + `useAudioCenter`） | 同样的 provide/inject 音频中心。 |
 | `api/*.ts`（13 个） | `api/*.js`（15 个，文件名一致 + `mapping.js` 端点表 + `sop.js`） | 文件命名 1:1：`agent / channel / chat / client / credential / health / hub / knowledgeBase / mcp / model / schedule / session / skill / workspace`；另有 `sop` 为本仓库新增。 |
-| `components/chat/*`（消息/工具调用渲染） | `components/chat/*` | 一一对齐：`ASBlock / ASMessageBubble / AskUserCard / ChatContent / ConfirmCard / DataBlockView / FlipCard / MessageScroller / SessionList / SessionListItem / SubagentHitlCard / TextInput / TimeMarker / ToolCallGroup / ToolCallRow / ToolStateIcon`；另有本仓库特有的 `MentionPicker`（@ 引用交互容器，见第 4 节）。 |
+| `components/chat/*`（消息/工具调用渲染） | `components/chat/*` | 一一对齐：`ASBlock / ASMessageBubble / AskUserCard / ChatContent / ConfirmCard / DataBlockView / FlipCard / MessageScroller / SessionList / SessionListItem / SubagentHitlCard / TextInput / TimeMarker / ToolCallGroup / ToolCallRow / StateIcon / StateMeta`；另有本仓库特有的 `MentionPicker`（@ 引用交互容器，见第 4 节）。 |
 | `components/chat/tool-renderers/*`（官方为对应目录） | `components/chat/tool-renderers/*` | `Bash / Default / DiffPreview / Edit / Glob / Grep / Read / TaskCreate / Write` 一致。 |
 | `components/dialog/*` | `components/dialog/*` | `AddMCP / AddSkill / Agent / CreateCredential / CreateKnowledgeBase / EditAgent / EditCredential / EditKnowledgeBase / InstallMCP / MCPConfigForm / RenameSession / WorkingDirectory`。 |
 | `components/select/*`（`AgentSelect` 等） | `components/select/*`（`LlmSelect / PermissionModeSelect` 等） | 拆得更细一些。 |

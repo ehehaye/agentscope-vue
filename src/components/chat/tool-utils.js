@@ -74,14 +74,42 @@ export function getWaitDuration(pair) {
   return ms !== undefined && ms >= WAIT_MIN_MS ? ms : undefined;
 }
 
-export function formatDuration(ms) {
-  if (ms < 1000) return `${ms}ms`;
-  const seconds = ms / 1000;
-  if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)}s`;
-  const minutes = Math.floor(seconds / 60);
-  const rest = Math.round(seconds % 60);
-  if (minutes < 60) return `${minutes}m${rest}s`;
-  return `${Math.floor(minutes / 60)}h${minutes % 60}m`;
+/**
+ * 工具分组汇总：状态计数与整组墙钟耗时（首调创建 → 末调完成）。
+ * startMs 供运行中实时计时取起点；全部结束后才给 elapsedMs，
+ * 不足 1ms（如纯 denied 组结果创建与结束几乎同刻）返回 null 不展示 0ms。
+ */
+export function summarizeToolGroupStatus(calls) {
+  const list = Array.isArray(calls) ? calls : [];
+  const stats = {
+    total: list.length,
+    running: 0,
+    success: 0,
+    error: 0,
+    denied: 0,
+    interrupted: 0,
+    startMs: null,
+    elapsedMs: null,
+  };
+  let minStart = Infinity;
+  let maxEnd = -Infinity;
+  for (const pair of list) {
+    const state = pair?.result?.state;
+    if (state === 'success') stats.success += 1;
+    else if (state === 'error') stats.error += 1;
+    else if (state === 'denied') stats.denied += 1;
+    else if (state === 'interrupted') stats.interrupted += 1;
+    else stats.running += 1;
+    const start = Date.parse(pair?.result?.created_at || pair?.call?.finished_at || pair?.call?.created_at || '');
+    const end = Date.parse(pair?.result?.finished_at || '');
+    if (Number.isFinite(start)) minStart = Math.min(minStart, start);
+    if (Number.isFinite(end)) maxEnd = Math.max(maxEnd, end);
+  }
+  if (minStart !== Infinity) {
+    stats.startMs = minStart;
+    if (stats.running === 0 && maxEnd - minStart >= 1) stats.elapsedMs = maxEnd - minStart;
+  }
+  return stats;
 }
 
 export function countDiffStats(diffText) {

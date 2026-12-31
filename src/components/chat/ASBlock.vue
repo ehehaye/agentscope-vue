@@ -19,16 +19,17 @@
 
     <template v-else-if="block.type === 'thinking'">
       <Collapsible
+        stretch
         trigger-class="tw-text-sm tw-text-muted-foreground"
-        :default-open="isThinkingRunning"
+        :open="thinkingOpen"
+        @update:open="onThinkingOpenChange"
       >
         <template #trigger>
-          <div
-            class="tw-flex tw-items-center tw-gap-2"
-            :class="{ shimmer: isThinkingRunning }"
-          >
-            <span>{{ thinkingTitle }}</span>
-          </div>
+          <StateMeta
+            :state="isThinkingRunning ? 'running' : 'success'"
+            :label="isThinkingRunning ? '思考中' : '思考完成'"
+            :duration="thinkingDuration"
+          />
         </template>
         <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm tw-text-muted-foreground">
           <MessageScroller
@@ -45,9 +46,7 @@
     <template v-else-if="block.type === 'hint'">
       <Collapsible trigger-class="tw-text-sm tw-text-muted-foreground">
         <template #trigger>
-          <div class="tw-flex tw-items-center tw-gap-2">
-            <span>{{ hintLabel }}</span>
-          </div>
+          <span>{{ hintLabel }}</span>
         </template>
         <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm">
           <ASBlock
@@ -71,18 +70,29 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
+import { defineComponent, computed } from '@/composables/vue';
+import { useAutoOpen } from '@/composables/useAutoOpen';
+import { useNow } from '@/composables/useNow';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ExpandableText from '@/components/ui/ExpandableText.vue';
-import { durationMs, formatTime } from '@/utils/common';
+import { durationMs, formatDuration } from '@/utils/common';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
 import MessageScroller from './MessageScroller.vue';
+import StateMeta from './StateMeta.vue';
 
 export default defineComponent({
   name: 'ASBlock',
-  components: { MarkdownRenderer, Collapsible, ExpandableText, DataBlockView, ToolCallGroup, MessageScroller },
+  components: {
+    MarkdownRenderer,
+    Collapsible,
+    ExpandableText,
+    DataBlockView,
+    ToolCallGroup,
+    MessageScroller,
+    StateMeta,
+  },
   props: {
     block: { type: Object, required: true },
     plain: { type: Boolean, default: false },
@@ -91,40 +101,19 @@ export default defineComponent({
   },
   setup(props) {
     const isThinkingRunning = computed(() => props.block.type === 'thinking' && !props.block.finished_at);
+    // 思考中自动展开、结束后自动收起；用户手动展开/收起后以其选择为准
+    const { open: thinkingOpen, onOpenChange: onThinkingOpenChange } = useAutoOpen(isThinkingRunning);
 
-    const now = ref(Date.now());
-    let timer = null;
-    watch(
-      isThinkingRunning,
-      (running) => {
-        if (running) {
-          now.value = Date.now();
-          timer = setInterval(() => {
-            now.value = Date.now();
-          }, 1000);
-        } else if (timer) {
-          clearInterval(timer);
-          timer = null;
-        }
-      },
-      { immediate: true },
-    );
-    onUnmounted(() => {
-      if (timer) clearInterval(timer);
-    });
+    const now = useNow();
 
-    const thinkingTitle = computed(() => {
+    const thinkingDuration = computed(() => {
       if (props.block.type !== 'thinking') return '';
       // 进行中读 now.value 建立响应式依赖，保证每秒刷新
       const ms = durationMs(
         props.block.created_at,
         isThinkingRunning.value ? new Date(now.value) : props.block.finished_at,
       );
-      const seconds = ms === undefined ? 0 : ms / 1000;
-      const duration = formatTime(seconds);
-      const status = isThinkingRunning.value ? '思考中' : '思考完成';
-      const durationText = seconds > 1 ? `（用时${duration}）` : '';
-      return `${status}${durationText}`;
+      return ms !== undefined && ms > 1000 ? formatDuration(ms) : '';
     });
 
     const hintLabel = computed(() => {
@@ -156,7 +145,9 @@ export default defineComponent({
 
     return {
       isThinkingRunning,
-      thinkingTitle,
+      thinkingOpen,
+      onThinkingOpenChange,
+      thinkingDuration,
       hintLabel,
       hintItems,
     };

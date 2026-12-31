@@ -1,19 +1,42 @@
 <template>
   <div class="tw-rounded-md tw-border tw-border-border tw-bg-muted tw-p-2 tw-text-sm">
     <Collapsible
-      :default-open="hasRunningCall"
+      :open="open"
+      stretch
       trigger-class="tw-text-muted-foreground"
+      @update:open="onOpenChange"
     >
       <template #trigger>
-        <div
-          class="tw-flex tw-items-center tw-gap-2"
-          :class="{ shimmer: !hasRunningCall }"
-        >
-          <span>{{ title }}</span>
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
+          <span :class="{ shimmer: hasRunningCall }">{{ title }}</span>
           <DiffStats
             :insertions="insertions"
             :deletions="deletions"
           />
+          <span class="tw-flex tw-shrink-0 tw-items-center tw-gap-2 tw-text-xs">
+            <span
+              v-if="stats.error"
+              class="tw-font-medium tw-text-red-600 dark:tw-text-red-400"
+              >{{ stats.error }} 失败</span
+            >
+            <span
+              v-if="stats.denied"
+              class="tw-text-muted-foreground"
+              >{{ stats.denied }} 拒绝</span
+            >
+            <span
+              v-if="stats.interrupted"
+              class="tw-text-muted-foreground"
+              >{{ stats.interrupted }} 中断</span
+            >
+            <StateMeta
+              v-if="hasRunningCall || (!stats.error && !stats.denied && !stats.interrupted)"
+              class="tw-shrink-0"
+              :class="hasRunningCall ? 'tw-text-muted-foreground' : 'tw-text-emerald-600 dark:tw-text-emerald-400'"
+              :state="hasRunningCall ? 'running' : 'success'"
+              :label="`${stats.success}/${stats.total}`"
+            />
+          </span>
         </div>
       </template>
       <div class="tw-mt-2 tw-flex tw-flex-col tw-gap-2">
@@ -29,20 +52,26 @@
 
 <script>
 import { defineComponent, computed } from '@/composables/vue';
+import { useAutoOpen } from '@/composables/useAutoOpen';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ToolCallRow from './ToolCallRow.vue';
+import StateMeta from './StateMeta.vue';
 import DiffStats from './DiffStats.vue';
-import { summarizeToolGroup, countDiffStats, getResultDiff } from './tool-utils';
+import { summarizeToolGroup, summarizeToolGroupStatus, countDiffStats, getResultDiff } from './tool-utils';
 
 export default defineComponent({
   name: 'ToolCallGroup',
-  components: { Collapsible, ToolCallRow, DiffStats },
+  components: { Collapsible, ToolCallRow, StateMeta, DiffStats },
   props: {
     calls: { type: Array, required: true },
   },
   setup(props) {
     const title = computed(() => summarizeToolGroup(props.calls));
-    const hasRunningCall = computed(() => props.calls.some((c) => !c.result || c.result.state === 'running'));
+    const stats = computed(() => summarizeToolGroupStatus(props.calls));
+    const hasRunningCall = computed(() => stats.value.running > 0);
+
+    // 运行中或有失败的组自动展开，干净结束后自动收起；用户手动点过之后以用户为准
+    const { open, onOpenChange } = useAutoOpen(computed(() => hasRunningCall.value || stats.value.error > 0));
 
     const insertions = computed(() => diffStats.value.insertions);
     const deletions = computed(() => diffStats.value.deletions);
@@ -65,6 +94,9 @@ export default defineComponent({
     return {
       title,
       hasRunningCall,
+      stats,
+      open,
+      onOpenChange,
       insertions,
       deletions,
     };

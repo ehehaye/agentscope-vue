@@ -1,7 +1,15 @@
 // element-ui 仅被 confirmDialog 使用；此处测试纯函数，屏蔽其重量级副作用导入。
 jest.mock('element-ui', () => ({ MessageBox: { confirm: jest.fn() } }));
 
-import { credentialLabel, formatNumber, formatTime, avatarTint, isValidJsonStr, copyToClipboard } from '@/utils/common';
+import {
+  credentialLabel,
+  formatNumber,
+  formatTime,
+  formatDuration,
+  avatarTint,
+  isValidJsonStr,
+  copyToClipboard,
+} from '@/utils/common';
 
 describe('credentialLabel', () => {
   it('优先使用用户设置的名字', () => {
@@ -58,6 +66,17 @@ describe('formatTime', () => {
     expect(formatTime(86400)).toBe('1d');
     expect(formatTime(2629746)).toBe('1mo');
     expect(formatTime(31556952)).toBe('1y');
+  });
+});
+
+describe('formatDuration', () => {
+  it('毫秒、秒、分、小时', () => {
+    expect(formatDuration(0)).toBe('0ms');
+    expect(formatDuration(999)).toBe('999ms');
+    expect(formatDuration(1000)).toBe('1.00s');
+    expect(formatDuration(12300)).toBe('12.3s');
+    expect(formatDuration(150000)).toBe('2m30s');
+    expect(formatDuration(3900000)).toBe('1h5m');
   });
 });
 

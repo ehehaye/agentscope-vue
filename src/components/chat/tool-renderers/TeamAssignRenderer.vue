@@ -2,12 +2,12 @@
   <div class="tw-flex tw-flex-col tw-gap-2 tw-rounded-sm tw-border tw-bg-background tw-p-2 tw-text-xs">
     <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
       <span class="tw-shrink-0 tw-rounded tw-bg-secondary tw-px-1.5 tw-py-0.5 tw-font-mono">{{ memberText }}</span>
-      <span class="tw-text-muted-foreground">{{ statusText }}</span>
-      <span
-        v-if="running && elapsedText"
-        class="tw-shrink-0 tw-text-gray-400 tw-tabular-nums"
-        >{{ elapsedText }}</span
-      >
+      <StateMeta
+        class="tw-text-muted-foreground"
+        :state="statusState"
+        :label="statusText"
+        :duration="running ? elapsedText : ''"
+      />
     </div>
     <!-- 正文随成员流式增长，交给 MessageScroller 吸底：新内容出现时钉在最底部，
          用户上翻查看历史时不被强行拉回；scrollbar 的 wrap 用 max-h 封顶（32rem），
@@ -34,16 +34,15 @@
             >
               <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
                 <span class="tw-truncate tw-font-mono">{{ view.name }}</span>
-                <span class="tw-text-muted-foreground">{{ view.status }}</span>
-                <span
-                  v-if="view.elapsed"
-                  class="tw-text-gray-400 tw-tabular-nums"
-                  >{{ view.elapsed }}</span
-                >
+                <StateMeta
+                  class="tw-shrink-0 tw-text-muted-foreground"
+                  :state="view.state"
+                  :label="view.status"
+                  :duration="view.elapsed"
+                />
               </div>
               <div class="tw-mt-1 tw-flex tw-flex-col tw-gap-2">
-                <component
-                  :is="asBlock"
+                <ASBlock
                   v-for="item in view.blocks"
                   :key="item.key"
                   :block="item.block"
@@ -76,11 +75,12 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, watch, onMounted } from '@/composables/vue';
-import { useIntervalFn } from '@/composables/useIntervalFn';
-import { parseInput, getResultText, formatDuration } from '../tool-utils';
-import * as ASBlockModule from '../ASBlock.vue';
+import { defineComponent, computed } from '@/composables/vue';
+import { useNow } from '@/composables/useNow';
+import { parseInput, getResultText } from '../tool-utils';
+import { formatDuration } from '@/utils/common';
 import MessageScroller from '../MessageScroller.vue';
+import StateMeta from '../StateMeta.vue';
 import { groupMessageBlocks, messageBlockKey } from '../message-blocks';
 
 /**
@@ -112,19 +112,17 @@ function toMs(value) {
 
 export default defineComponent({
   name: 'TeamAssignRenderer',
-  components: { MessageScroller },
+  components: {
+    // 异步注册规避循环依赖（ASBlock → ToolCallGroup → ToolCallRow → tool-renderers/index → 本文件）
+    ASBlock: () => import('../ASBlock.vue'),
+    MessageScroller,
+    StateMeta,
+  },
   props: {
     pair: { type: Object, required: true },
   },
   setup(props) {
-    // ASBlock 与本文件处在同一条循环依赖链上（ASBlock → ToolCallGroup → ToolCallRow →
-    // tool-renderers/index → 本文件），模块求值时它的 default 可能还没赋值，
-    // 因此不在 components 里静态注册，挂载后再解析。
-    const asBlock = ref(null);
-    onMounted(() => {
-      asBlock.value = ASBlockModule.default;
-    });
-    const now = ref(Date.now());
+    const now = useNow();
 
     const result = computed(() => props.pair.result);
     /** 参数生成阶段：还没有结果块，prompt 正在随 TOOL_CALL_DELTA 增长。 */
@@ -137,6 +135,8 @@ export default defineComponent({
     const memberText = computed(() => input.value.member || pickString(props.pair.call.input, 'member') || '成员');
     const promptText = computed(() => input.value.prompt || pickString(props.pair.call.input, 'prompt') || '');
     const outputText = computed(() => (result.value ? getResultText(result.value) : ''));
+
+    const statusState = computed(() => result.value?.state || 'running');
 
     const statusText = computed(() => {
       const state = result.value?.state;
@@ -154,24 +154,10 @@ export default defineComponent({
       () => toMs(result.value?.created_at) ?? toMs(props.pair.call.finished_at) ?? toMs(props.pair.call.created_at),
     );
     const elapsedText = computed(() => {
-      if (startMs.value === null) return '';
+      if (startMs.value === null || (!running.value && !result.value?.finished_at)) return '';
       const endMs = toMs(result.value?.finished_at) ?? now.value;
       return formatDuration(Math.max(endMs - startMs.value, 0));
     });
-
-    // 只有运行中才需要每秒刷新耗时，结束后停表
-    const { resume, pause } = useIntervalFn(
-      () => {
-        now.value = Date.now();
-      },
-      1000,
-      { immediate: false },
-    );
-    watch(
-      () => running.value,
-      (active) => (active ? resume() : pause()),
-      { immediate: true },
-    );
 
     // 成员子消息由 store 按 reply_id 归集到 call.metadata.subagentReplies，
     // 每个子消息和主消息同构，直接按消息块规则渲染成二级时间线
@@ -182,6 +168,7 @@ export default defineComponent({
         return {
           sub,
           name: sub.name || sub.id.slice(0, 8),
+          state: sub.finished_at ? 'success' : 'running',
           status: sub.finished_at ? '完成' : '运行中',
           elapsed: startMsSub === null ? '' : formatDuration(Math.max(endMsSub - startMsSub, 0)),
           blocks: groupMessageBlocks(sub).map((block, index) => ({ block, key: messageBlockKey(block, index) })),
@@ -190,13 +177,13 @@ export default defineComponent({
     );
 
     return {
-      asBlock,
       result,
       preparing,
       running,
       memberText,
       promptText,
       outputText,
+      statusState,
       statusText,
       elapsedText,
       subViews,

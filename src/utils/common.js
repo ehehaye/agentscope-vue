@@ -74,6 +74,21 @@ export function formatNumber(num) {
 }
 
 /**
+ * 把毫秒数格式化为紧凑的可读时长字符串。
+ * @param {number} ms 毫秒数
+ * @returns {string} 如 "450ms"、"1.20s"、"2m30s"、"1h5m"
+ */
+export function formatDuration(ms) {
+  if (ms < 1000) return `${ms}ms`;
+  const seconds = ms / 1000;
+  if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+  if (minutes < 60) return `${minutes}m${rest}s`;
+  return `${Math.floor(minutes / 60)}h${minutes % 60}m`;
+}
+
+/**
  * 把秒数格式化为紧凑的可读时长字符串。
  * @param {number} seconds 要格式化的秒数
  * @param {{ leadingUnitOnly?: boolean }} [options] 是否只保留最高单位
