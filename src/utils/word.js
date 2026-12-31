@@ -3,6 +3,7 @@ import { resolveDocxRenderer } from '@/components/md/registry';
 import { renderMarkdownToHtml } from '@/components/md/render';
 import { extractCode, getText } from '@/utils/ast';
 import { renderEchartsDataUrl } from '@/components/echarts/image';
+import { fitPixelLayouts, resolveChartHeight } from '@/components/echarts/layout';
 import { triggerDownload } from '@/utils/file';
 import { format } from 'date-fns';
 
@@ -205,11 +206,13 @@ function createConverter(docx) {
     inlineRuns,
     image: imageParagraph,
     async renderEcharts(option, opts = {}) {
-      // 按 800×400 离屏渲染，再等比缩到正文宽度（最多 600px），避免图表在 Word 里溢出
+      // 固定像素布局先按离屏宽度缩放并推导所需高度，离屏渲染后等比缩到正文宽度（最多 600px），避免截断或变形
       const renderWidth = opts.width || 800;
-      const renderHeight = opts.height || 400;
+      const fittedOption = fitPixelLayouts(option, renderWidth);
+      const renderHeight =
+        opts.height || parseInt(resolveChartHeight(fittedOption, { minHeight: 300, maxHeight: 1200 }), 10) || 400;
       const displayWidth = Math.min(opts.displayWidth || 600, 600);
-      const dataUrl = await renderEchartsDataUrl(option, { width: renderWidth, height: renderHeight });
+      const dataUrl = await renderEchartsDataUrl(fittedOption, { width: renderWidth, height: renderHeight });
       if (!dataUrl) return null;
       return imageParagraph(dataUrl, {
         width: displayWidth,

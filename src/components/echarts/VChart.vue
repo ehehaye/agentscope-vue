@@ -1,12 +1,13 @@
 <template>
   <div
     :class="cn('tw-h-full tw-w-full tw-relative', className)"
-    :style="{ height }"
+    ref="rootEl"
+    :style="{ height: resolvedHeight }"
   >
     <div
       v-show="!isPrint"
       ref="el"
-      class="tw-h-full tw-w-full"
+      class="tw-h-full tw-w-full tw-overflow-hidden"
     ></div>
     <img
       v-if="isPrint && img"
@@ -18,8 +19,17 @@
 
 <script>
 import * as echarts from 'echarts';
+import { fitPixelLayouts, resolveChartHeight } from './layout';
 import { toChartDataUrl } from './image';
-import { defineComponent, ref, onMounted, onBeforeUnmount, watch, getCurrentInstance } from '@/composables/vue';
+import {
+  defineComponent,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  getCurrentInstance,
+} from '@/composables/vue';
 import { usePrintEvents } from '@/composables/usePrintEvents';
 import { cn } from '@/lib/utils';
 
@@ -57,12 +67,21 @@ export default defineComponent({
     loading: { type: Boolean, default: false },
     /** 容器尺寸变化时是否自动 resize */
     autoResize: { type: Boolean, default: true },
-    /** 容器内联样式，建议至少显式指定宽高，否则依赖父容器撑开 */
-    height: { type: String, default: '300px' },
+    /** 容器高度；传 'auto' 时按实际容器宽度缩放固定像素布局并推导高度 */
+    height: { type: String, default: 'auto' },
     className: { type: String, default: '' },
   },
   setup(props, { emit }) {
     const el = ref(null);
+    const rootEl = ref(null);
+    const containerWidth = ref(0);
+    const isAutoHeight = computed(() => props.height === 'auto');
+    const displayOption = computed(() =>
+      isAutoHeight.value ? fitPixelLayouts(props.option, containerWidth.value || undefined) : props.option,
+    );
+    const resolvedHeight = computed(() =>
+      isAutoHeight.value ? resolveChartHeight(displayOption.value) : props.height,
+    );
     const instance = getCurrentInstance();
 
     // ECharts 实例不参与响应式，避免深度代理带来的性能问题
@@ -90,7 +109,7 @@ export default defineComponent({
     const initChart = () => {
       if (!el.value) return;
       chart = echarts.init(el.value, props.theme, { renderer: 'canvas', ...props.initOptions });
-      chart.setOption(withDefaultToolbox(props.option), { ...props.updateOptions });
+      chart.setOption(withDefaultToolbox(displayOption.value), { ...props.updateOptions });
       if (props.group) chart.group = props.group;
       if (props.loading) chart.showLoading();
       bindEchartsEvents();
@@ -131,11 +150,16 @@ export default defineComponent({
     });
 
     onMounted(() => {
+      if (rootEl.value?.clientWidth > 0) containerWidth.value = rootEl.value.clientWidth;
       requestAnimationFrame(() => {
         initChart();
         if (props.autoResize && typeof ResizeObserver !== 'undefined') {
-          resizeObserver = new ResizeObserver(scheduleResize);
-          resizeObserver.observe(el.value);
+          resizeObserver = new ResizeObserver(() => {
+            const w = rootEl.value?.clientWidth || 0;
+            if (w > 0 && w !== containerWidth.value) containerWidth.value = w;
+            scheduleResize();
+          });
+          if (rootEl.value) resizeObserver.observe(rootEl.value);
         }
       });
     });
@@ -152,13 +176,9 @@ export default defineComponent({
       disposeChart();
     });
 
-    watch(
-      () => props.option,
-      (option) => {
-        if (chart) chart.setOption(withDefaultToolbox(option), { ...props.updateOptions });
-      },
-      { deep: true },
-    );
+    watch(displayOption, (option) => {
+      if (chart && option) chart.setOption(withDefaultToolbox(option), { ...props.updateOptions });
+    });
 
     watch(
       () => [props.theme, props.initOptions],
@@ -187,7 +207,7 @@ export default defineComponent({
       },
     );
 
-    return { el, isPrint, img, cn, getChart: () => chart };
+    return { el, rootEl, resolvedHeight, isPrint, img, cn, getChart: () => chart };
   },
 });
 </script>

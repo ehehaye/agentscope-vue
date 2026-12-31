@@ -3,6 +3,7 @@
  */
 import { registerCodeBlockComp, registerTagComp } from '@/components/md/registry';
 import { escapeRawNewlinesInLiterals, extractCode, stringToFunction } from '@/utils/ast';
+import store from '@/store';
 
 registerTagComp('code-block', {
   component: () => import('@/components/md/MdCodeBlock.vue'),
@@ -22,15 +23,14 @@ registerCodeBlockComp('echarts', {
   component: () => import('@/components/echarts/VChart.vue'),
   resolve({ code }) {
     try {
-      return {
-        option: JSON.parse(code?.trim(), (key, value) => {
-          // 还原 formatter 等函数式配置
-          if (typeof value === 'string' && (value.includes('function') || value.includes('=>'))) {
-            return stringToFunction(escapeRawNewlinesInLiterals(value));
-          }
-          return value;
-        }),
-      };
+      const option = JSON.parse(code?.trim(), (key, value) => {
+        // 还原 formatter 等函数式配置
+        if (typeof value === 'string' && (value.includes('function') || value.includes('=>'))) {
+          return stringToFunction(escapeRawNewlinesInLiterals(value));
+        }
+        return value;
+      });
+      return { option, theme: store.state.app.dark ? 'dark' : undefined };
     } catch (err) {
       // JSON 不合法，回退默认代码块渲染
       return null;

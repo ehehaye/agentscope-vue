@@ -43,6 +43,7 @@ jest.mock('@/components/md/render', () => ({
 }));
 
 jest.mock('@/components/echarts/image', () => ({
+  ...jest.requireActual('@/components/echarts/image'),
   renderEchartsDataUrl: jest.fn(() => 'data:image/png;base64,ZWNobWFyaw=='),
 }));
 
@@ -52,6 +53,7 @@ jest.mock('@/utils/file', () => ({
 
 const { createDocxBuilder } = require('@/utils/word');
 const { registerTagComp, registerCodeBlockComp } = require('@/components/md/registry');
+const { renderEchartsDataUrl } = require('@/components/echarts/image');
 
 // 传入的即消毒后的 HTML，经 parseDocument 解析后交给转换器
 async function blocksOf(html) {
@@ -239,6 +241,48 @@ describe('word.js registry toDocx 自定义节点', () => {
     const blocks = await blocksOf('<wx-plain>兜底文本</wx-plain>');
     expect(kinds(blocks)).toEqual(['Paragraph']);
     expect(blocks[0].props.children[0].props.text).toBe('兜底文本');
+  });
+});
+
+describe('word.js ECharts 导出尺寸自适应', () => {
+  beforeEach(() => {
+    renderEchartsDataUrl.mockClear();
+    registerCodeBlockComp('wx-echarts-auto', {
+      resolve: (ctx) => ({ option: JSON.parse(ctx.code) }),
+      toDocx: (props, api) => api.renderEcharts(props.option),
+    });
+  });
+
+  it('固定像素 matrix 按离屏宽度缩放并抬高画布，Word 图片按同比例缩放不截断', async () => {
+    const code = JSON.stringify({ matrix: { left: 240, top: 50, width: 720, height: 720 } });
+    const html = `<div data-lang="wx-echarts-auto" data-complete="1"><code>${code}</code></div>`;
+    const blocks = await blocksOf(html);
+
+    const [fittedOption, dims] = renderEchartsDataUrl.mock.calls[0];
+    // 离屏宽 800 下 matrix 右边界不超画布，高度大于默认 400 以容纳矩阵高度
+    expect(fittedOption.matrix.left + fittedOption.matrix.width).toBeLessThanOrEqual(800);
+    expect(dims.width).toBe(800);
+    expect(dims.height).toBeGreaterThan(600);
+
+    const imageRun = blocks[0].props.children[0];
+    const { width, height } = imageRun.props.transformation;
+    expect(width).toBe(600);
+    expect(height / width).toBeCloseTo(dims.height / dims.width, 2);
+  });
+
+  it('普通折线图按推导高度离屏渲染且图片比例一致；显式 opts.height 优先', async () => {
+    const code = JSON.stringify({ series: [{ type: 'line', data: [1, 2] }] });
+    const html = `<div data-lang="wx-echarts-auto" data-complete="1"><code>${code}</code></div>`;
+    const blocks = await blocksOf(html);
+    expect(renderEchartsDataUrl.mock.calls[0][1].height).toBe(380);
+    expect(blocks[0].props.children[0].props.transformation).toEqual({ width: 600, height: 285 });
+
+    registerTagComp('wx-echarts-fixed-h', {
+      toDocx: (_props, api) => api.renderEcharts({ series: [{ type: 'bar' }] }, { height: 400, displayWidth: 500 }),
+    });
+    const fixedBlocks = await blocksOf('<wx-echarts-fixed-h></wx-echarts-fixed-h>');
+    expect(renderEchartsDataUrl.mock.calls[1][1].height).toBe(400);
+    expect(fixedBlocks[0].props.children[0].props.transformation).toEqual({ width: 500, height: 250 });
   });
 });
 

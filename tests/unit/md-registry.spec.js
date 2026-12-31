@@ -1,4 +1,6 @@
 import { registerCodeBlockComp, registerTagComp, resolveRenderer } from '@/components/md/registry';
+import { fitPixelLayouts, resolveChartHeight } from '@/components/echarts/layout';
+import store from '@/store';
 // 注册实际 echarts 代码块渲染器，验证其 resolve 对上游数据的容错
 import '@/plugins/md-components';
 
@@ -192,5 +194,61 @@ describe('md-components - echarts resolve', () => {
 
     const result = resolveRenderer(codeNode('echarts', code));
     expect(result.props.option.series[0].label.formatter({ value: 21 })).toBe(42);
+  });
+
+  it('resolve 透传解析后的 option 并随全局深浅色模式下发 theme', () => {
+    const code = JSON.stringify({ matrix: { left: 240, top: 50, width: 720, height: 720 } });
+    const prevDark = store.state.app.dark;
+    try {
+      store.state.app.dark = false;
+      const lightProps = resolveRenderer(codeNode('echarts', code)).props;
+      expect(lightProps).toEqual({ option: JSON.parse(code), theme: undefined });
+      expect(lightProps.height).toBeUndefined();
+
+      store.state.app.dark = true;
+      expect(resolveRenderer(codeNode('echarts', code)).props.theme).toBe('dark');
+    } finally {
+      store.state.app.dark = prevDark;
+    }
+  });
+});
+
+describe('echarts/layout - 宽度自适应布局与高度推导', () => {
+  it('fitPixelLayouts 按传入容器宽度等比缩小 matrix 且不修改入参', () => {
+    const option = { matrix: { left: 240, top: 50, width: 720, height: 720 } };
+    const fitted = fitPixelLayouts(option, 360);
+    expect(fitted.matrix.left).toBeCloseTo(90, 1);
+    expect(fitted.matrix.width).toBeCloseTo(270, 1);
+    expect(fitted.matrix.left + fitted.matrix.width).toBeCloseTo(360, 1);
+    expect(resolveChartHeight(fitted)).toBe('380px');
+    expect(option.matrix).toEqual({ left: 240, top: 50, width: 720, height: 720 });
+  });
+
+  it('容器更宽时宽屏不缩、窄屏缩小；calendar 统一缩放 cellSize', () => {
+    const cal = [
+      { left: 20, top: 20, cellSize: 40 },
+      { left: 460, top: 350, cellSize: 40 },
+    ];
+    const wide = fitPixelLayouts({ calendar: cal }, 1200);
+    expect(wide.calendar[0].cellSize).toBe(40);
+
+    const narrow = fitPixelLayouts({ calendar: cal }, 480);
+    expect(narrow.calendar[0].cellSize).toBe(narrow.calendar[1].cellSize);
+    expect(narrow.calendar[1].left + narrow.calendar[1].cellSize * 7).toBeLessThanOrEqual(480);
+    expect(parseInt(resolveChartHeight(narrow, { maxHeight: 2000 }), 10)).toBeLessThan(545);
+    expect(parseInt(resolveChartHeight(narrow), 10)).toBeLessThanOrEqual(540);
+  });
+
+  it('grid 固定像素边距计入高度，普通图表默认 380px', () => {
+    expect(resolveChartHeight({ series: [{ type: 'line' }] })).toBe('380px');
+    expect(resolveChartHeight({ grid: { top: 120, bottom: 80 } })).toBe('480px');
+  });
+
+  it('默认上限 540px、下限受 minHeight 控制，支持参数覆盖', () => {
+    expect(resolveChartHeight({ matrix: { top: 50, width: 400, height: 2000 } })).toBe('540px');
+    expect(resolveChartHeight({ grid: { top: 10, bottom: 10 } })).toBe('380px');
+    expect(resolveChartHeight({ matrix: { top: 50, width: 400, height: 2000 } }, { maxHeight: 800 })).toBe('800px');
+    expect(resolveChartHeight({}, { minHeight: 420 })).toBe('420px');
+    expect(resolveChartHeight(null, { minHeight: 420 })).toBe('420px');
   });
 });
