@@ -14,6 +14,26 @@ describe('sanitizeFilename', () => {
     expect(sanitizeFilename('   ', 'fallback.docx')).toBe('fallback.docx');
     expect(sanitizeFilename(undefined)).toBe('export');
   });
+
+  it('控制字符替换为空格', () => {
+    expect(sanitizeFilename('a\nb\tc.docx')).toBe('a b c.docx');
+    expect(sanitizeFilename('  \n a.docx \n')).toBe('a.docx');
+  });
+
+  it('规避 Windows 保留设备名', () => {
+    expect(sanitizeFilename('CON.docx')).toBe('_CON.docx');
+    expect(sanitizeFilename('com1')).toBe('_com1');
+    expect(sanitizeFilename('报告-2026.docx')).toBe('报告-2026.docx');
+  });
+
+  it('超长文件名按 UTF-8 字节截断并保留扩展名', () => {
+    const chinese = sanitizeFilename(`${'很'.repeat(100)}.docx`);
+    expect(chinese).toBe(`${'很'.repeat(65)}.docx`);
+    expect(new TextEncoder().encode(chinese).length).toBeLessThanOrEqual(200);
+
+    const ascii = sanitizeFilename(`${'a'.repeat(300)}.docx`);
+    expect(ascii).toBe(`${'a'.repeat(195)}.docx`);
+  });
 });
 
 describe('triggerDownload', () => {

@@ -72,6 +72,7 @@
         <ExportButton
           type="word"
           :msgs="msgs"
+          :filename="exportFilename"
         />
       </div>
       <FlipCard
@@ -116,6 +117,7 @@
           <ExportButton
             type="word"
             :msgs="msgs"
+            :filename="exportFilename"
             v-show="msgs.length > 0"
             :disabled="showFlipCard"
           />
@@ -187,6 +189,7 @@ export default defineComponent({
     subagentHitl: { type: Array, default: () => [] },
     agentId: { type: String, default: null },
     sessionId: { type: String, default: null },
+    exportFilename: { type: String, default: '' },
     cwd: { type: String, default: null },
     onAskUserSubmit: { type: Function, default: () => Promise.resolve(null) },
     onSubagentAskUserSubmit: { type: Function, default: () => Promise.resolve(null) },

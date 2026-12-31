@@ -105,6 +105,7 @@
             :subagent-hitl="subagentHitl"
             :agent-id="effectiveAgentId"
             :session-id="effectiveSessionId"
+            :export-filename="exportFilename"
             :cwd="cwd"
             :on-ask-user-submit="onAskUserSubmit"
             :on-subagent-ask-user-submit="onSubagentAskUserSubmit"
@@ -263,6 +264,14 @@ export default defineComponent({
       focusedMember.value?.session_id ? focusedMember.value.session_id : sessionId.value,
     );
     const isViewingMember = computed(() => !!focusedMember.value?.session_id);
+
+    // 导出 Word 的文件名：查看成员会话时附带成员名，避免与主会话导出混淆；无名称时走默认命名
+    const exportFilename = computed(() => {
+      const base = (view.value?.session?.config?.name || '').trim();
+      const memberName = isViewingMember.value ? (focusedMember.value?.agent?.data?.name || '').trim() : '';
+      const name = [base, memberName].filter(Boolean).join(' - ');
+      return name ? `${name}.docx` : '';
+    });
 
     // ── 模型与参数选择 ─────────────────────────────────────
     const {
@@ -678,6 +687,7 @@ export default defineComponent({
       memberId,
       effectiveAgentId,
       effectiveSessionId,
+      exportFilename,
       focusedMember,
       agentDialogVisible,
       editAgentDialogVisible,

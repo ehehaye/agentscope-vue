@@ -54,6 +54,7 @@
           :agent-id="agentId"
           :session-id="sessionId"
           :cwd="null"
+          :export-filename="exportFilename"
           :on-ask-user-submit="onAskUserSubmit"
           :on-subagent-ask-user-submit="onSubagentAskUserSubmit"
           :on-cwd-change="noop"
@@ -91,6 +92,8 @@ export default defineComponent({
     sessionKey: { type: String, default: '' },
     /** 进入会话时的定位请求：{ sessionKey, subject, ids }。 */
     focusRequest: { type: Object, default: null },
+    /** 导出 Word 的文件名（由外层按 SOP 运行 + 步骤统一生成）。 */
+    exportFilename: { type: String, default: '' },
   },
   setup(props) {
     const rootEl = ref(null);

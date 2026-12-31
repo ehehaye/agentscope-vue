@@ -116,6 +116,7 @@
             wrap-class="tw-overflow-x-hidden tw-p-4"
           >
             <SopStepDelivery
+              :run="run"
               :step="activeStep"
               :agents="agents"
               :awaiting-human="awaitingHumanIndex === activeStepIndex"
@@ -139,6 +140,7 @@
               :agents="agents"
               :session-key="activeSessionKey"
               :focus-request="focusRequest"
+              :export-filename="sessionExportFilename"
             />
           </div>
         </div>
@@ -173,6 +175,7 @@ import SopStepStrip from '@/components/sop/SopStepStrip.vue';
 import SopStepDelivery from '@/components/sop/SopStepDelivery.vue';
 import SopSessionViewer from '@/components/sop/SopSessionViewer.vue';
 import {
+  buildSopExportFilename,
   collectRunSessions,
   collectStepAnchorIds,
   flattenTextBlocks,
@@ -264,6 +267,9 @@ export default defineComponent({
     const activeStep = computed(() => stepItems.value[activeStepIndex.value] || null);
     const activeSessionKey = computed(() => stepSessions.value[activeStepIndex.value] || '');
     const sessionEntries = computed(() => collectRunSessions(run.value));
+    const sessionExportFilename = computed(() =>
+      buildSopExportFilename(run.value, { step: activeStep.value, label: '会话' }),
+    );
     const canRefresh = computed(() => isActiveRun(run.value));
     const followingIndex = computed(() => getFollowingStepIndex(stepPhases.value));
     const showVerdictBar = computed(() => awaitingHumanIndex.value === activeStepIndex.value);
@@ -469,6 +475,7 @@ export default defineComponent({
       activeStep,
       activeSessionKey,
       sessionEntries,
+      sessionExportFilename,
       stepItems,
       canRefresh,
       showVerdictBar,

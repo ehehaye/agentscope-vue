@@ -2,6 +2,7 @@
  * SOP 相关的纯函数工具：表单模型、校验、提交数据构造与运行记录解析。
  * 不依赖 Vue，便于单测（见 tests/unit/sop.spec.js）。
  */
+import { MAX_FILENAME_BYTES, truncateUtf8, utf8ByteLength } from '@/utils/file';
 
 export const SOP_PHASE_LABELS = {
   pending: '等待开始',
@@ -432,6 +433,39 @@ export function runInputText(run) {
     .filter(Boolean)
     .join(' ')
     .trim();
+}
+
+/**
+ * 组装 SOP 导出文件名，统一以运行列表的「运行名 - 起步输入」为基准：
+ * - 整次运行：`运行名 - 起步输入.docx`
+ * - 具体步骤：`运行名 - 起步输入 - 步骤标题 - 交付|会话.docx`
+ * 起步输入为空时省略该段；运行名为空时回退「运行」。
+ * 超长时只截断运行名/起步输入/步骤标题三个可变字段，尾部类别与扩展名始终保留。
+ *
+ * @param {object} run 运行记录。
+ * @param {{ step?: { definition?: { subject?: string }, subject?: string }|null, label?: string, title?: string }} [options]
+ *   step：具体步骤；label：导出类别（交付 / 会话）；title：起步输入文本覆盖值（列表行已计算时传入）。
+ * @returns {string}
+ */
+export function buildSopExportFilename(run, { step = null, label = '', title } = {}) {
+  const runName = run?.definition?.name?.trim() || '运行';
+  const inputTitle = String(title != null ? title : runInputText(run)).trim();
+  const subject = step ? String(step.definition?.subject ?? step.subject ?? '').trim() : '';
+
+  // 预留扩展名、最多 3 个分隔符与类别标签的字节数，剩余额度均分给三个可变字段
+  const sepBytes = 3 * 3; // ' - ' × 最多 3 处
+  const extBytes = utf8ByteLength('.docx');
+  const fixedBytes = extBytes + sepBytes + utf8ByteLength(label);
+  const partBudget = Math.max(0, Math.floor((MAX_FILENAME_BYTES - fixedBytes) / 3));
+
+  const parts = [
+    truncateUtf8(runName, partBudget),
+    truncateUtf8(inputTitle, partBudget),
+    truncateUtf8(subject, partBudget),
+  ]
+    .filter(Boolean)
+    .concat(label ? [label] : []);
+  return `${parts.join(' - ')}.docx`;
 }
 
 /** 把时间转成本地日期键（YYYY-MM-DD），用于按日筛选。 */

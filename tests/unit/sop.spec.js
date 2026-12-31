@@ -5,6 +5,7 @@ import {
   buildSopData,
   collectRunSessions,
   buildRunSubmissionSections,
+  buildSopExportFilename,
   collectStepAnchorIds,
   findStepMessageIndex,
   getAwaitingHumanStepIndex,
@@ -371,6 +372,35 @@ describe('运行记录查询', () => {
   it('runInputText 拼接起步输入', () => {
     expect(runInputText(runs[0])).toBe('介绍太保');
     expect(runInputText(runs[1])).toBe('');
+  });
+
+  it('buildSopExportFilename 以运行名 + 起步输入为基准，按步骤区分交付内容与会话', () => {
+    const run = {
+      definition: { name: '写作流程' },
+      state: { inputs: [{ content: [{ type: 'text', text: '介绍太保' }] }] },
+    };
+    const step = { index: 0, definition: { subject: '撰写初稿' } };
+
+    expect(buildSopExportFilename(run)).toBe('写作流程 - 介绍太保.docx');
+    expect(buildSopExportFilename(run, { title: '列表标题' })).toBe('写作流程 - 列表标题.docx');
+    expect(buildSopExportFilename(run, { step, label: '交付' })).toBe('写作流程 - 介绍太保 - 撰写初稿 - 交付.docx');
+    expect(buildSopExportFilename(run, { step, label: '会话' })).toBe('写作流程 - 介绍太保 - 撰写初稿 - 会话.docx');
+    expect(buildSopExportFilename({}, { step: { index: 1, definition: { subject: '评审' } }, label: '交付' })).toBe(
+      '运行 - 评审 - 交付.docx',
+    );
+  });
+
+  it('buildSopExportFilename 超长时截断各可变字段，保留步骤标题与类别', () => {
+    const run = {
+      definition: { name: '写'.repeat(100) },
+      state: { inputs: [{ content: [{ type: 'text', text: '甲'.repeat(100) }] }] },
+    };
+    const step = { index: 0, definition: { subject: '乙'.repeat(100) } };
+
+    const filename = buildSopExportFilename(run, { step, label: '会话' });
+
+    expect(filename).toBe(`${'写'.repeat(20)} - ${'甲'.repeat(20)} - ${'乙'.repeat(20)} - 会话.docx`);
+    expect(new TextEncoder().encode(filename).length).toBeLessThanOrEqual(200);
   });
 
   it('formatDateKey 转成本地日期键', () => {

@@ -15,7 +15,7 @@
 import { defineComponent, computed } from '@/composables/vue';
 import ExportButton from '@/components/exports/ExportButton.vue';
 import { sopApi } from '@/api';
-import { buildRunSubmissionSections } from '@/utils/sop';
+import { buildRunSubmissionSections, buildSopExportFilename } from '@/utils/sop';
 
 export default defineComponent({
   name: 'SopRunExportButton',
@@ -25,7 +25,7 @@ export default defineComponent({
     title: { type: String, default: '' },
   },
   setup(props) {
-    const filename = computed(() => `${props.run?.definition?.name || '运行'} - ${props.title}.docx`);
+    const filename = computed(() => buildSopExportFilename(props.run, { title: props.title }));
 
     // 列表行可能不带完整运行状态，缺省时再取一次运行详情。
     async function resolveRun() {

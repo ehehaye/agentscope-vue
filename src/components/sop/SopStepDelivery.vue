@@ -104,12 +104,13 @@ import { defineComponent, computed } from '@/composables/vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ASBlock from '@/components/chat/ASBlock.vue';
 import ExportButton from '@/components/exports/ExportButton.vue';
-import { agentDisplayName, verifierLabel } from '@/utils/sop';
+import { agentDisplayName, buildSopExportFilename, verifierLabel } from '@/utils/sop';
 
 export default defineComponent({
   name: 'SopStepDelivery',
   components: { Collapsible, ASBlock, ExportButton },
   props: {
+    run: { type: Object, default: null },
     step: { type: Object, default: null },
     agents: { type: Array, default: () => [] },
     awaitingHuman: { type: Boolean, default: false },
@@ -134,10 +135,7 @@ export default defineComponent({
       submissionBlocks.value.length ? [{ role: 'assistant', content: submissionBlocks.value }] : [],
     );
 
-    const exportFilename = computed(() => {
-      if (!props.step) return '交付内容.docx';
-      return `第 ${props.step.index + 1} 步 · ${props.step.definition.subject} - 交付内容.docx`;
-    });
+    const exportFilename = computed(() => buildSopExportFilename(props.run, { step: props.step, label: '交付' }));
 
     function formatTime(value) {
       return value ? new Date(value).toLocaleString() : '—';

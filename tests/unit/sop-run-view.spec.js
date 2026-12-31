@@ -54,7 +54,7 @@ const StepStripStub = {
 
 const StepDeliveryStub = {
   name: 'SopStepDelivery',
-  props: ['step', 'agents', 'awaitingHuman'],
+  props: ['run', 'step', 'agents', 'awaitingHuman'],
   render(h) {
     return h('div');
   },
@@ -62,7 +62,7 @@ const StepDeliveryStub = {
 
 const SessionViewerStub = {
   name: 'SopSessionViewer',
-  props: ['entries', 'agents', 'runId', 'sessionKey', 'focusRequest'],
+  props: ['entries', 'agents', 'runId', 'sessionKey', 'focusRequest', 'exportFilename'],
   render(h) {
     return h('div');
   },

@@ -28,7 +28,7 @@ pnpm format:check
 ```
 
 - 运行时：`engines.node >= 20`，`.nvmrc` 指向 22 系列（本地验证版本）；包管理器固定用 pnpm。
-- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 40 个 suite / 356 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
+- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 40 个 suite / 365 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
 - E2E：Playwright（Chromium），配置见 `playwright.config.js`；`tests/e2e/fake-server.js` 在 8900 提供最小 REST + SSE，应用跑在 5174 并通过 `DEV_PROXY_TARGET` 指过去，不占用本机 8000 的真实后端。
 - ESLint：`.eslintrc.js` 继承 `eslint:recommended` + `plugin:vue/essential`（JS/Vue 正确性规则），**不启用格式规则**，格式交给 Prettier；`no-unused-vars` 为 error（`^_` 豁免）、`vue/multi-word-component-names` 关闭（内部 UI 原语沿用单词命名）。
 - CI：`.github/workflows/ci.yml` 在 PR 上跑 lint / format:check / test:unit / test:e2e；`deploy-pages.yml` 通过 `uses: ./.github/workflows/ci.yml` 复用同一套检查作为部署门禁。
