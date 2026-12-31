@@ -1,7 +1,5 @@
 <template>
   <div class="tw-mb-2 tw-w-full tw-space-y-3 tw-rounded-28px tw-bg-muted tw-px-5 tw-py-4 tw-ring-1 tw-ring-border">
-    <!-- <div class="tw-text-sm tw-font-medium tw-text-secondary-foreground">Agent 需要你的输入</div> -->
-
     <!-- input 解析失败时退回原始 JSON -->
     <div
       v-if="questions.length === 0"
@@ -14,7 +12,7 @@
       v-else
       class="tw-flex tw-flex-col tw-gap-y-4 tw--mr-2"
       :style="{
-        maxHeight: 'min(40vh, 400px)',
+        maxHeight: 'min(48vh, 480px)',
       }"
     >
       <div
@@ -102,26 +100,33 @@
             :disabled="submitting"
             @input="(v) => setOther(qi, v)"
           />
-
-          <!-- 提交按钮与最后一个输入框并排放在右侧 -->
-          <el-button
-            v-if="qi === questions.length - 1"
-            type="primary"
-            size="small"
-            circle
-            :loading="submitting"
-            :disabled="!ready || submitting"
-            @click="handleSubmit"
-          >
-            <Icon
-              v-if="!submitting"
-              icon="lucide:arrow-up"
-              class="tw-h-4 tw-w-4"
-            />
-          </el-button>
         </div>
       </div>
     </Scrollbar>
+
+    <!-- 提交区固定在滚动区外：左侧状态提示，右侧文字按钮，问题再长也始终可见 -->
+    <div
+      v-if="questions.length > 0"
+      class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-border-t tw-border-border tw-pt-3"
+    >
+      <span class="tw-text-xs tw-text-muted-foreground">
+        {{ ready ? '已回答全部问题，可以提交' : '请回答全部问题后提交' }}
+      </span>
+      <el-button
+        type="primary"
+        size="small"
+        circle
+        :loading="submitting"
+        :disabled="!ready || submitting"
+        @click="handleSubmit"
+      >
+        <Icon
+          v-if="!submitting"
+          icon="lucide:arrow-up"
+          class="tw-h-3 tw-w-3"
+        />
+      </el-button>
+    </div>
   </div>
 </template>
 
