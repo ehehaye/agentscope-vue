@@ -4,7 +4,7 @@ import store from '@/store';
 
 Vue.use(VueRouter);
 
-// setup 门禁 + AppLayout 壳 + /dev/markdown 渲染验证页；业务页见下方 routes。
+// setup 门禁 + AppLayout 壳 + 开发态验证页（仅 NODE_ENV=development 注册）；业务页见下方 routes。
 const routes = [
   {
     path: '/setup',
@@ -95,18 +95,22 @@ const routes = [
         component: () => import('@/views/skill/index.vue'),
         meta: { title: '技能' },
       },
-      {
-        path: 'dev/markdown',
-        name: 'dev-markdown',
-        component: () => import('@/views/dev/MarkdownDevPage.vue'),
-        meta: { title: 'Markdown 渲染验证' },
-      },
-      {
-        path: 'dev/benchmark',
-        name: 'dev-benchmark',
-        component: () => import('@/views/dev/benchmark.vue'),
-        meta: { title: 'SSE 回放渲染基准' },
-      },
+      ...(process.env.NODE_ENV === 'development'
+        ? [
+            {
+              path: 'dev/markdown',
+              name: 'dev-markdown',
+              component: () => import('@/views/dev/MarkdownDevPage.vue'),
+              meta: { title: 'Markdown 渲染验证' },
+            },
+            {
+              path: 'dev/benchmark',
+              name: 'dev-benchmark',
+              component: () => import('@/views/dev/benchmark.vue'),
+              meta: { title: 'SSE 回放渲染基准' },
+            },
+          ]
+        : []),
     ],
   },
   { path: '*', redirect: '/' },

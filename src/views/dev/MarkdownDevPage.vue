@@ -49,6 +49,31 @@
         </section>
 
         <section class="tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-6">
+          <div class="tw-mb-4 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">
+            <h2 class="tw-text-sm tw-font-medium tw-text-muted-foreground">
+              ECharts 复杂示例（{{ echartsOptions.length }} 类，按 option 推导高度与主题）
+            </h2>
+            <el-select
+              v-model="echartsType"
+              size="small"
+              filterable
+              class="tw-w-72"
+            >
+              <el-option
+                v-for="item in echartsOptions"
+                :key="item.type"
+                :label="`${item.type} · ${item.title}`"
+                :value="item.type"
+              />
+            </el-select>
+          </div>
+          <MarkdownRenderer
+            :key="echartsType"
+            :content="echartsMarkdown"
+          />
+        </section>
+
+        <section class="tw-rounded-lg tw-border tw-border-border tw-bg-card tw-p-6">
           <h2 class="tw-mb-4 tw-text-sm tw-font-medium tw-text-muted-foreground">
             XSS 过滤验证（应只显示文本，不弹窗）
           </h2>
@@ -63,6 +88,7 @@
 import { defineComponent } from '@/composables/vue';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import { downloadDocxFromMarkdown } from '@/utils/word';
+import echartsOptions from './echarts-options.json';
 
 /**
  * 生成「代码块长文本测试」的规范样例数据（一段 JavaScript 代码块），覆盖三类场景：
@@ -191,11 +217,19 @@ export default defineComponent({
       streaming: false,
       exporting: false,
       timer: null,
+      echartsOptions,
+      echartsType: echartsOptions[0]?.type || '',
     };
   },
   computed: {
     dark() {
       return this.$store.state.app.dark;
+    },
+    echartsMarkdown() {
+      const item = this.echartsOptions.find((it) => it.type === this.echartsType);
+      if (!item) return '';
+      const code = JSON.stringify({ ...item.option, animation: false });
+      return `\`\`\`echarts\n${code}\n\`\`\``;
     },
   },
   beforeDestroy() {
