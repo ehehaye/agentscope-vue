@@ -106,6 +106,7 @@
         :error="error"
         :allowed-input-types="allowedInputTypes"
         :attachments="attachments"
+        :focus-key="sessionId"
         @send="onSend"
         @interrupt="onInterrupt"
         @remove-attachment="onRemoveAttachment"

@@ -144,7 +144,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed } from '@/composables/vue';
+import { defineComponent, ref, computed, watch, onMounted, nextTick } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
 import DotSpinner from '@/components/ui/DotSpinner.vue';
 import Scrollbar from '@/components/ui/Scrollbar.vue';
@@ -169,6 +169,8 @@ export default defineComponent({
     maxRows: { type: Number, default: 3 },
     maxlength: { type: Number, default: 200 },
     attachments: { type: Array, default: () => [] },
+    /** 变更时自动聚焦输入框；调用方可在需要聚焦的时机换一个新值（如会话切换） */
+    focusKey: { type: [String, Number], default: null },
   },
   emits: ['send', 'interrupt', 'remove-attachment', 'clear-attachments'],
   setup(props, { emit }) {
@@ -245,6 +247,28 @@ export default defineComponent({
       const paddingY = 12;
       return effectiveRows * lineHeight + paddingY * 2;
     });
+
+    /** 聚焦输入框（禁用时忽略），供组件内部及父级通过 ref 调用 */
+    function focus() {
+      if (props.disabled) return;
+      nextTick(() => {
+        textareaRef.value?.focus?.();
+      });
+    }
+
+    // 默认聚焦：挂载时可用即聚焦；异步就绪（如模型加载完成）解除禁用时补一次
+    onMounted(focus);
+    watch(
+      () => props.disabled,
+      (disabled) => {
+        if (!disabled) focus();
+      },
+    );
+    // 外部请求聚焦（focusKey 变更）时自动聚焦
+    watch(
+      () => props.focusKey,
+      () => focus(),
+    );
 
     function handleKeyDown(e) {
       if (props.phase === AppReplyPhase.STREAMING || props.phase === AppReplyPhase.SENDING) return;
@@ -370,6 +394,7 @@ export default defineComponent({
       errorText,
       nearLimit,
       inputHeight,
+      focus,
       handleKeyDown,
       handleSend,
       openFilePicker,

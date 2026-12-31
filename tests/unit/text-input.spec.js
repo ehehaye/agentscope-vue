@@ -6,6 +6,7 @@
  * - 附件 chips 展示、移除事件、发送时 data 块置顶并触发 clear-attachments
  * - sending / streaming / 加载中 / disabled 各相位下的发送按钮与中断行为
  * - 错误文案优先展示、接近 maxlength 时的计数提醒
+ * - 自动聚焦：挂载 / 解除禁用 / focusKey 变化
  */
 import { mount } from '@vue/test-utils';
 import TextInput from '@/components/chat/TextInput.vue';
@@ -28,12 +29,19 @@ const IconStub = {
   },
 };
 
+const focusSpy = jest.fn();
+
 const TextareaStub = {
   name: 'ElInput',
   props: {
     value: { type: String, default: '' },
     disabled: Boolean,
     placeholder: String,
+  },
+  methods: {
+    focus() {
+      focusSpy();
+    },
   },
   render(h) {
     return h('textarea', {
@@ -157,5 +165,57 @@ describe('TextInput 相位与状态', () => {
     const counter = wrapper.findAll('span').wrappers.find((node) => node.text() === '9/10');
     expect(counter).toBeTruthy();
     expect(counter.classes()).toContain('tw-text-red-500');
+  });
+});
+
+describe('TextInput 自动聚焦', () => {
+  beforeEach(() => {
+    focusSpy.mockClear();
+  });
+
+  it('挂载且未禁用时默认聚焦输入框', async () => {
+    mountInput();
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('禁用时不聚焦，解除禁用后自动聚焦', async () => {
+    const wrapper = mountInput({ disabled: true });
+    await flushPromises();
+    expect(focusSpy).not.toHaveBeenCalled();
+
+    await wrapper.setProps({ disabled: false });
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('focusKey 变化（请求聚焦）时自动聚焦', async () => {
+    const wrapper = mountInput({ focusKey: 'a:1' });
+    await flushPromises();
+    focusSpy.mockClear();
+
+    await wrapper.setProps({ focusKey: 'a:2' });
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+
+    await wrapper.setProps({ focusKey: null });
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('外部可通过 ref 调用 focus()（禁用时忽略）', async () => {
+    const enabled = mountInput();
+    await flushPromises();
+    focusSpy.mockClear();
+
+    enabled.vm.focus();
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+
+    const disabled = mountInput({ disabled: true });
+    await flushPromises();
+    disabled.vm.focus();
+    await flushPromises();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 });
