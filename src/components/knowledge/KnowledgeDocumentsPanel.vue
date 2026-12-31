@@ -213,9 +213,9 @@ function statusLabel(phase) {
 function statusTone(phase) {
   switch (phase) {
     case 'ready':
-      return 'tw-bg-emerald-500/10 tw-text-emerald-700 dark:tw-text-emerald-400';
+      return 'tw-bg-green-50 tw-text-emerald-700 dark:tw-text-emerald-400';
     case 'error':
-      return 'tw-bg-red-500/10 tw-text-red-600 dark:tw-text-red-400';
+      return 'tw-bg-red-50 tw-text-red-600 dark:tw-text-red-400';
     case 'cancelled':
       return 'tw-bg-muted tw-text-muted-foreground';
     case 'queued':
@@ -225,7 +225,7 @@ function statusTone(phase) {
     case 'chunking':
     case 'indexing':
     default:
-      return 'tw-bg-primary/10 tw-text-primary';
+      return 'tw-bg-muted tw-text-primary';
   }
 }
 

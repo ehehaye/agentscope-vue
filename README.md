@@ -172,6 +172,40 @@ pnpm dev
 
 如需更改或移除上述前缀，只需调整对应配置，并借助代码中统一的 `tw-` / `--as-` 标记做全局查找替换，改造成本较低。
 
+### Tailwind v2 能力边界与兼容做法
+
+项目使用 Tailwind v2（`@tailwindcss/postcss7-compat`），不支持 v3/v4 的任意值语法与部分变体。为兼顾样式完整与可读性，约定如下：
+
+- **配置补齐**（[tailwind.config.js](tailwind.config.js)）：补入 v2 缺失的 `amber` / `emerald` 色板（含 `950`）与 `green` / `red` 的 `950` 色阶；把数字间距刻度接到 `minWidth` / `minHeight` / `maxWidth`，使 `tw-min-w-5`、`tw-min-h-4`、`tw-max-w-64` 等可用；补充 `width.fit`（`tw-w-fit`）；开启 `disabled`（透明度、指针事件、背景色）与 `focus-visible`（边框色、ring 宽度）变体。
+- **不支持的语法与替代**：不使用颜色透明度 `/xx`（改用 `--as-*` 设计令牌如 `tw-text-text-tertiary` 或相邻浅色阶）、`size-*`（改用 `tw-w-* tw-h-*`）、`has-[...]` / `data-[...]` / `aria-*` / `peer-*` / `group-data-*` / 命名分组 `group/name` / `before:` / `after:` / 任意选择器 `[&_svg]:` / `[a]:` / `basis-full` / `underline-offset-*` / `text-balance` / `@container` / `nth-last-*`（v2 无对应标准写法，直接删除并接受样式降级）；placeholder 用 `tw-placeholder-<color>` 而非 `placeholder:` 变体；`disabled:` / `focus-visible:` 仅对已启用变体的工具类生效。
+- **原子类兜底**：少量从 v4 任意值语法抽离的固定样式（如 `tw-rounded-22px`、`tw-max-h-45vh`、`tw-focus-ring-3px`）集中在 [src/styles/atomic.css](src/styles/atomic.css)，其余不支持的变体已删除或改写为 `atomic.css` 中的组件补丁。
+
+曾对 `src` 全量扫描 class 并用 `purge: []` 全量构建核对，当前所有 `tw-` 类名均能产出 CSS（`InputGroup.js` 中的 `tw-inline-start` 等 4 个为组件映射 key，不是 DOM 类名）。新增 class 后建议用同样方式核对。
+
+### VSCode Tailwind CSS IntelliSense
+
+`package.json` 中的 `"tailwindcss": "npm:@tailwindcss/postcss7-compat@^2.2.17"` 用于让 IntelliSense 插件在 pnpm 严格依赖下解析到 v2，不要移除。`.vscode/settings.json`（仓库已忽略）建议配置：
+
+```json
+{
+  "tailwindCSS.experimental.configFile": "tailwind.config.js",
+  "tailwindCSS.classAttributes": [
+    "class",
+    "className",
+    "ngClass",
+    "class:list",
+    "wrap-class",
+    "view-class",
+    "trigger-class",
+    "content-class",
+    "active-class",
+    "row-class-name"
+  ]
+}
+```
+
+前者避免把 `src/styles/index.css` 误判为 Tailwind v4 配置，后者让写在自定义透传属性（如 `wrap-class`）中的类名也能获得补全与悬浮提示。
+
 ## 快速开始
 
 包管理器为 pnpm，以下命令均在仓库根目录执行。

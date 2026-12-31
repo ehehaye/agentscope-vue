@@ -32,10 +32,7 @@
       {{ error }}
     </p>
 
-    <span
-      slot="footer"
-      class="tw-dialog-footer"
-    >
+    <span slot="footer">
       <el-button
         size="small"
         :disabled="loading"

@@ -165,7 +165,7 @@
 [data-slot='item-media'] svg {
   pointer-events: none;
 }
-[data-slot='item-media'] > svg:not([class*='tw-size-']) {
+[data-slot='item-media'] > svg:not([class*='tw-w-']) {
   width: 1rem;
   height: 1rem;
 }
@@ -185,7 +185,7 @@
   border-color: var(--as-ring);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-ring) 50%, transparent);
 }
-[data-slot='input-group-addon'] > svg:not([class*='tw-size-']) {
+[data-slot='input-group-addon'] > svg:not([class*='tw-w-']) {
   width: 1rem;
   height: 1rem;
 }

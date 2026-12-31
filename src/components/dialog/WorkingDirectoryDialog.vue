@@ -31,7 +31,7 @@
           v-model="path"
           type="text"
           placeholder="输入路径后回车浏览"
-          class="tw-min-w-0 tw-flex-1 tw-bg-transparent tw-py-1 tw-font-mono tw-text-sm tw-text-foreground placeholder:tw-text-muted-foreground focus:tw-outline-none"
+          class="tw-min-w-0 tw-flex-1 tw-bg-transparent tw-py-1 tw-font-mono tw-text-sm tw-text-foreground tw-placeholder-muted-foreground focus:tw-outline-none"
           @keyup.enter="load(path)"
         />
         <button

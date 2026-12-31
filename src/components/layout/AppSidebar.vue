@@ -1,7 +1,7 @@
 <template>
   <aside
     :class="[
-      'tw-app-sidebar tw-flex tw-w-14 tw-flex-col tw-items-center tw-gap-1 tw-border-r tw-border-border tw-bg-surface-muted tw-py-2',
+      'tw-flex tw-w-14 tw-flex-col tw-items-center tw-gap-1 tw-border-r tw-border-border tw-bg-surface-muted tw-py-2',
       collapsed ? 'md:tw-w-14 md:tw-items-center md:tw-px-0' : 'md:tw-w-56 md:tw-items-stretch md:tw-px-2',
     ]"
   >

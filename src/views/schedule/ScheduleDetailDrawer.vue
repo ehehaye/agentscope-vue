@@ -50,7 +50,7 @@
               v-for="session in sessions"
               v-else
               :key="session.id"
-              class="tw-flex tw-cursor-pointer tw-flex-row tw-items-center tw-justify-between tw-rounded-md tw-px-2.5 tw-py-2 tw-text-xs tw-font-mono tw-ring-1 tw-ring-border tw-transition-colors hover:tw-bg-muted/50"
+              class="tw-flex tw-cursor-pointer tw-flex-row tw-items-center tw-justify-between tw-rounded-md tw-px-2.5 tw-py-2 tw-text-xs tw-font-mono tw-ring-1 tw-ring-border tw-transition-colors hover:tw-bg-muted"
               @click="goToSession(session)"
             >
               <span class="tw-text-muted-foreground">{{ new Date(session.created_at).toLocaleString() }}</span>

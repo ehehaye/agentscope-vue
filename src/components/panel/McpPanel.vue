@@ -49,7 +49,7 @@
               >
                 @{{ installedByName[mcp.name].author }}
               </span>
-              <span class="tw-text-xs tw-text-muted-foreground/50">
+              <span class="tw-text-xs tw-text-text-tertiary">
                 {{ mcp.mcp_config?.type === 'stdio_mcp' ? '#stdio' : '#http' }}
               </span>
             </ItemTitle>
@@ -62,7 +62,7 @@
           </ItemContent>
           <ItemActions>
             <span
-              class="tw-size-2 tw-shrink-0 tw-rounded-full"
+              class="tw-h-2 tw-w-2 tw-shrink-0 tw-rounded-full"
               :class="mcp.is_healthy ? 'tw-bg-green-500' : 'tw-bg-red-500'"
               :title="mcp.is_healthy ? '健康' : '异常'"
             />

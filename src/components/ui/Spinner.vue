@@ -1,7 +1,7 @@
 <template>
   <Icon
     icon="lucide:loader-2"
-    :class="cn('tw-size-4 tw-animate-spin', className)"
+    :class="cn('tw-h-4 tw-w-4 tw-animate-spin', className)"
     role="status"
     aria-label="加载中"
     v-bind="$attrs"

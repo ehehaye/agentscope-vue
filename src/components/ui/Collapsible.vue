@@ -1,10 +1,7 @@
 <template>
-  <div
-    class="tw-collapsible"
-    :class="cls(isOpen)"
-  >
+  <div :class="cls(isOpen)">
     <div
-      class="tw-collapsible-trigger tw-flex tw-cursor-pointer tw-items-center tw-gap-2"
+      class="tw-flex tw-cursor-pointer tw-items-center tw-gap-2"
       :class="[triggerClass, { 'tw-cursor-default': !expandable }]"
       @click="toggle"
     >
@@ -38,7 +35,7 @@
     >
       <div
         v-show="isOpen"
-        class="tw-collapsible-content tw-overflow-hidden"
+        class="tw-overflow-hidden"
         :class="contentClass"
       >
         <slot />

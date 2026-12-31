@@ -28,7 +28,7 @@ pnpm format:check
 ```
 
 - 运行时：`engines.node >= 20`，`.nvmrc` 指向 22 系列（本地验证版本）；包管理器固定用 pnpm。
-- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 36 个 suite / 325 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
+- 单测：jest 29 + `@vue/vue2-jest`（不走 `@vue/cli-plugin-unit-jest`），配置见 `jest.config.js`；模板编译使用 `vue-template-babel-compiler` 以支持 `?.`，与构建保持一致。当前 40 个 suite / 356 个用例，全部通过；`tests/unit/setup.js` 通过 `setupFiles` 全局安装 Composition API。
 - E2E：Playwright（Chromium），配置见 `playwright.config.js`；`tests/e2e/fake-server.js` 在 8900 提供最小 REST + SSE，应用跑在 5174 并通过 `DEV_PROXY_TARGET` 指过去，不占用本机 8000 的真实后端。
 - ESLint：`.eslintrc.js` 继承 `eslint:recommended` + `plugin:vue/essential`（JS/Vue 正确性规则），**不启用格式规则**，格式交给 Prettier；`no-unused-vars` 为 error（`^_` 豁免）、`vue/multi-word-component-names` 关闭（内部 UI 原语沿用单词命名）。
 - CI：`.github/workflows/ci.yml` 在 PR 上跑 lint / format:check / test:unit / test:e2e；`deploy-pages.yml` 通过 `uses: ./.github/workflows/ci.yml` 复用同一套检查作为部署门禁。
@@ -54,6 +54,7 @@ pnpm format:check
 - 请求一律经 `src/api/client.js` + `mapping.js` 的端点 key，不写死 URL；新增端点只改 `mapping.js`。
 - localStorage 键一律用 `AppStorageKeys`（唯一例外：`public/index.html` 首帧脚本里与 `THEME` 同值的字面量，改动需两边同步）。
 - 样式：Tailwind 类加 `tw-`，设计令牌用 `--as-` 变量（定义在 `src/styles/index.css`）。
+- 样式能力边界（Tailwind v2 / `@tailwindcss/postcss7-compat`）：只使用 v2 能编译的标准写法。`tailwind.config.js` 已补齐 `amber` / `emerald` 色板（含 `950`）与 `green` / `red` 的 `950`、`minWidth` / `minHeight` / `maxWidth` 的数字刻度（`tw-min-w-5`、`tw-max-w-64` 等）、`width.fit`，并按需开启 `disabled` / `focus-visible` 变体。**禁止使用 v2 不支持的语法**：颜色透明度 `/xx`、`size-*`、`has-[...]`、`data-[...]`、`aria-*`、`peer-*`、`group-data-*`、命名分组 `group/name`、`before:` / `after:`、任意选择器 `[&_svg]:` / `[a]:`、`basis-full`、`underline-offset-*`、`text-balance`、`@container`、`nth-last-*`；placeholder 用 v2 的 `tw-placeholder-<color>`。透明色改用设计令牌（如 `tw-text-text-tertiary`）或浅色阶，`size-*` 用 `tw-w-* tw-h-*`，确实无法表达的直接删掉（接受降级）。新增/修改 class 后可用 `purge: []` 全量构建核对是否产出 CSS（当前 `src` 全量扫描无未生效类名，仅 `InputGroup.js` 中 `tw-inline-start` 等 4 个是映射 key 非类名）。
 - `webpack 4` 限制在 `vue.config.js` 里以 alias / `transpileDependencies` 绕过（`@agentscope-ai/agentscope/event|message`、`htmlparser2`、`remend`）；新增 ESM-only 依赖需同步处理 alias 与 `jest.config.js` 的 `moduleNameMapper`/`transformIgnorePatterns`。
 - 工具结果监听：`useMessages(..., { tools: { [toolName]: (tool) => {}, '*': fallback } })`，在 `TOOL_RESULT_END` 后按工具名分发；`tool = { name, input, output }` 由 `src/utils/agentscope.js#findToolBlocks` 反查，分发逻辑在 `store/modules/chat.js#processEvent`。
 - SSE 渲染：`src/api/session.js#streamEvents` 按网络分片产出事件数组（每批 ≤ `SSE_BATCH_MAX` = 200），`store/modules/chat.js#processEvents` 整批同步处理，同一批只触发一次渲染；不要退回逐条事件渲染，改动后用 `/dev/benchmark` 做前后对比。
@@ -70,6 +71,7 @@ pnpm format:check
 ## Notes
 
 - CDN 引入：由 `webpack-cdn-plugin` 接管（清单在 `vue.config.js#CDN_MODULES`），版本从本地 `node_modules` 读取后拼 `registry.npmmirror.com` URL，并自动生成 externals、注入 `index.html`；仅在 `VUE_APP_USE_CDN=true` 的生产构建启用。`highlight.js/lib/common` 的子路径导入需单独补一条 externals 映射。
+- Tailwind IntelliSense（VSCode）：`package.json` 的 `tailwindcss` 别名依赖（`npm:@tailwindcss/postcss7-compat@^2.2.17`）用于让插件在 pnpm 严格依赖下解析到 v2，不要移除；本地 `.vscode/settings.json`（已被 `.gitignore` 忽略）需配置 `"tailwindCSS.experimental.configFile": "tailwind.config.js"`（避免 `src/styles/index.css` 被误判为 v4 配置），并把自定义类属性 `wrap-class` / `view-class` / `trigger-class` / `content-class` / `active-class` / `row-class-name` 加入 `"tailwindCSS.classAttributes"`（默认仅识别 `class` / `className` / `ngClass` / `class:list`）。
 - 版本号：`package.json` 的 `version` 代表**本项目实现/对齐到的 AgentScope 版本**（非本 UI 自身版本），是唯一来源；`AppSidebar.vue` 直接 import 并链接到 `https://docs.agentscope.io/zh/versions/<version>`（当前 2.0.10），跟进新 AgentScope 版本时同步升级。
 - Markdown 渲染：流式消息统一走 `src/components/md/`（见 Architecture）。拼接后的 HTML 必须整体经 DOMPurify 消毒一次（如 `md/render.js`、`src/views/mcp/HubPanel.vue` 的 readme），不要拆分 sanitize。
 - Markdown 导出：`utils/word.js` 复用 `md/render.js` 的消毒 HTML 与 `registry.js` 的节点匹配规则（`data-lang` / `tagName`），因此新增自定义节点只需在注册处补 `toDocx`；`docx` 依赖必须保持按需 `import()`，避免进入首屏包。

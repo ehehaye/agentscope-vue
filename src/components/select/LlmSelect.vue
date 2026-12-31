@@ -72,7 +72,6 @@
               v-for="item in entry[1]"
               :key="item.credential.id"
               :command="null"
-              class="tw-has-submenu"
             >
               <el-dropdown
                 placement="right-start"

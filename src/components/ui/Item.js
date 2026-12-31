@@ -32,7 +32,7 @@ const itemClass =
 const itemVariants = {
   default: 'tw-border-transparent',
   outline: 'tw-border-border',
-  muted: 'tw-border-transparent tw-bg-muted/50',
+  muted: 'tw-border-transparent tw-bg-muted',
 };
 
 const itemSizes = {
@@ -74,7 +74,7 @@ const itemMediaClass = 'tw-flex tw-shrink-0 tw-items-center tw-justify-center tw
 const itemMediaVariants = {
   default: 'tw-bg-transparent',
   icon: '',
-  image: 'tw-size-10 tw-overflow-hidden tw-rounded-sm',
+  image: 'tw-h-10 tw-w-10 tw-overflow-hidden tw-rounded-sm',
 };
 
 export const ItemMedia = defineComponent({
@@ -119,7 +119,7 @@ export const ItemTitle = defineComponent({
       {
         attrs: { 'data-slot': 'item-title' },
         class: cn(
-          'tw-line-clamp-1 tw-flex tw-w-fit tw-items-center tw-gap-2 tw-text-sm tw-leading-snug tw-font-medium tw-underline-offset-4',
+          'tw-line-clamp-1 tw-flex tw-w-fit tw-items-center tw-gap-2 tw-text-sm tw-leading-snug tw-font-medium',
           this.className,
         ),
       },
@@ -166,7 +166,7 @@ export const ItemHeader = defineComponent({
       'div',
       {
         attrs: { 'data-slot': 'item-header' },
-        class: cn('tw-flex tw-basis-full tw-items-center tw-justify-between tw-gap-2', this.className),
+        class: cn('tw-flex tw-w-full tw-items-center tw-justify-between tw-gap-2', this.className),
       },
       this.$slots.default,
     );
@@ -181,7 +181,7 @@ export const ItemFooter = defineComponent({
       'div',
       {
         attrs: { 'data-slot': 'item-footer' },
-        class: cn('tw-flex tw-basis-full tw-items-center tw-justify-between tw-gap-2', this.className),
+        class: cn('tw-flex tw-w-full tw-items-center tw-justify-between tw-gap-2', this.className),
       },
       this.$slots.default,
     );

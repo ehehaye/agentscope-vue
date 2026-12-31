@@ -145,7 +145,6 @@
               <el-tabs
                 v-if="hasMultipleModelTypes"
                 v-model="modelTab"
-                class="tw-model-tabs"
               >
                 <el-tab-pane
                   label="LLM"

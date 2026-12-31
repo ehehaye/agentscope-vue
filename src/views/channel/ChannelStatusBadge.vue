@@ -18,8 +18,8 @@ const TONE = {
 };
 
 const DOT = {
-  disabled: 'tw-bg-muted-foreground/40',
-  stopped: 'tw-bg-muted-foreground/40',
+  disabled: 'tw-bg-text-tertiary',
+  stopped: 'tw-bg-text-tertiary',
   connecting: 'tw-bg-amber-500',
   retrying: 'tw-bg-amber-500',
   connected: 'tw-bg-emerald-500',

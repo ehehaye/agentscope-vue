@@ -4,7 +4,7 @@
       v-for="(binding, i) in value"
       :key="i"
       class="tw-rounded-lg tw-border tw-p-3"
-      :class="i === value.length - 1 ? 'tw-border-dashed tw-bg-muted/30' : ''"
+      :class="i === value.length - 1 ? 'tw-border-dashed tw-bg-muted' : ''"
     >
       <div
         v-if="i === value.length - 1"

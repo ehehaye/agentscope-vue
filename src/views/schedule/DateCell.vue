@@ -21,7 +21,7 @@
       <div
         v-for="event in visibleEvents"
         :key="event.id"
-        class="tw-flex tw-cursor-pointer tw-flex-row tw-justify-between tw-rounded-sm tw-px-1 tw-py-0.5 tw-text-xs tw-text-secondary-foreground hover:tw-bg-primary/20"
+        class="tw-flex tw-cursor-pointer tw-flex-row tw-justify-between tw-rounded-sm tw-px-1 tw-py-0.5 tw-text-xs tw-text-secondary-foreground hover:tw-bg-accent"
         :title="`${event.time} - ${event.title}`"
         @click.stop="$emit('event-click', event)"
       >

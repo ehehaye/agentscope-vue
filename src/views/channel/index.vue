@@ -51,7 +51,7 @@
               <div
                 v-for="ch in channels"
                 :key="ch.id"
-                class="tw-group tw-cursor-pointer tw-rounded-xl tw-border tw-border-border tw-bg-card tw-p-4 tw-shadow-panel tw-transition hover:tw-border-ring/40"
+                class="tw-group tw-cursor-pointer tw-rounded-xl tw-border tw-border-border tw-bg-card tw-p-4 tw-shadow-panel tw-transition hover:tw-border-ring"
                 @click="selectedId = ch.id"
               >
                 <div class="tw-mb-3 tw-flex tw-items-start tw-justify-between tw-gap-3">
@@ -121,7 +121,7 @@
             <button
               v-for="ct in types"
               :key="ct.channel_type"
-              class="tw-group tw-flex tw-items-start tw-gap-3 tw-rounded-xl tw-border tw-border-border tw-bg-card tw-p-4 tw-text-left tw-shadow-panel tw-transition hover:tw-border-ring/40"
+              class="tw-group tw-flex tw-items-start tw-gap-3 tw-rounded-xl tw-border tw-border-border tw-bg-card tw-p-4 tw-text-left tw-shadow-panel tw-transition hover:tw-border-ring"
               @click="openCreate(ct.channel_type)"
             >
               <TypeAvatar

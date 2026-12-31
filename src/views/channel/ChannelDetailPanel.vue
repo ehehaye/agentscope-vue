@@ -68,7 +68,7 @@
               <Icon
                 v-else
                 icon="lucide:minus"
-                class="tw-h-4 tw-w-4 tw-text-muted-foreground/40"
+                class="tw-h-4 tw-w-4 tw-text-text-tertiary"
               />
             </span>
             <span

@@ -164,7 +164,7 @@
         </div>
         <div
           v-if="sanitizedReadme"
-          class="tw-prose tw-prose-sm tw-max-w-none"
+          class="tw-max-w-none tw-text-sm tw-leading-normal"
           v-html="sanitizedReadme"
         />
       </div>

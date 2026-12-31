@@ -2,21 +2,23 @@
   <div
     data-slot="item"
     data-variant="outline"
-    class="tw-group/item tw-flex tw-w-full tw-flex-wrap tw-items-center tw-gap-2.5 tw-rounded-lg tw-border tw-border-border tw-px-3 tw-py-2.5 tw-text-sm tw-transition-colors tw-duration-100 hover:tw-bg-muted tw-cursor-pointer"
+    class="tw-flex tw-w-full tw-flex-wrap tw-items-center tw-gap-2.5 tw-rounded-lg tw-border tw-border-border tw-px-3 tw-py-2.5 tw-text-sm tw-transition-colors tw-duration-100 hover:tw-bg-muted tw-cursor-pointer"
     @click="$emit('click')"
   >
     <div
       data-slot="item-media"
       data-variant="icon"
-      class="tw-flex tw-shrink-0 tw-items-center tw-justify-center tw-gap-2 [&_svg]:tw-pointer-events-none [&_svg]:tw-h-4 [&_svg]:tw-w-4"
+      class="tw-flex tw-shrink-0 tw-items-center tw-justify-center tw-gap-2"
     >
       <Icon
         v-if="schedule.data.enabled"
         icon="lucide:bot"
+        class="tw-h-4 tw-w-4"
       />
       <Icon
         v-else
         icon="lucide:bot-off"
+        class="tw-h-4 tw-w-4"
       />
     </div>
     <div

@@ -69,7 +69,7 @@
         <div
           v-for="(day, index) in prevMonthDays"
           :key="`prev-${index}`"
-          class="tw-border-r tw-border-b tw-border-border tw-p-2 tw-text-muted-foreground/50"
+          class="tw-border-r tw-border-b tw-border-border tw-p-2 tw-text-text-tertiary"
         >
           <div class="tw-text-sm">{{ day }}</div>
         </div>
@@ -87,7 +87,7 @@
         <div
           v-for="(day, index) in nextMonthDays"
           :key="`next-${index}`"
-          class="tw-border-r tw-border-b tw-border-border tw-p-2 tw-text-muted-foreground/50"
+          class="tw-border-r tw-border-b tw-border-border tw-p-2 tw-text-text-tertiary"
         >
           <div class="tw-text-sm">{{ day }}</div>
         </div>

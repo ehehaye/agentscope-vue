@@ -101,10 +101,7 @@
         {{ error }}
       </p>
 
-      <span
-        slot="footer"
-        class="tw-dialog-footer"
-      >
+      <span slot="footer">
         <span class="tw-mr-3 tw-text-xs tw-text-muted-foreground">
           {{ tab === 'installed' && selectable.length > 0 ? `已选 ${picked.size} / ${selectable.length}` : '' }}
         </span>

@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-setup-page tw-flex tw-min-h-full tw-items-center tw-justify-center tw-bg-canvas tw-p-6">
+  <div class="tw-flex tw-min-h-full tw-items-center tw-justify-center tw-bg-canvas tw-p-6">
     <div class="tw-w-full tw-max-w-md tw-rounded-xl tw-border tw-border-border tw-bg-card tw-p-8 tw-shadow-panel">
       <div class="tw-mb-6 tw-flex tw-flex-col tw-items-center tw-text-center">
         <img

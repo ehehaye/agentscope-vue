@@ -57,8 +57,8 @@ const buttonClass = 'tw-flex tw-items-center tw-gap-2 tw-text-sm tw-shadow-none'
 const buttonSizes = {
   xs: 'tw-h-6 tw-gap-1 tw-rounded-calc-r-3px tw-px-1.5',
   sm: '',
-  'icon-xs': 'tw-size-6 tw-rounded-calc-r-3px tw-p-0',
-  'icon-sm': 'tw-size-8 tw-p-0',
+  'icon-xs': 'tw-h-6 tw-w-6 tw-rounded-calc-r-3px tw-p-0',
+  'icon-sm': 'tw-h-8 tw-w-8 tw-p-0',
 };
 
 export const InputGroupButton = defineComponent({
@@ -98,10 +98,10 @@ export const InputGroupText = defineComponent({
 });
 
 const controlClass =
-  'tw-flex-1 tw-rounded-none tw-border-0 tw-bg-transparent tw-shadow-none tw-ring-0 focus-visible:tw-ring-0 disabled:tw-bg-transparent aria-invalid:tw-ring-0 dark:tw-bg-transparent dark:disabled:tw-bg-transparent';
+  'tw-flex-1 tw-rounded-none tw-border-0 tw-bg-transparent tw-shadow-none tw-ring-0 focus-visible:tw-ring-0 disabled:tw-bg-transparent dark:tw-bg-transparent dark:disabled:tw-bg-transparent';
 
 const textareaControlClass =
-  'tw-flex-1 tw-resize-none tw-rounded-none tw-border-0 tw-bg-transparent tw-py-2 tw-shadow-none tw-ring-0 focus-visible:tw-ring-0 disabled:tw-bg-transparent aria-invalid:tw-ring-0 dark:tw-bg-transparent dark:disabled:tw-bg-transparent';
+  'tw-flex-1 tw-resize-none tw-rounded-none tw-border-0 tw-bg-transparent tw-py-2 tw-shadow-none tw-ring-0 focus-visible:tw-ring-0 disabled:tw-bg-transparent dark:tw-bg-transparent dark:disabled:tw-bg-transparent';
 
 export const InputGroupInput = defineComponent({
   name: 'InputGroupInput',

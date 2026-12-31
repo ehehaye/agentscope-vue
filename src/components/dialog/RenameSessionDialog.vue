@@ -18,10 +18,7 @@
         />
       </el-form-item>
     </el-form>
-    <span
-      slot="footer"
-      class="tw-dialog-footer"
-    >
+    <span slot="footer">
       <el-button
         @click="dialogVisible = false"
         :disabled="submitting"

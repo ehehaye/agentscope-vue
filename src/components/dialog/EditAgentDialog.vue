@@ -24,10 +24,7 @@
     >
       {{ errorMsg }}
     </p>
-    <span
-      slot="footer"
-      class="tw-dialog-footer"
-    >
+    <span slot="footer">
       <el-button
         size="small"
         @click="dialogVisible = false"
