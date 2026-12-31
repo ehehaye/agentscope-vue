@@ -111,19 +111,22 @@ export default defineComponent({
       return wrapEl.scrollHeight - wrapEl.scrollTop - wrapEl.clientHeight < 80;
     }
 
-    // 同步滚到底：写入 scrollTop 的同时，清掉上翻标记并隐藏浮层按钮
+    // 同步滚到底：写入 scrollTop 的同时，清掉上翻标记并隐藏浮层按钮。
+    // 同步 lastScrollTop，避免异步派发的 scroll 事件拿旧值算出差值、把程序滚底误判为上翻。
     function scrollToBottom() {
       if (!wrapEl) return;
       wrapEl.scrollTop = wrapEl.scrollHeight;
+      lastScrollTop = wrapEl.scrollTop;
       userScrolledUp = false;
       showScrollButton.value = false;
     }
 
-    // 同步滚到顶：写入 scrollTop 即可，onScroll 会根据「仍在底部之外」保持
-    // 「回到底部」按钮可见，并根据 nearTop 自动隐藏本按钮
+    // 同步滚到顶：写入 scrollTop 即可，用户主动回顶视为上翻（停止自动滚底）
     function scrollToTop() {
       if (!wrapEl) return;
       wrapEl.scrollTop = 0;
+      lastScrollTop = 0;
+      userScrolledUp = true;
     }
 
     // 内容变化后滚底：必须在 MutationObserver 回调（微任务）里同步写入 scrollTop，
@@ -138,15 +141,16 @@ export default defineComponent({
     }
 
     // 用户滚动时刷新「上翻」标记与浮层按钮显隐。
-    // 方向判定：scrollTop 变小 = 用户主动上翻；变大（含程序滚底）不算。
-    // 仅在真正回到接近底部时才解除上翻标记。
+    // 方向判定：scrollTop 变小且远离底部 = 用户主动上翻。
+    // 内容短暂收缩时浏览器会把 scrollTop 向下钳制，其落点必然在底部附近（nearBottom），
+    // 这种被动减小不能置上翻标记，否则流式重渲染会让容器卡在非底部、尾部内容被 max-h 截断。
     function onScroll() {
       if (!wrapEl) return;
       const top = wrapEl.scrollTop;
       const delta = top - lastScrollTop;
       lastScrollTop = top;
       const nearBottom = isNearBottom();
-      if (delta < 0) {
+      if (delta < 0 && !nearBottom) {
         userScrolledUp = true;
       } else if (nearBottom) {
         userScrolledUp = false;
