@@ -1,0 +1,42 @@
+{
+  "title": "错误场景 · 400 参数错误（invalid_request）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "生成长度为 0 的摘要。",
+          "id": "b3fb459c2df2e494fc65aabed5f7d227",
+          "created_at": "2027-01-01T08:55:02.000000",
+          "finished_at": "2027-01-01T08:55:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "7754f6e216d89cd64ab8dcb18ee90c41",
+      "metadata": {},
+      "created_at": "2027-01-01T08:55:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:55:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [],
+      "role": "assistant",
+      "id": "ff778f5cc7fa53fcdbaf321eb4140ca7",
+      "metadata": {},
+      "created_at": "2027-01-01T08:55:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:55:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "invalid_request",
+        "message": "400 Bad Request: 请求参数校验失败（max_tokens 必须为正整数）。"
+      }
+    }
+  ]
+}

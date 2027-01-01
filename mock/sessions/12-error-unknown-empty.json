@@ -1,0 +1,39 @@
+{
+  "title": "错误场景 · 未知错误（无详情兜底）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我把这段话翻译成英文。",
+          "id": "b81d19b9752ec8650051e3d4e0112afa",
+          "created_at": "2027-01-01T08:49:02.000000",
+          "finished_at": "2027-01-01T08:49:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "86402ace6dc5f52f2ddf875d01a65b29",
+      "metadata": {},
+      "created_at": "2027-01-01T08:49:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:49:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [],
+      "role": "assistant",
+      "id": "b5e304bc7b7bdeb0a1ea97d8a5cbd0f7",
+      "metadata": {},
+      "created_at": "2027-01-01T08:49:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:49:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

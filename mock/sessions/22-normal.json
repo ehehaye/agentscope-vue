@@ -1,0 +1,52 @@
+{
+  "title": "对照 · 正常回复",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "你好，请简单介绍一下自己。",
+          "id": "8cf59d0fb9003123c7b96568f0c5f29e",
+          "created_at": "2027-01-01T08:39:02.000000",
+          "finished_at": "2027-01-01T08:39:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "ceb3bdacb1ac5bae45e3cd7a0764efae",
+      "metadata": {},
+      "created_at": "2027-01-01T08:39:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:39:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "你好！我是 MyAgent，可以帮你查询信息、整理文档和执行工作区里的任务。",
+          "id": "c62ce7eb235dece89c7a77317050741a",
+          "created_at": "2027-01-01T08:39:05.000000",
+          "finished_at": "2027-01-01T08:39:06.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "802253f7e3e5ab4f712df4cce986379d",
+      "metadata": {},
+      "created_at": "2027-01-01T08:39:05.000000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 42,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T08:39:06.500000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

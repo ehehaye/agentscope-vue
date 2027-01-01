@@ -1,0 +1,76 @@
+{
+  "title": "错误场景 · 429 限流（用户发送失败，历史消息）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我查一下明天北京的天气。",
+          "id": "3afbd040636d9734ba474984fe4c2680",
+          "created_at": "2027-01-01T08:41:02.000000",
+          "finished_at": "2027-01-01T08:41:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "84fa0b69050573df0145f4e2d40de984",
+      "metadata": {},
+      "created_at": "2027-01-01T08:41:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:41:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": {
+        "type": "rate_limit",
+        "message": "Too Many Requests"
+      }
+    },
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "重新发送：帮我查一下明天北京的天气。",
+          "id": "ef1acc47b70f4e4d9ea3be161a74a746",
+          "created_at": "2027-01-01T08:41:05.000000",
+          "finished_at": "2027-01-01T08:41:05.000000"
+        }
+      ],
+      "role": "user",
+      "id": "5864ab0cec87c1876ed518047edd4990",
+      "metadata": {},
+      "created_at": "2027-01-01T08:41:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:41:05.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "明天北京晴，最高气温 12℃，最低气温 2℃，北风 3 级。",
+          "id": "1d101d5a0a69323f012c0422eacfd6e7",
+          "created_at": "2027-01-01T08:41:08.000000",
+          "finished_at": "2027-01-01T08:41:09.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "11de0b9ba2e5ee3e81a021dc2c98ca30",
+      "metadata": {},
+      "created_at": "2027-01-01T08:41:08.000000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 42,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T08:41:09.500000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

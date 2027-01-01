@@ -1,0 +1,52 @@
+{
+  "title": "Markdown · 静态样例（标题/表格/代码块/引用/列表）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "展示 Markdown 静态渲染样例（标题、表格、代码块、引用、列表）。",
+          "id": "f934db6426ed29ee2dd3782800654973",
+          "created_at": "2027-01-01T10:00:00.000000",
+          "finished_at": "2027-01-01T10:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "8a48378e69fc41f3f292f4511f94964d",
+      "metadata": {},
+      "created_at": "2027-01-01T10:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T10:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "# AgentScope 渲染验证\n\n## 文本样式\n支持 **加粗**、*斜体*、~~删除线~~、`行内代码` 以及[链接](https://agentscope.io)。\n\n> 引用块：这是一段引用文字，用于验证 md-blockquote 样式。\n\n## 代码高亮\n```javascript\nfunction greet(name) {\n  // 验证 highlight.js 主题随 .dark 切换\n  return `你好，${name}！`;\n}\nconsole.log(greet('AgentScope'));\n```\n\n```python\ndef fib(n: int) -> int:\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n```\n\n## 无语言代码块（语言栏回退 plaintext）\n```\nconst noLang = '裸围栏代码块，验证语言栏始终渲染';\nconst veryLongLine = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; // 超长行横向滚动到右上角不应被操作按钮遮挡\n```\n\n## 代码块自定义渲染\n```echarts\n{\"xAxis\":{\"type\":\"category\",\"data\":[\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\",\"Sun\"]},\"yAxis\":{\"type\":\"value\"},\"series\":[{\"data\":[150,230,224,218,135,147,260],\"type\":\"line\"}]}\n```\n\n## 代码块长文本测试\n```javascript\n// 代码块长文本测试样例（按下方分段生成）\nconst item1 = { id: 1, name: 'item-1', enabled: false };\nconst item2 = { id: 2, name: 'item-2', enabled: true };\nconst item3 = { id: 3, name: 'item-3', enabled: false };\nconst item4 = { id: 4, name: 'item-4', enabled: true };\nconst item5 = { id: 5, name: 'item-5', enabled: false };\nconst item6 = { id: 6, name: 'item-6', enabled: true };\nconst item7 = { id: 7, name: 'item-7', enabled: false };\nconst item8 = { id: 8, name: 'item-8', enabled: true };\nconst item9 = { id: 9, name: 'item-9', enabled: false };\nconst item10 = { id: 10, name: 'item-10', enabled: true };\nconst item11 = { id: 11, name: 'item-11', enabled: false };\nconst item12 = { id: 12, name: 'item-12', enabled: true };\nconst item13 = { id: 13, name: 'item-13', enabled: false };\nconst item14 = { id: 14, name: 'item-14', enabled: true };\nconst item15 = { id: 15, name: 'item-15', enabled: false };\nconst item16 = { id: 16, name: 'item-16', enabled: true };\nconst item17 = { id: 17, name: 'item-17', enabled: false };\nconst item18 = { id: 18, name: 'item-18', enabled: true };\nconst item19 = { id: 19, name: 'item-19', enabled: false };\nconst item20 = { id: 20, name: 'item-20', enabled: true };\nconst item21 = { id: 21, name: 'item-21', enabled: false };\nconst item22 = { id: 22, name: 'item-22', enabled: true };\nconst item23 = { id: 23, name: 'item-23', enabled: false };\nconst item24 = { id: 24, name: 'item-24', enabled: true };\nconst item25 = { id: 25, name: 'item-25', enabled: false };\nconst item26 = { id: 26, name: 'item-26', enabled: true };\nconst item27 = { id: 27, name: 'item-27', enabled: false };\nconst item28 = { id: 28, name: 'item-28', enabled: true };\nconst item29 = { id: 29, name: 'item-29', enabled: false };\nconst item30 = { id: 30, name: 'item-30', enabled: true };\nconst item31 = { id: 31, name: 'item-31', enabled: false };\nconst item32 = { id: 32, name: 'item-32', enabled: true };\nconst item33 = { id: 33, name: 'item-33', enabled: false };\nconst item34 = { id: 34, name: 'item-34', enabled: true };\nconst item35 = { id: 35, name: 'item-35', enabled: false };\nconst item36 = { id: 36, name: 'item-36', enabled: true };\nconst item37 = { id: 37, name: 'item-37', enabled: false };\nconst item38 = { id: 38, name: 'item-38', enabled: true };\nconst item39 = { id: 39, name: 'item-39', enabled: false };\nconst item40 = { id: 40, name: 'item-40', enabled: true };\nconst item41 = { id: 41, name: 'item-41', enabled: false };\nconst item42 = { id: 42, name: 'item-42', enabled: true };\nconst item43 = { id: 43, name: 'item-43', enabled: false };\nconst item44 = { id: 44, name: 'item-44', enabled: true };\nconst item45 = { id: 45, name: 'item-45', enabled: false };\nconst item46 = { id: 46, name: 'item-46', enabled: true };\nconst item47 = { id: 47, name: 'item-47', enabled: false };\nconst item48 = { id: 48, name: 'item-48', enabled: true };\nconst item49 = { id: 49, name: 'item-49', enabled: false };\nconst item50 = { id: 50, name: 'item-50', enabled: true };\nconst item51 = { id: 51, name: 'item-51', enabled: false };\nconst item52 = { id: 52, name: 'item-52', enabled: true };\nconst item53 = { id: 53, name: 'item-53', enabled: false };\nconst item54 = { id: 54, name: 'item-54', enabled: true };\nconst item55 = { id: 55, name: 'item-55', enabled: false };\nconst item56 = { id: 56, name: 'item-56', enabled: true };\nconst item57 = { id: 57, name: 'item-57', enabled: false };\nconst item58 = { id: 58, name: 'item-58', enabled: true };\nconst item59 = { id: 59, name: 'item-59', enabled: false };\nconst item60 = { id: 60, name: 'item-60', enabled: true };\nconst item61 = { id: 61, name: 'item-61', enabled: false };\nconst item62 = { id: 62, name: 'item-62', enabled: true };\nconst item63 = { id: 63, name: 'item-63', enabled: false };\nconst item64 = { id: 64, name: 'item-64', enabled: true };\nconst item65 = { id: 65, name: 'item-65', enabled: false };\nconst item66 = { id: 66, name: 'item-66', enabled: true };\nconst item67 = { id: 67, name: 'item-67', enabled: false };\nconst item68 = { id: 68, name: 'item-68', enabled: true };\nconst item69 = { id: 69, name: 'item-69', enabled: false };\nconst item70 = { id: 70, name: 'item-70', enabled: true };\nconst item71 = { id: 71, name: 'item-71', enabled: false };\nconst item72 = { id: 72, name: 'item-72', enabled: true };\nconst item73 = { id: 73, name: 'item-73', enabled: false };\nconst item74 = { id: 74, name: 'item-74', enabled: true };\nconst item75 = { id: 75, name: 'item-75', enabled: false };\nconst item76 = { id: 76, name: 'item-76', enabled: true };\nconst item77 = { id: 77, name: 'item-77', enabled: false };\nconst item78 = { id: 78, name: 'item-78', enabled: true };\nconst item79 = { id: 79, name: 'item-79', enabled: false };\nconst item80 = { id: 80, name: 'item-80', enabled: true };\nconst longAscii120 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; // ASCII 超长行（120 字符）\nconst longCjk120 = '测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 120 列宽）\nconst longAscii240 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; // ASCII 超长行（240 字符）\nconst longCjk240 = '测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 240 列宽）\nconst longAscii480 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; // ASCII 超长行（480 字符）\nconst longCjk480 = '测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 480 列宽）\nconst escaped = '<div class=\"demo\">alert & \"quotes\"</div>';\n```\n\n## 表格\n| 事件类型 | 说明 | 数量 |\n| --- | --- | --- |\n| TEXT_BLOCK_DELTA | 文本增量 | 27 |\n| THINKING_BLOCK_DELTA | 思考增量 | 25 |\n| TOOL_CALL_START | 工具调用开始 | 1 |\n\n## 列表\n1. 有序项一\n2. 有序项二\n   - 无序子项\n   - 无序子项\n3. 有序项三\n\n---\n\n分割线以下为结束。\n",
+          "id": "5cd106d2c55f6a83b3e86a0237af1467",
+          "created_at": "2027-01-01T10:00:02.000000",
+          "finished_at": "2027-01-01T10:00:03.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "4a915e14387779b67ca3e963e772e285",
+      "metadata": {},
+      "created_at": "2027-01-01T10:00:02.000000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 4200,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T10:00:03.500000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

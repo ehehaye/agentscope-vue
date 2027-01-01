@@ -1,0 +1,42 @@
+{
+  "title": "错误场景 · 500 内部错误（internal）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "解释一下这个报错的堆栈。",
+          "id": "a49be5486dd84bb6b3e05368b623e16e",
+          "created_at": "2027-01-01T08:52:02.000000",
+          "finished_at": "2027-01-01T08:52:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "e6be28e1fe69ffdf14578d2403377e39",
+      "metadata": {},
+      "created_at": "2027-01-01T08:52:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:52:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [],
+      "role": "assistant",
+      "id": "2209bc2539eb46cac54937da16f1933a",
+      "metadata": {},
+      "created_at": "2027-01-01T08:52:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:52:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "internal",
+        "message": "Internal error: 构建回复时发生未预期的异常。"
+      }
+    }
+  ]
+}

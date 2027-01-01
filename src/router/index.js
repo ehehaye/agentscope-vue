@@ -98,12 +98,6 @@ const routes = [
       ...(process.env.NODE_ENV === 'development'
         ? [
             {
-              path: 'dev/markdown',
-              name: 'dev-markdown',
-              component: () => import('@/views/dev/MarkdownDevPage.vue'),
-              meta: { title: 'Markdown 渲染验证' },
-            },
-            {
               path: 'dev/benchmark',
               name: 'dev-benchmark',
               component: () => import('@/views/dev/benchmark.vue'),

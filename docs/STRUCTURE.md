@@ -95,7 +95,7 @@ views/                     # 业务页（路由层）
 - **`store/modules/`**：仅 4 个模块（`app / workspace / chat / upload`），把官方分散在 hooks/context 的可变状态收敛到 Vuex。`chat` 模块负责 SSE 事件流到消息状态的转换，`workspace` 模块管上传任务聚合。
 - **`api/mapping.js`**：官方每个 api 文件直接 fetch；本仓库把 URL/Method 全部收口到 `ENDPOINTS`，按 `direct / proxy` 两种模式分发，便于接入 Java 中转服务。
 - **`styles/base.css` + `atomic.css`**：本仓库特有，把 Tailwind base 预检用 `:where(#as-app)` 作用域化，再补少量从任意值语法抽离出的 `as-*` 原子类。
-- **`views/setup/`、`views/dev/`**：`setup` 为后端地址/凭证等初始化门禁（`router.beforeEach` 强校验）；`dev` 为内部 Markdown 渲染验证页（`/dev/markdown`），官方未对应。
+- **`views/setup/`、`views/dev/`**：`setup` 为后端地址/凭证等初始化门禁（`router.beforeEach` 强校验）；`dev` 为内部渲染验证页（`/dev/benchmark`，SSE 回放基准），官方未对应。
 - **`components/sop/`**：SOP 业务组件（`SopCard` / `SopStepDefinitionList` / `SopRunTable` / `SopVerdictBar` / `SopStepStrip` / `SopStepDelivery` / `SopSessionViewer`）；`views/sop/` 只保留路由页与页面级状态容器。
 - **`components/exports/` + `utils/export.js` + `utils/word.js`**：本仓库特有的导出能力。`ExportButton` 按 `type` 分发 Word/PDF；会话消息先经 `utils/export.js#buildExportSections` 转成「角色标签 + 纯文本/Markdown」段落，再由 `utils/word.js` 复用渲染层的消毒 HTML 与自定义节点注册（`toDocx`）生成 `.docx`。`docx` 依赖按需 `import()`，不进入首屏包。
 - **`components/chat/MentionPicker.vue` + `views/chat/FormatMention.vue`（输入区外部附件 / @ 引用）**：本仓库特有的输入扩展。`TextInput` 支持外部传入 `attachments`（chips 展示在输入框顶部，发送时追加其 `block` 并冒泡清空事件）；`ChatContent` 只做 `attachments` / `#actions` 插槽 / 事件的透传；`MentionPicker` 是纯交互容器（@ 按钮 + 弹层外壳 + 单条限制，`select` 经作用域插槽回传）；`FormatMention` 是业务封装示例（el-tree 结构的大模型输出格式提示语库），经 `#actions` 插槽注册进聊天页。

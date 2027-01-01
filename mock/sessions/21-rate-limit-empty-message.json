@@ -1,0 +1,42 @@
+{
+  "title": "错误场景 · 429 限流（无错误文案）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我续写这段文案。",
+          "id": "9409486dfbb1ab55be28db3ae817eb36",
+          "created_at": "2027-01-01T08:40:02.000000",
+          "finished_at": "2027-01-01T08:40:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "c8b80996e8bf1d887130cf6832b88db9",
+      "metadata": {},
+      "created_at": "2027-01-01T08:40:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:40:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [],
+      "role": "assistant",
+      "id": "2b24fd4c99e17480c363080df0120bca",
+      "metadata": {},
+      "created_at": "2027-01-01T08:40:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:40:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "rate_limit",
+        "message": ""
+      }
+    }
+  ]
+}

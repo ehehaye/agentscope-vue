@@ -1,0 +1,55 @@
+{
+  "title": "错误场景 · 502 上游服务错误（upstream）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "写一段关于秋天的文案。",
+          "id": "b1a541b1d44be8ed14afcd2b596c3c42",
+          "created_at": "2027-01-01T08:54:02.000000",
+          "finished_at": "2027-01-01T08:54:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "feb04b4b55f5c5402e99703622f3e3a1",
+      "metadata": {},
+      "created_at": "2027-01-01T08:54:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:54:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "秋意渐浓，",
+          "id": "0ed171ed49d3d89500ebbdf61d9096d5",
+          "created_at": "2027-01-01T08:54:05.000000",
+          "finished_at": "2027-01-01T08:54:06.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "a9e9dc22518eef5b4935151c95c4b0e9",
+      "metadata": {},
+      "created_at": "2027-01-01T08:54:05.000000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 42,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T08:54:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "upstream",
+        "message": "Upstream model service returned 502 Bad Gateway."
+      }
+    }
+  ]
+}

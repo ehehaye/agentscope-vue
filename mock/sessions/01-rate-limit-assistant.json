@@ -1,0 +1,42 @@
+{
+  "title": "错误场景 · 429 限流（助手回复）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我总结一下这份文档的要点。",
+          "id": "8920645b7a55b5733061edfe7ec8f208",
+          "created_at": "2027-01-01T09:00:02.000000",
+          "finished_at": "2027-01-01T09:00:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "dd9ff0a0f2e4db8d2c1d93fb0be00e24",
+      "metadata": {},
+      "created_at": "2027-01-01T09:00:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T09:00:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [],
+      "role": "assistant",
+      "id": "a58b47ec4a085fdfe5ce9d51f0ec482c",
+      "metadata": {},
+      "created_at": "2027-01-01T09:00:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T09:00:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "rate_limit",
+        "message": "Rate limit or quota exceeded — try again later."
+      }
+    }
+  ]
+}

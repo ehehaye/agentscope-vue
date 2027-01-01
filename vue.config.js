@@ -61,8 +61,41 @@ const DEV_PROXY = {
   },
 };
 
+const MOCK_SESSION_DIR = path.resolve(__dirname, 'mock/sessions');
+const MOCK_SSE_DIR = path.resolve(__dirname, 'mock/sse');
+
+/** 读取目录下指定扩展名的文件名（排序）；目录不存在时返回 null。 */
+function readMockDir(dir, ext) {
+  try {
+    return fs
+      .readdirSync(dir)
+      .filter((name) => name.endsWith(ext))
+      .sort();
+  } catch {
+    return null;
+  }
+}
+
 /**
- * 开发期 mock SSE：把 mock/stream.txt 当作真实事件流发出去。
+ * 开发期 mock SSE 文件列表：读取 mock/sse/*.txt，文件名（去扩展名）即 key。
+ * 往 mock/sse/ 里加抓包文件即可在 /dev/benchmark 中选择回放。
+ */
+function createMockSseListHandler() {
+  return (req, res) => {
+    const files = readMockDir(MOCK_SSE_DIR, '.txt');
+    if (!files) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: 'mock/sse 目录不存在' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(files.map((file) => ({ key: file.replace(/\.txt$/, ''), title: file }))));
+  };
+}
+
+/**
+ * 开发期 mock SSE：把 mock/sse/{key}.txt 当作真实事件流发出去。
  *
  * 用于 /dev/benchmark 验证「客户端通过 SSE 接收」的整条链路（fetch + 流式读取 + 逐条渲染）。
  * 查询参数 `speed`：每秒事件数；`0`（默认）表示全速分块发送，`13` 接近该日志的真实速率。
@@ -70,13 +103,22 @@ const DEV_PROXY = {
  */
 function createMockSseHandler() {
   return (req, res) => {
+    // 只匹配目录内已有文件名，避免路径穿越
+    const files = readMockDir(MOCK_SSE_DIR, '.txt');
+    const filename = `${req.params.key}.txt`;
+    if (!files || !files.includes(filename)) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: `mock/sse/${filename} 不存在` }));
+      return;
+    }
     let text;
     try {
-      text = fs.readFileSync(path.resolve(__dirname, 'mock/stream.txt'), 'utf8');
+      text = fs.readFileSync(path.join(MOCK_SSE_DIR, filename), 'utf8');
     } catch {
       res.statusCode = 404;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ detail: 'mock/stream.txt 不存在' }));
+      res.end(JSON.stringify({ detail: `mock/sse/${filename} 不存在` }));
       return;
     }
 
@@ -123,24 +165,70 @@ function createMockSseHandler() {
 }
 
 /**
- * 开发期 mock 历史消息：把 mock/messages.txt 当作 GET /sessions/{id}/messages 的响应体。
- * 文件由 mock/stream.txt 的事件经 SDK（AssistantMsg + appendEvent）重放生成，
- * 结构与真实接口一致：`{ messages: Msg[], is_running }`。
- * 用于 /dev/benchmark 对比「SSE 事件流回放」与「历史整载」两条渲染路径。
+ * 开发期 mock 会话列表：读取 mock/sessions/*.json 的元数据（不含消息体）。
+ * 文件名（去扩展名）即 key（按文件名排序）；往目录里加文件即可在 /dev/benchmark 下拉里选择。
+ * 消息体由 /mock/sessions/:key 按需返回，便于基准页把 fetch 耗时一并计入统计。
  */
-function createMockMessagesHandler() {
+function createMockSessionsListHandler() {
   return (req, res) => {
-    let body;
-    try {
-      body = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'mock/messages.txt'), 'utf8'));
-    } catch {
+    const files = readMockDir(MOCK_SESSION_DIR, '.json');
+    if (!files) {
       res.statusCode = 404;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ detail: 'mock/messages.txt 不存在或不是合法 JSON' }));
+      res.end(JSON.stringify({ detail: 'mock/sessions 目录不存在' }));
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(body));
+    try {
+      const sessions = files.map((file) => {
+        const body = JSON.parse(fs.readFileSync(path.join(MOCK_SESSION_DIR, file), 'utf8'));
+        return {
+          key: file.replace(/\.json$/, ''),
+          title: body.title || file,
+        };
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(sessions));
+    } catch (e) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: `mock/sessions 解析失败：${e.message}` }));
+    }
+  };
+}
+
+/**
+ * 开发期 mock 会话消息：把 mock/sessions/{key}.json 当作 GET /sessions/{id}/messages 的响应体。
+ * 文件结构为 `{ title, messages: Msg[], is_running? }`（messages 与真实接口一致）；
+ * ai-report.json 由 mock/sse/ai-report.txt 的事件经 SDK（AssistantMsg + appendEvent）重放生成，
+ * 用于 /dev/benchmark 对比「SSE 事件流回放」与「历史整载」两条渲染路径。
+ */
+function createMockSessionHandler() {
+  return (req, res) => {
+    // 只匹配目录内已有文件名，避免路径穿越
+    const files = readMockDir(MOCK_SESSION_DIR, '.json');
+    const filename = `${req.params.key}.json`;
+    if (!files || !files.includes(filename)) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: `mock/sessions/${filename} 不存在` }));
+      return;
+    }
+    try {
+      const body = JSON.parse(fs.readFileSync(path.join(MOCK_SESSION_DIR, filename), 'utf8'));
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(
+        JSON.stringify({
+          key: req.params.key,
+          title: body.title || filename,
+          messages: body.messages || [],
+          is_running: body.is_running ?? false,
+        }),
+      );
+    } catch (e) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ detail: `mock/sessions/${filename} 解析失败：${e.message}` }));
+    }
   };
 }
 
@@ -160,8 +248,10 @@ module.exports = {
     host: '0.0.0.0',
     proxy: DEV_PROXY,
     before(app) {
-      app.get('/mock/stream', createMockSseHandler());
-      app.get('/mock/messages', createMockMessagesHandler());
+      app.get('/mock/sse', createMockSseListHandler());
+      app.get('/mock/sse/:key', createMockSseHandler());
+      app.get('/mock/sessions', createMockSessionsListHandler());
+      app.get('/mock/sessions/:key', createMockSessionHandler());
     },
   },
   chainWebpack(config) {

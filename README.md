@@ -43,16 +43,16 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ## 开发期性能基准：SSE 回放
 
-聊天区的渲染成本主要来自 SSE 事件流：一次回复可能拆成数千条增量事件，逐条触发渲染会让耗时和组件更新次数迅速放大。仓库内置基准页 [/dev/benchmark](src/views/dev/benchmark.vue)（侧边栏「回放基准」），用真实抓包日志走真实链路回放，便于做同机、可复现的前后对比。页面提供两条渲染路径：「SSE 拉流回放」按所选节奏送达事件，「拉取历史消息」一次性上屏完整消息，可对比两条路径的开销；此外可用「选择日志文件回放」直接回放本地抓包日志（例如团队流水线），不依赖 devServer。
+聊天区的渲染成本主要来自 SSE 事件流：一次回复可能拆成数千条增量事件，逐条触发渲染会让耗时和组件更新次数迅速放大。仓库内置基准页 [/dev/benchmark](src/views/dev/benchmark.vue)（侧边栏「回放基准」），用真实抓包日志走真实链路回放，便于做同机、可复现的前后对比。页面提供两条渲染路径：「SSE 拉流回放」按所选节奏送达事件；「Sessions 会话」下拉可选择任意会话样例一次性上屏，其中 `ai-report` 由同一份事件重放生成，可对比两条路径的开销，其余为各类错误场景样例（429、各 ErrorType、中断、发送失败、最大迭代等），无需后端即可预览错误 UI。此外可用「选择日志文件回放」直接回放本地抓包日志（例如团队流水线），不依赖 devServer。`mock/` 数据按目录区分：`mock/sse/` 放 SSE 抓包（`*.txt`），`mock/sessions/` 放会话历史（`*.json`，`{ title, messages }`），往目录里加文件即可自动出现在基准页的下拉选择中。
 
 ### 回放链路
 
-- **数据源**：`mock/stream.txt` 是一次真实回复的抓包（1.5 MB）。`vue.config.js` 的 devServer 中间件提供 `/mock/stream`，按 SSE 帧原样发出；该路由只在 `pnpm dev` 下存在，生产构建不包含。
+- **数据源**：`mock/sse/ai-report.txt` 是一次真实回复的抓包（1.5 MB），`mock/sse/markdown-stream.txt` 是 Markdown 流式渲染样例的 SSE 抓包。`vue.config.js` 的 devServer 中间件提供 `/mock/sse`（列出 `mock/sse/*.txt`）与 `/mock/sse/:key`（按 SSE 帧原样发出所选文件），页面下拉选择回放文件；该路由只在 `pnpm dev` 下存在，生产构建不包含。
 - **客户端**：与 [src/api/session.js](src/api/session.js) 的 `streamEvents` 共用同一段攒批实现 [src/utils/SseBatchStream.js](src/utils/SseBatchStream.js)——`fetch` + `ReadableStream` + 按 `data:` 行解析；分片快于 50 ms（`SSE_RENDER_INTERVAL_MS`）时先进缓冲区，到点放行且单批 ≤ 200 条（`SSE_BATCH_MAX`），每批后 `nextTick`。
-- **节奏**：下拉框通过 `?speed=` 控制每秒事件数。`0`（全速）每拍写 200 帧；大于 0 时按 20 ms 节拍发送 `round(speed / 50)` 条。`13` 接近该日志的真实速率（约 13 条/秒）。
+- **节奏**：下拉框通过 `?speed=` 控制每秒事件数。`0`（全速）每拍写 200 帧；大于 0 时按 20 ms 节拍发送 `round(speed / 50)` 条。预设档位为全速 / 10000 / 1000 / 100 / 10 条/秒（`10` 为低速模拟档，不代表抓包的原始节奏）。
 - **收尾**：mock 发完不主动关连接（与真实 SSE 一致），客户端收到 `REPLY_END` 后主动取消响应体（`SseBatchStream` 迭代收尾时释放读取锁）。
-- **历史整载**：devServer 中间件同时提供 `/mock/messages`，返回 `mock/messages.txt`——由同一份事件经 SDK（AssistantMsg + appendEvent）重放生成的完整消息列表，结构与真实接口一致。「拉取历史消息」按钮一次性 `SET_MESSAGES` 上屏，用于对比「事件流回放」与「历史整载」两条渲染路径，渲染次数走同一探针。
 - **本地日志回放**：「选择日志文件回放」读取本地 SSE 抓包（如 7 MB 的团队流水线 TeamPipeline.txt），不经过 devServer，解析后按同一节奏与同一消费流程渲染（事件原样交给 `processEvents`，不做额外展开）。
+- **会话样例**：devServer 中间件提供 `/mock/sessions`（`mock/sessions/*.json` 的元数据列表）与 `/mock/sessions/:key`（单个文件的消息体 `{ title, messages, is_running }`，结构与历史接口一致）。「Sessions 会话」下拉选择后按 key 拉取并一次性 `SET_MESSAGES` 上屏，记录拉取 + 渲染耗时与渲染次数：选 `ai-report.json`（由 `mock/sse/ai-report.txt` 经 SDK 重放生成）可对比「事件流回放」与「历史整载」两条路径；其余为错误场景样例（如 `01-rate-limit-assistant.json`）与 Markdown 渲染样例（`markdown-static.json` / `markdown-xss.json` / `markdown-echarts.json`，分别对应静态样例、XSS 过滤与 23 类 ECharts 复杂示例），不依赖后端数据库。
 
 ### 指标口径
 
@@ -68,7 +68,7 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ### 回放数据构成
 
-`mock/stream.txt` 共 5907 帧 / 5876 条事件（`:heartbeat` 注释帧不计），1.5 MB：
+`mock/sse/ai-report.txt` 共 5907 帧 / 5876 条事件（`:heartbeat` 注释帧不计），1.5 MB：
 
 | 事件类型                                      | 条数         |
 | --------------------------------------------- | ------------ |

@@ -148,10 +148,7 @@ export default defineComponent({
       { to: { name: 'skill' }, icon: 'lucide:blocks', label: '技能' },
     ];
     if (process.env.NODE_ENV === 'development') {
-      navItems.push(
-        { to: { name: 'dev-markdown' }, icon: 'lucide:file-text', label: 'Markdown 验证' },
-        { to: { name: 'dev-benchmark' }, icon: 'lucide:gauge', label: '回放基准' },
-      );
+      navItems.push({ to: { name: 'dev-benchmark' }, icon: 'lucide:gauge', label: '回放基准' });
     }
     return {
       agentscopeLogo,

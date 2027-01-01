@@ -1,0 +1,97 @@
+{
+  "title": "错误场景 · 429 限流（历史消息）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我写一段发布公告。",
+          "id": "fc7e89971763f63b3c38c2e49c471a44",
+          "created_at": "2027-01-01T08:59:02.000000",
+          "finished_at": "2027-01-01T08:59:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "78e8896809608b8ae114abdbca54864a",
+      "metadata": {},
+      "created_at": "2027-01-01T08:59:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:59:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "好的，我来为你起草发布公告：",
+          "id": "9e514f84bb42a3c85a2769d683fa9637",
+          "created_at": "2027-01-01T08:59:05.000000",
+          "finished_at": "2027-01-01T08:59:06.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "fd09c7cc116d9094e0eaae83f446c730",
+      "metadata": {},
+      "created_at": "2027-01-01T08:59:05.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:59:06.500000",
+      "finished_reason": "error",
+      "structured_output": null,
+      "error": {
+        "type": "rate_limit",
+        "message": "Rate limit or quota exceeded — try again later."
+      }
+    },
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "继续",
+          "id": "27462b8257c7bfdaaa4057eca277a3d4",
+          "created_at": "2027-01-01T08:59:09.500000",
+          "finished_at": "2027-01-01T08:59:09.500000"
+        }
+      ],
+      "role": "user",
+      "id": "792f68b26c8392b45d7133eca20b76b8",
+      "metadata": {},
+      "created_at": "2027-01-01T08:59:09.500000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:59:09.500000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "发布公告草稿：\n\n各位同事，新版本将于本周五发布，请提前完成回归测试。",
+          "id": "d78a348faedd7865abd6220eb21cb739",
+          "created_at": "2027-01-01T08:59:12.500000",
+          "finished_at": "2027-01-01T08:59:14.000000"
+        }
+      ],
+      "role": "assistant",
+      "id": "b04850951038690f67a8464f4436f133",
+      "metadata": {},
+      "created_at": "2027-01-01T08:59:12.500000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 42,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T08:59:14.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

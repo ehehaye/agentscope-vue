@@ -1,0 +1,52 @@
+{
+  "title": "错误场景 · 达到最大迭代次数（尾部提醒）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "帮我梳理这份需求并生成任务清单。",
+          "id": "fbef3cf3ed6bdbf716f316ac5387fdc0",
+          "created_at": "2027-01-01T08:46:02.000000",
+          "finished_at": "2027-01-01T08:46:02.000000"
+        }
+      ],
+      "role": "user",
+      "id": "6a2301ec035d618352ca9505bee28a66",
+      "metadata": {},
+      "created_at": "2027-01-01T08:46:02.000000",
+      "usage": null,
+      "finished_at": "2027-01-01T08:46:02.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "我已开始拆分需求并完成了前两步，但本轮迭代次数已耗尽，还没有生成最终清单。",
+          "id": "d8a167f3f4eda3daa5b49b6aec9a0bea",
+          "created_at": "2027-01-01T08:46:05.000000",
+          "finished_at": "2027-01-01T08:46:06.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "6d3e545658a15eacc17ce6089f472bb3",
+      "metadata": {},
+      "created_at": "2027-01-01T08:46:05.000000",
+      "usage": {
+        "input_tokens": 1280,
+        "output_tokens": 42,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-01T08:46:06.500000",
+      "finished_reason": "exceed_max_iters",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}
