@@ -9,12 +9,14 @@ function resolveBinding(node) {
   return { component: resolved.component, data: { class: cls, style, props: rest, attrs: rest } };
 }
 
-function renderChildren(h, node) {
+function renderChildren(h, node, streaming) {
   const list = node.children || [];
   return list.map((child, index) =>
     child.type === 'text'
-      ? h(TextNodeRenderer, { key: 'text-' + index, props: { data: child.data } })
-      : h(NodeRenderer, { key: 'node-' + index, props: { node: child } }),
+      ? streaming
+        ? h(TextNodeRenderer, { key: 'text-' + index, props: { data: child.data } })
+        : child.data
+      : h(NodeRenderer, { key: 'node-' + index, props: { node: child, streaming } }),
   );
 }
 
@@ -26,11 +28,15 @@ export default {
       type: Object,
       required: true,
     },
+    streaming: {
+      type: Boolean,
+      default: false,
+    },
   },
   render(h, ctx) {
     const node = ctx.props.node;
     const { component, data } = resolveBinding(node);
-    return h(component, data, renderChildren(h, node));
+    return h(component, data, renderChildren(h, node, ctx.props.streaming));
   },
 };
 </script>

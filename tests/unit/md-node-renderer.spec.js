@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import NodeRenderer from '@/components/md/NodeRenderer.vue';
+import TextNodeRenderer from '@/components/md/TextNodeRenderer.vue';
 import { registerTagComp } from '@/components/md/registry';
 
 describe('NodeRenderer', () => {
@@ -64,5 +65,34 @@ describe('NodeRenderer', () => {
     const wrapper = mount(NodeRenderer, { propsData: { node } });
     expect(wrapper.find('em.nr').exists()).toBe(true);
     expect(wrapper.find('em.nr').text()).toBe('from-prop');
+  });
+});
+
+describe('NodeRenderer streaming 文本节点', () => {
+  const node = {
+    type: 'tag',
+    tagName: 'div',
+    attribs: {},
+    children: [
+      { type: 'text', data: 'outer' },
+      {
+        type: 'tag',
+        tagName: 'span',
+        attribs: {},
+        children: [{ type: 'text', data: 'nested' }],
+      },
+    ],
+  };
+
+  it('非 streaming 时直接渲染文本 vnode，不创建 TextNodeRenderer 实例', () => {
+    const wrapper = mount(NodeRenderer, { propsData: { node } });
+    expect(wrapper.text()).toBe('outernested');
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(false);
+  });
+
+  it('streaming 时递归子节点都使用 TextNodeRenderer', () => {
+    const wrapper = mount(NodeRenderer, { propsData: { node, streaming: true } });
+    expect(wrapper.findAllComponents(TextNodeRenderer)).toHaveLength(2);
+    expect(wrapper.text()).toBe('outernested');
   });
 });

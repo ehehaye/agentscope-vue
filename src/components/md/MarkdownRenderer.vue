@@ -4,6 +4,7 @@
       v-for="(node, index) in astTree"
       :key="index"
       :node="node"
+      :streaming="textNodesStreaming"
     />
   </div>
 </template>
@@ -18,6 +19,23 @@ import { reuseUnchanged } from '@/utils/ast';
 // 流式输出时最快每 120ms 重新解析一次，避免每来一小段就整篇重排
 const RENDER_INTERVAL_MS = 120;
 
+/** 当前选区是否与本组件 DOM 有交集：有交集时不能替换 Text 节点，否则会丢失选区。 */
+function selectionIntersects(el) {
+  if (!el || typeof window === 'undefined' || typeof window.getSelection !== 'function') return false;
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) return false;
+  for (let i = 0; i < selection.rangeCount; i += 1) {
+    const range = selection.getRangeAt(i);
+    if (!range) continue;
+    if (typeof range.intersectsNode === 'function') {
+      if (range.intersectsNode(el)) return true;
+    } else if (el.contains(range.startContainer) || el.contains(range.endContainer)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export default defineComponent({
   name: 'MarkdownRenderer',
   components: {
@@ -28,17 +46,38 @@ export default defineComponent({
       type: String,
       default: '',
     },
+    // 文本节点是否持续更新（流式）：为 true 时走 TextNodeRenderer 保留文本节点与选区；
+    // 静态内容直接用文本 vnode，省去每个文本节点一个组件实例。
+    streaming: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       renderTimer: null,
       astTree: [],
+      // 流式开始后保持 TextNodeRenderer；流式结束时仅在选区未落在本组件内时才切回纯文本 vnode
+      textNodesStreaming: false,
     };
   },
   watch: {
     content: {
       handler() {
         this.updateAstTree();
+      },
+      immediate: true,
+    },
+    streaming: {
+      handler(val) {
+        if (val) {
+          this.textNodesStreaming = true;
+          return;
+        }
+        // 流式结束后若用户选区落在本组件内，继续保留 TextNodeRenderer，避免切换组件/文本
+        // vnode 时替换 DOM 中的 Text 节点导致选区丢失；无交集则切回纯文本 vnode 回收实例
+        if (selectionIntersects(this.$el)) return;
+        this.textNodesStreaming = false;
       },
       immediate: true,
     },
@@ -52,7 +91,7 @@ export default defineComponent({
   methods: {
     updateAstTree() {
       // 首次渲染立即执行；此后把间隔内的多次变化合并成一次解析。
-      const wait = this.lastRenderAt ? RENDER_INTERVAL_MS - (performance.now() - this.lastRenderAt) : 0;
+      const wait = this.lastRenderAt != null ? RENDER_INTERVAL_MS - (performance.now() - this.lastRenderAt) : 0;
       if (wait <= 0) {
         if (this.renderTimer) {
           clearTimeout(this.renderTimer);
