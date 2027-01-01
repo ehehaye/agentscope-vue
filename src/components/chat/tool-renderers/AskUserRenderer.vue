@@ -2,13 +2,13 @@
   <div v-if="!result" />
   <div
     v-else-if="isRunning"
-    class="tw-flex tw-flex-col tw-rounded-sm tw-border tw-bg-background"
+    class="tw-flex tw-flex-col tw-rounded-sm tw-border tw-bg-background tw-text-xs"
   >
     <div class="tw-px-2 tw-py-1 tw-whitespace-nowrap tw-overflow-x-auto">等待用户作答</div>
   </div>
   <div
     v-else-if="isInterrupted"
-    class="tw-flex tw-flex-col tw-rounded-sm tw-border tw-bg-background"
+    class="tw-flex tw-flex-col tw-rounded-sm tw-border tw-bg-background tw-text-xs"
   >
     <div class="tw-px-2 tw-py-1 tw-whitespace-nowrap tw-overflow-x-auto">{{ interruptedText }}</div>
   </div>

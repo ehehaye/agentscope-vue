@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-rounded-md tw-border tw-border-border tw-bg-muted tw-p-2 tw-text-sm">
+  <div class="tw-text-sm">
     <Collapsible
       :open="open"
       stretch
@@ -39,7 +39,7 @@
           </span>
         </div>
       </template>
-      <div class="tw-mt-2 tw-flex tw-flex-col tw-gap-2">
+      <div class="tw-mt-2 tw-flex tw-flex-col tw-gap-2 tw-rounded-md tw-bg-muted tw-p-2">
         <ToolCallRow
           v-for="pair in calls"
           :key="pair.call.id"

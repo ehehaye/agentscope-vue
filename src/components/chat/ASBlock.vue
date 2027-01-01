@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="tw-text-sm">
     <template v-if="block.type === 'text'">
       <ExpandableText
         v-if="expandable"
@@ -7,7 +7,7 @@
       />
       <div
         v-else-if="plain"
-        class="tw-whitespace-pre-wrap tw-break-words"
+        class="as-block-plain tw-whitespace-pre-wrap tw-break-words"
       >
         {{ block.text }}
       </div>
@@ -25,9 +25,9 @@
         @update:open="onThinkingOpenChange"
       >
         <template #trigger>
+          {{ isThinkingRunning ? '思考中' : '思考完成' }}
           <StateMeta
             :state="isThinkingRunning ? 'running' : 'success'"
-            :label="isThinkingRunning ? '思考中' : '思考完成'"
             :duration="thinkingDuration"
           />
         </template>
@@ -44,11 +44,14 @@
     </template>
 
     <template v-else-if="block.type === 'hint'">
-      <Collapsible trigger-class="tw-text-sm tw-text-muted-foreground">
+      <Collapsible
+        stretch
+        trigger-class="tw-text-sm tw-text-muted-foreground"
+      >
         <template #trigger>
           <span>{{ hintLabel }}</span>
         </template>
-        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm">
+        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm tw-text-muted-foreground">
           <ASBlock
             v-for="(item, idx) in hintItems"
             :key="idx"
@@ -148,3 +151,10 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="less" scoped>
+// 与 MarkdownRenderer 的正文行高（1.8）保持一致，纯文本 hint 与思考内容视觉统一
+.as-block-plain {
+  line-height: 1.8;
+}
+</style>
