@@ -47,7 +47,7 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ### 回放链路
 
-- **数据源**：`mock/sse/ai-report.txt` 是一次真实回复的抓包（1.5 MB），`mock/sse/markdown-stream.txt` 是 Markdown 流式渲染样例的 SSE 抓包；页面下拉选择后由 devServer 中间件按 SSE 帧原样回放（仅 `pnpm dev` 下存在，生产构建不包含）。mock 目录格式、devServer 接口与基准页 URL 参数约定见 [AGENTS.md](AGENTS.md)。
+- **数据源**：`mock/sse/ai-report.txt` 是一次真实回复的抓包（约 529 KB），`mock/sse/markdown-stream.txt` 是 Markdown 流式渲染样例的 SSE 抓包；页面下拉选择后由 devServer 中间件按 SSE 帧原样回放（仅 `pnpm dev` 下存在，生产构建不包含）。mock 目录格式、devServer 接口与基准页 URL 参数约定见 [AGENTS.md](AGENTS.md)。
 - **客户端**：与 [src/api/session.js](src/api/session.js) 的 `streamEvents` 共用同一段攒批实现 [src/utils/SseBatchStream.js](src/utils/SseBatchStream.js)——`fetch` + `ReadableStream` + 按 `data:` 行解析；分片快于 50 ms（`SSE_RENDER_INTERVAL_MS`）时先进缓冲区，到点放行且单批 ≤ 200 条（`SSE_BATCH_MAX`），每批后 `nextTick`。
 - **节奏**：下拉框通过 `?speed=` 控制每秒事件数，预设档位为全速 / 10000 / 1000 / 100 / 10 条/秒（`10` 为模拟低速档，不代表任何抓包的原始节奏）；节拍换算见 [AGENTS.md](AGENTS.md)。
 - **收尾**：mock 发完不主动关连接（与真实 SSE 一致），客户端收到 `REPLY_END` 后主动取消响应体（`SseBatchStream` 迭代收尾时释放读取锁）。
@@ -68,13 +68,13 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ### 回放数据构成
 
-`mock/sse/ai-report.txt` 共 5907 帧 / 5876 条事件（`:heartbeat` 注释帧不计），1.5 MB：
+`mock/sse/ai-report.txt` 共 2077 帧 / 2046 条事件（`:heartbeat` 注释帧 31 个不计），约 529 KB：
 
 | 事件类型                                      | 条数         |
 | --------------------------------------------- | ------------ |
-| `THINKING_BLOCK_DELTA`                        | 3991         |
-| `TEXT_BLOCK_DELTA`                            | 1261         |
-| `TOOL_CALL_DELTA`                             | 520          |
+| `THINKING_BLOCK_DELTA`                        | 782          |
+| `TEXT_BLOCK_DELTA`                            | 644          |
+| `TOOL_CALL_DELTA`                             | 516          |
 | `TOOL_CALL_START` / `TOOL_CALL_END`           | 15 / 15      |
 | `TOOL_RESULT_START` / `_TEXT_DELTA` / `_END`  | 15 / 15 / 15 |
 | `MODEL_CALL_START` / `MODEL_CALL_END`         | 5 / 5        |
@@ -83,22 +83,25 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 | `REPLY_START` / `REPLY_END`                   | 1 / 1        |
 | `HINT_BLOCK`                                  | 1            |
 
-文本增量合计 7383 字，最终渲染为 39 个内容块。
+文本增量合计 4971 字，最终渲染为 39 个内容块。
 
 ### 实测结果
 
-同一台机器、dev 模式、Chromium 内核浏览器下的一次运行：
+2026-01-01 在 dev 模式、Chrome（headless，macOS）下重测，渲染探针已收敛为仅统计 `ChatContent` 子树内组件（[`8a478ee`](https://github.com/ehehaye/agentscope-vue/commit/8a478ee)）；全速与 1000 条/秒各跑 3 次取代表值，100 条/秒跑 1 次：
 
-| 节奏       | 耗时   | 每条    | 渲染次数 | 块数 | 文本字符 | 与日志一致 |
-| ---------- | ------ | ------- | -------- | ---- | -------- | ---------- |
-| 全速（0）  | 0.14 s | 0.02 ms | 1013     | 39   | 7383     | 是         |
-| 1000 条/秒 | 6.23 s | 1.06 ms | 3047     | 39   | 7383     | 是         |
+| 节奏       | 耗时    | 每条     | 渲染次数 | 块数 | 文本字符 | 与日志一致 |
+| ---------- | ------- | -------- | -------- | ---- | -------- | ---------- |
+| 全速（0）  | 0.08 s  | 0.04 ms  | 646      | 39   | 4971     | 是         |
+| 1000 条/秒 | 2.18 s  | 1.07 ms  | 1325     | 39   | 4971     | 是         |
+| 100 条/秒  | 21.78 s | 10.64 ms | 5810     | 39   | 4971     | 是         |
 
-两次回放的渲染结果 DOM 占用一致：元素 1080 个、文本节点 676 个。
+各节奏回放的渲染结果一致：SSE 回放 DOM 元素 758 个、文本节点 341 个；Sessions 会话页整载 `ai-report` 为 1 条消息、耗时约 46 ms（43–54 ms）、渲染 24 次、DOM 元素 748 个 / 文本节点 341 个。
 
-全速回放的耗时几乎都是渲染成本；节流回放的耗时由等待主导——1000 条/秒下耗时几乎全是 mock 服务端的 20 ms 节拍与定时器漂移（用等价脚本实测纯发送节奏就要 6.19 s，不含任何渲染），渲染开销只占约 1%。渲染次数由消费节奏决定：攒批把放行频率封顶在 20 次/秒，不再随网络分片变密而上升。这一栏要结合节奏解读，不能跨节奏横向比较。
+全速回放的耗时几乎都是渲染成本；节流回放的耗时由等待主导——1000 条/秒下 20 ms 节拍本身约 2.06 s（103 拍），渲染开销只占约 5%。渲染次数由消费节奏决定：攒批把放行频率封顶在 20 次/秒，但持续越久放行批次越多（100 条/秒约 1020 批、1000 条/秒约 103 批），同一时刻活跃的块越多每批更新的组件也越多（1000 条/秒约 13 次/批、100 条/秒约 5.7 次/批），因此这一栏只能同节奏前后对比，不能跨节奏横向比较。
 
 ### 优化前后
+
+> 以下历史对比中的渲染次数来自旧口径（统计整页组件，含控制区控件被连带强制更新的噪声），与上文重测数字不可直接混比。
 
 [`d49119f`](https://github.com/ehehaye/agentscope-vue/commit/d49119f)（SSE 事件按批处理并收敛渲染成本）用本页做了全速回放对比：
 
@@ -133,7 +136,7 @@ MarkdownRenderer 的 **AST 结构共享**（[src/utils/ast.js](src/utils/ast.js)
 | 全速       | 735            | 1013           |
 | 1000 条/秒 | 5859           | 3047           |
 
-1000 条/秒下消息本体的更新（ASBlock / Collapsible / transition 等）随放行频率近似减半；全速回放因尾部定时器多出一拍，渲染次数略升，量级不变。Top 8 还暴露了一个与消息渲染无关的开销：页面自身的统计 / 进度 ref 每批刷新时，所有带插槽的子组件（按钮、下拉框内部）会被 Vue 2 连带强制更新——攒批后这类刷新随批频下降，但页面级状态刷新在长会话 + 更高速率下仍值得按节奏节流。
+1000 条/秒下消息本体的更新（ASBlock / Collapsible / transition 等）随放行频率近似减半；全速回放因尾部定时器多出一拍，渲染次数略升，量级不变。Top 8 还暴露了一个与消息渲染无关的开销：页面自身的统计 / 进度 ref 每批刷新时，所有带插槽的子组件（按钮、下拉框内部）会被 Vue 2 连带强制更新——攒批后这类刷新随批频下降，但页面级状态刷新在长会话 + 更高速率下仍值得按节奏节流。该噪声已在 [`8a478ee`](https://github.com/ehehaye/agentscope-vue/commit/8a478ee) 中通过探针只统计 `ChatContent` 子树排除。
 
 ### 文本节点渲染与实例收敛
 
