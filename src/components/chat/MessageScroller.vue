@@ -9,35 +9,41 @@
       <slot />
     </Scrollbar>
     <!-- 用户上翻阅读历史时才出现的浮层按钮组：竖排放在右下角胶囊内，避开中间正文阅读列 -->
-    <div
-      v-if="showScrollButtons && (showScrollButton || showTopButton)"
-      class="tw-absolute tw-bottom-4 tw-right-4 tw-flex tw-flex-col tw-gap-1 tw-rounded-full tw-border tw-border-border tw-bg-background tw-p-1 tw-shadow-md"
-    >
-      <button
-        v-if="showTopButton"
-        type="button"
-        title="回到顶部"
-        class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
-        @click="scrollToTop"
+    <transition name="as-scroller-pill">
+      <div
+        v-if="showScrollButtons && (showScrollButton || showTopButton)"
+        class="tw-absolute tw-bottom-4 tw-right-4 tw-flex tw-flex-col tw-gap-1 tw-rounded-full tw-border tw-border-border tw-bg-background tw-p-1 tw-shadow-md"
       >
-        <Icon
-          icon="lucide:chevrons-up"
-          class="tw-h-4 tw-w-4"
-        />
-      </button>
-      <button
-        v-if="showScrollButton"
-        type="button"
-        title="回到底部"
-        class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
-        @click="scrollToBottom"
-      >
-        <Icon
-          icon="lucide:chevrons-down"
-          class="tw-h-4 tw-w-4"
-        />
-      </button>
-    </div>
+        <transition name="as-scroller-btn">
+          <button
+            v-if="showTopButton"
+            type="button"
+            title="回到顶部"
+            class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
+            @click="scrollToTop"
+          >
+            <Icon
+              icon="lucide:chevrons-up"
+              class="tw-h-4 tw-w-4"
+            />
+          </button>
+        </transition>
+        <transition name="as-scroller-btn">
+          <button
+            v-if="showScrollButton"
+            type="button"
+            title="回到底部"
+            class="tw-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-text-muted-foreground hover:tw-bg-row-hover hover:tw-text-foreground"
+            @click="scrollToBottom"
+          >
+            <Icon
+              icon="lucide:chevrons-down"
+              class="tw-h-4 tw-w-4"
+            />
+          </button>
+        </transition>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -206,5 +212,40 @@ export default defineComponent({
 /* 关闭浏览器滚动锚定，避免程序钉底后被锚点补偿把 scrollTop 拉回，导致末尾内容停在折叠线下 */
 .as-message-scroller .el-scrollbar__wrap {
   overflow-anchor: none;
+}
+
+/* 浮层按钮组入场/退场：整体从右下角轻微上浮淡入，单个按钮再缩放弹出 */
+.as-message-scroller {
+  .as-scroller-pill {
+    transform-origin: bottom right;
+
+    &-enter-active,
+    &-leave-active {
+      transition:
+        opacity 0.18s cubic-bezier(0.2, 0, 0, 1),
+        transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    &-enter,
+    &-leave-to {
+      opacity: 0;
+      transform: translateY(6px) scale(0.94);
+    }
+  }
+
+  .as-scroller-btn {
+    &-enter-active,
+    &-leave-active {
+      transition:
+        opacity 0.14s ease,
+        transform 0.14s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    &-enter,
+    &-leave-to {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
 }
 </style>

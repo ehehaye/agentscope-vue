@@ -121,6 +121,19 @@ export default defineComponent({
     font-size: 20px;
   }
 
+  // 补齐 h4-h6 的字号层级（此前 h4 回落到正文字号、h5/h6 走浏览器默认值）
+  .md-h4 {
+    font-size: 16px;
+  }
+
+  .md-h5 {
+    font-size: 14px;
+  }
+
+  .md-h6 {
+    font-size: 12px;
+  }
+
   .md-p {
     margin: @spacing-sm 0;
   }
@@ -247,6 +260,15 @@ export default defineComponent({
     border: none;
     border-top: 1px solid @border-color;
     margin: @spacing-lg 0;
+  }
+
+  // 首尾块的外边距不叠加到容器内边距上（消息气泡里与折叠头的 10px 内边距保持一致）
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
   }
 
   @import (less) '~highlight.js/styles/1c-light.css';

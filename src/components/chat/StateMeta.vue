@@ -1,11 +1,11 @@
 <template>
   <span class="tw-flex tw-items-center tw-gap-2">
+    <StateIcon :state="state" />
     <span
       v-if="label"
       :class="{ shimmer: state === 'running' }"
       >{{ label }}</span
     >
-    <StateIcon :state="state" />
     <span
       v-if="duration"
       class="tw-shrink-0 tw-text-xs tw-text-gray-400 tw-tabular-nums"

@@ -35,7 +35,7 @@
         <div class="tw-relative tw-mt-2">
           <div
             id="as-sop-delivery-content"
-            class="tw-rounded-lg tw-border tw-border-border tw-p-4"
+            class="tw-rounded-lg tw-border tw-border-border tw-p-4 tw-text-sm"
           >
             <ASBlock
               v-for="(block, index) in submissionBlocks"

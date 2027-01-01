@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-rounded-md tw-border tw-border-border tw-bg-muted tw-p-2 tw-text-sm">
+  <div>
     <Collapsible
       :open="open"
       stretch
@@ -8,7 +8,11 @@
     >
       <template #trigger>
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
-          <span :class="{ shimmer: hasRunningCall }">{{ title }}</span>
+          <span
+            class="tool-group-title"
+            :class="{ shimmer: hasRunningCall }"
+            >{{ title }}</span
+          >
           <DiffStats
             :insertions="insertions"
             :deletions="deletions"
@@ -39,7 +43,7 @@
           </span>
         </div>
       </template>
-      <div class="tw-mt-2 tw-flex tw-flex-col tw-gap-2">
+      <div class="tw-mt-2 tw-flex tw-flex-col tw-gap-2 tw-rounded-md tw-bg-muted tw-p-2">
         <ToolCallRow
           v-for="pair in calls"
           :key="pair.call.id"
@@ -103,3 +107,10 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="less" scoped>
+// 中文汇总标题在逗号处换行，避免把词拆到两行（如「任 / 务」）
+.tool-group-title {
+  word-break: keep-all;
+}
+</style>
