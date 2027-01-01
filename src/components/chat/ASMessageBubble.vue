@@ -37,22 +37,8 @@
           </Bubble>
         </template>
 
-        <!-- 助手回复出错 / 用户消息发送失败（如网络异常，消息实际未送达） -->
-        <div
-          v-if="message.finished_reason === 'error' || (isUser && message.error)"
-          class="tw-rounded-md tw-border tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-sm tw-text-red-900 dark:tw-border-red-900 dark:tw-bg-red-950 dark:tw-text-red-50"
-        >
-          <div class="tw-flex tw-items-center tw-gap-2 tw-font-medium">
-            <Icon
-              icon="lucide:triangle-alert"
-              class="tw-h-4 tw-w-4"
-            />
-            {{ message.finished_reason === 'error' ? '回复出错' : '发送失败' }}
-          </div>
-          <p class="tw-mt-1 tw-text-xs">
-            {{ message.error?.message || (message.finished_reason === 'error' ? '未知错误' : '消息未送达，请重试') }}
-          </p>
-        </div>
+        <!-- 助手回复出错 / 回复中断弱提示（由 ChatContent 经 resolveMessageView 派生） -->
+        <ChatErrorNotice :notice="notice" />
       </div>
 
       <div
@@ -126,15 +112,17 @@
         class="as-message-toolbar tw-flex tw-items-center tw-justify-end tw-gap-1"
       >
         <span
-          v-if="pending"
-          class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-text-muted-foreground"
-          :title="pending.tip || null"
+          v-if="status"
+          class="tw-flex tw-items-center tw-gap-1 tw-text-xs"
+          :class="status.error ? 'tw-text-red-500 dark:tw-text-red-400' : 'tw-text-muted-foreground'"
+          :title="status.tip || null"
         >
           <Icon
-            icon="lucide:loader-2"
-            class="tw-h-3 tw-w-3 tw-animate-spin"
+            :icon="status.error ? 'lucide:triangle-alert' : 'lucide:loader-2'"
+            class="tw-h-3 tw-w-3"
+            :class="{ 'tw-animate-spin': !status.error }"
           />
-          <span>{{ pending.text }}</span>
+          <span>{{ status.text }}</span>
         </span>
         <span class="tw-font-mono tw-text-xs tw-text-muted-foreground">{{ timeText }}</span>
         <CopyButton
@@ -158,16 +146,19 @@ import { formatNumber } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
+import ChatErrorNotice from './ChatErrorNotice.vue';
 import { groupMessageBlocks, messageBlockKey } from './message-blocks';
 import AudioInlineControl from './AudioInlineControl.vue';
 
 export default defineComponent({
   name: 'ASMessageBubble',
-  components: { Icon, Bubble, Badge, ASBlock, AudioInlineControl, CopyButton },
+  components: { Icon, Bubble, Badge, ASBlock, ChatErrorNotice, AudioInlineControl, CopyButton },
   props: {
     message: { type: Object, required: true },
-    /** 发送/等待提示 `{ text, tip }`；由 ChatContent 只挂到最后一条用户消息上 */
-    pending: { type: Object, default: null },
+    /** 消息工具栏状态（发送中 / 等待模型响应 / 消息发送失败），由 ChatContent 经 resolveMessageView 派生 */
+    status: { type: Object, default: null },
+    /** 气泡内错误提示（历史错误卡片 / 回复中断弱提示），同上 */
+    notice: { type: Object, default: null },
   },
   setup(props) {
     // role 在消息生命周期内不变，但 finished_at 会随 REPLY_END 变化，

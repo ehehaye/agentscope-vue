@@ -38,29 +38,16 @@
           />
           <ASMessageBubble
             :message="message"
-            :pending="index === msgs.length - 1 ? pendingSend : null"
+            :status="messageViews[index].status"
+            :notice="messageViews[index].notice"
           />
         </div>
-        <div
-          v-if="showMaxItersAlert"
-          class="tw-rounded-md tw-border tw-border-amber-200 tw-bg-amber-50 tw-p-3 tw-text-sm tw-text-amber-900 dark:tw-border-amber-900 dark:tw-bg-amber-950 dark:tw-text-amber-50"
-        >
-          <div class="tw-flex tw-items-center tw-gap-2 tw-font-medium">
-            <Icon
-              icon="lucide:triangle-alert"
-              class="tw-h-4 tw-w-4"
-            />
-            达到最大迭代次数
-          </div>
-          <p class="tw-mt-1 tw-text-xs">本轮回复已达到最大迭代次数限制。</p>
-          <el-button
-            size="mini"
-            class="tw-mt-2"
-            @click="continueAfterMaxIters"
-          >
-            继续
-          </el-button>
-        </div>
+        <ChatErrorNotice
+          v-if="tailAlert"
+          class="tw-w-full tw-max-w-65pct"
+          :notice="tailAlert"
+          @continue="sendContinue"
+        />
       </div>
     </MessageScroller>
 
@@ -137,21 +124,21 @@
 
 <script>
 import { defineComponent, computed, ref, watch, onUnmounted } from '@/composables/vue';
-import Icon from '@/components/ui/Icon';
 import { getContentBlocks } from '@agentscope-ai/agentscope/message';
-import { ReplyFinishedReason } from '@agentscope-ai/agentscope/event';
 import { SdkBlockType, SdkMessageRole, SdkToolCallState } from '@/constants/protocol';
 import { AppConnectionState, AppReplyPhase } from '@/constants/app-state';
 import { hitlKey } from '@/utils/agentscope';
 import Spinner from '@/components/ui/Spinner.vue';
 import MessageScroller from './MessageScroller.vue';
 import ASMessageBubble from './ASMessageBubble.vue';
+import ChatErrorNotice from './ChatErrorNotice.vue';
 import TextInput from './TextInput.vue';
 import FlipCard from './FlipCard.vue';
 import ConfirmCard from './ConfirmCard.vue';
 import AskUserCard from './AskUserCard.vue';
 import SubagentHitlCard from './SubagentHitlCard.vue';
 import TimeMarker from './TimeMarker.vue';
+import { resolveMessageView } from './message-view';
 import ExportButton from '@/components/exports/ExportButton.vue';
 import WorkingDirectoryDialog from '@/components/dialog/WorkingDirectoryDialog.vue';
 
@@ -161,10 +148,10 @@ const SPINNER_DELAY_MS = 150;
 export default defineComponent({
   name: 'ChatContent',
   components: {
-    Icon,
     Spinner,
     MessageScroller,
     ASMessageBubble,
+    ChatErrorNotice,
     TextInput,
     FlipCard,
     ConfirmCard,
@@ -221,18 +208,15 @@ export default defineComponent({
     // 切换会话加载历史期间：输入框保持挂载，避免被内容区加载态遮挡
     const inputPhase = computed(() => (props.loading ? AppConnectionState.LOADING : props.phase));
 
-    // 发送/等待提示只可能落在最后一条用户消息上：REPLY_START 会先插入助手占位消息。
-    const pendingSend = computed(() => {
-      const last = props.msgs[props.msgs.length - 1];
-      if (!last || last.role !== SdkMessageRole.USER) return null;
-      if (props.phase === AppReplyPhase.SENDING) return { text: '发送中…', tip: '' };
-      if (props.phase === AppReplyPhase.STREAMING) {
-        return {
-          text: '等待模型响应…',
-          tip: '模型尚未开始回复。此期间刷新或切换会话，这条消息可能还未出现在历史里。',
-        };
-      }
-      return null;
+    // 每条消息的展示状态统一由纯函数派生（状态行 / 气泡内提示 / 列表尾部提醒）
+    const messageViews = computed(() =>
+      props.msgs.map((message, index) =>
+        resolveMessageView(message, { isLast: index === props.msgs.length - 1, phase: props.phase }),
+      ),
+    );
+    const tailAlert = computed(() => {
+      const views = messageViews.value;
+      return views.length > 0 ? views[views.length - 1].alert : null;
     });
 
     // spinner 延迟显示，避免短加载闪烁。
@@ -295,13 +279,6 @@ export default defineComponent({
       return props.onSubagentAskUserSubmit({ entry, toolCall, answers });
     }
 
-    const showMaxItersAlert = computed(
-      () =>
-        props.msgs.length > 0 &&
-        props.msgs[props.msgs.length - 1].finished_reason === ReplyFinishedReason.EXCEED_MAX_ITERS &&
-        props.phase === AppReplyPhase.IDLE,
-    );
-
     function previousTimestamp(message, previous) {
       if (!previous) return new Date(message.created_at);
       return new Date(previous.finished_at || previous.created_at);
@@ -339,7 +316,7 @@ export default defineComponent({
       emit('clear-attachments');
     }
 
-    function continueAfterMaxIters() {
+    function sendContinue() {
       emit('send', [
         {
           id: crypto.randomUUID(),
@@ -354,14 +331,14 @@ export default defineComponent({
     return {
       isEmpty,
       inputPhase,
-      pendingSend,
+      messageViews,
+      tailAlert,
       inputDisabled,
       turnLimitReached,
       showSpinner,
       pendingToolCall,
       pendingAskUser,
       showFlipCard,
-      showMaxItersAlert,
       shouldShowMarker,
       previousTimestamp,
       onSend,
@@ -373,7 +350,7 @@ export default defineComponent({
       onInterrupt,
       onRemoveAttachment,
       onClearAttachments,
-      continueAfterMaxIters,
+      sendContinue,
     };
   },
 });

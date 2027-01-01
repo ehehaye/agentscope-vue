@@ -571,9 +571,9 @@ export default {
           commit('SET_PHASE', AppReplyPhase.STREAMING);
         }
       } catch (e) {
-        // 触发失败：消息实际未送达。回退状态，并在该条消息上标记失败供用户感知。
+        // 触发失败：消息实际未送达。回退状态，失败只标记在该条消息上（由消息状态行展示），
+        // 不写入全局 error，避免输入框底部重复提示。
         commit('SET_PHASE', AppReplyPhase.IDLE);
-        commit('SET_ERROR', e);
         commit(
           'SET_MESSAGES',
           replaceMessage(state.messages, userMsg.id, (msg) => ({

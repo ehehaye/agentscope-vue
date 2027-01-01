@@ -4146,7 +4146,7 @@ data:{"id": "e6300d606fc04d1a8d3d8d2bbbcd5c17", "created_at": "2026-08-30T07:40:
 
 data:{"id": "24f8caae4f31439fb670a193075b49a1", "created_at": "2026-08-30T07:40:05.177759", "metadata": {}, "type": "MODEL_CALL_END", "reply_id": "6250065a657c430f9b00f5243f9cff37", "input_tokens": 57310, "output_tokens": 9, "cache_input_tokens": 0, "cache_creation_input_tokens": 0, "finished_reason": "completed"}
 
-data:{"id": "0dadecdd94e5424fadfc7440f3385b4f", "created_at": "2026-08-30T07:40:05.178098", "metadata": {}, "type": "REPLY_END", "session_id": "44e3d6f816e640d0b26f6d21fb910e6d", "reply_id": "6250065a657c430f9b00f5243f9cff37", "finished_reason": "completed", "error": null}
+data:{"id": "0dadecdd94e5424fadfc7440f3385b4f", "created_at": "2026-08-30T07:40:05.178098", "metadata": {}, "type": "REPLY_END", "session_id": "44e3d6f816e640d0b26f6d21fb910e6d", "reply_id": "6250065a657c430f9b00f5243f9cff37", "finished_reason": "error", "error": {"type": "rate_limit", "message": "Rate limit or quota exceeded — try again later."}}
 
 :heartbeat
 

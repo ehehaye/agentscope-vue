@@ -66,13 +66,10 @@
       <!-- 底部工具栏：左侧错误/会话状态，右侧根目录、附件与操作按钮 -->
       <div class="tw-flex tw-items-center tw-justify-between tw-gap-2 tw-px-2 tw-pb-2">
         <div class="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-1 tw-pl-3 tw-text-xs">
-          <template v-if="errorText">
-            <span
-              class="tw-min-w-0 tw-truncate tw-text-red-500 dark:tw-text-red-400"
-              :title="errorText"
-              >{{ errorText }}</span
-            >
-          </template>
+          <InputErrorNotice
+            v-if="error"
+            :error="error"
+          />
           <DotSpinner
             class="tw-pl-2"
             v-else-if="phase === AppReplyPhase.STREAMING"
@@ -148,11 +145,12 @@ import { defineComponent, ref, computed, watch, onMounted, nextTick } from '@/co
 import Icon from '@/components/ui/Icon';
 import DotSpinner from '@/components/ui/DotSpinner.vue';
 import Scrollbar from '@/components/ui/Scrollbar.vue';
+import InputErrorNotice from './InputErrorNotice.vue';
 import { AppConnectionState, AppReplyPhase } from '@/constants/app-state';
 
 export default defineComponent({
   name: 'TextInput',
-  components: { Icon, DotSpinner, Scrollbar },
+  components: { Icon, DotSpinner, Scrollbar, InputErrorNotice },
   props: {
     disabled: { type: Boolean, default: false },
     /** disabled 为 true 时的占位文案，为空则使用默认提示 */
@@ -233,9 +231,7 @@ export default defineComponent({
       };
     });
 
-    // 底部左侧：有错误时展示错误文案，否则在 streaming 阶段用三点跳动表示"工作中"
-    const errorText = computed(() => (!props.error ? '' : props.error?.message || String(props.error)));
-
+    // 底部左侧：有错误时由 InputErrorNotice 展示错误文案，否则在 streaming 阶段用三点跳动表示"工作中"
     // 达到 90% 上限后计数变红提醒（maxlength <= 0 视为未配置）
     const nearLimit = computed(() => props.maxlength > 0 && value.value.length >= props.maxlength * 0.9);
 
@@ -391,7 +387,6 @@ export default defineComponent({
       attachDisabled,
       placeholder,
       sendButton,
-      errorText,
       nearLimit,
       inputHeight,
       focus,

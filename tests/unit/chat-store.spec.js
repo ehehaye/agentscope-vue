@@ -201,7 +201,7 @@ describe('chat/send 发送相位', () => {
     expect(state.phase).toBe(AppReplyPhase.STREAMING);
   });
 
-  it('POST 失败时清除标记并回退相位', async () => {
+  it('POST 失败时清除标记并回退相位，失败只挂在消息上而不写入全局 error', async () => {
     const { state, commit } = makeContext({ currentKey: 'agent-1:session-1' });
     chatApi.trigger.mockRejectedValue(new Error('network'));
 
@@ -209,6 +209,7 @@ describe('chat/send 发送相位', () => {
 
     expect(state.phase).toBe(AppReplyPhase.IDLE);
     expect(state.messages[0].error).toBeInstanceOf(Error);
+    expect(state.error).toBeNull();
   });
 });
 

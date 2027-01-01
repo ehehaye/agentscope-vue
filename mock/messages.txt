@@ -467,8 +467,11 @@
         "input_tokens": 185620,
         "output_tokens": 20402
       },
-      "finished_reason": "completed",
-      "error": null
+      "finished_reason": "error",
+      "error": {
+        "type": "rate_limit",
+        "message": "Rate limit or quota exceeded — try again later."
+      }
     }
   ],
   "is_running": false
