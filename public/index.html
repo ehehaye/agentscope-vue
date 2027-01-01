@@ -20,6 +20,9 @@
 						? stored === 'dark'
 						: window.matchMedia('(prefers-color-scheme: dark)').matches;
 				document.documentElement.classList.toggle('dark', dark);
+				// Tailwind v2 在 prefix 下把 darkMode: 'class' 的选择器编译成 `.tw-dark ...`，
+				// 必须同时挂 tw-dark 才能让 dark: 工具类生效；'dark' 仍供 CSS 变量主题使用。
+				document.documentElement.classList.toggle('tw-dark', dark);
 			} catch (e) {
 				/* localStorage 不可用时跟随脚本默认（浅色） */
 			}

@@ -32,6 +32,9 @@ export default {
     SET_DARK(state, dark) {
       state.dark = dark;
       document.documentElement.classList.toggle('dark', dark);
+      // Tailwind v2 在 prefix 下把 darkMode: 'class' 选择器编译成 `.tw-dark ...`，
+      // 与首帧脚本保持一致同步切换，dark: 工具类才会生效。
+      document.documentElement.classList.toggle('tw-dark', dark);
       try {
         localStorage.setItem(AppStorageKeys.THEME, dark ? 'dark' : 'light');
       } catch {
