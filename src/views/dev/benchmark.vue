@@ -266,7 +266,9 @@ const SESSIONS_URL = '/mock/sessions';
 const sessionUrl = (key) => `/mock/sessions/${encodeURIComponent(key)}`;
 
 /**
- * 渲染次数探针：全局 mixin 对每个组件的每次更新计数。
+ * 渲染次数探针：全局 mixin 对组件每次更新计数，仅统计 ChatContent 子树内的组件。
+ * Vue 2 会对带插槽子节点的组件在父级重渲染时强制更新，控制区的 Element UI 下拉框
+ * 因此会被基准页自身的统计刷新连带计数，需按子树过滤排除。
  * 注意 Vue.mixin 是全局注册（Vue 单例），首次进入本页后即对全应用生效且无法注销；
  * 因此用 probeEnabled 开关把计数严格限定在本页挂载期间，其它页面只剩一次布尔判断。
  * 相对 wall-clock，它不受机器负载影响，适合做优化前后对比；
@@ -274,9 +276,16 @@ const sessionUrl = (key) => `/mock/sessions/${encodeURIComponent(key)}`;
  */
 const renderProbe = { total: 0, byComp: Object.create(null) };
 let probeEnabled = false;
+/** 组件是否位于 ChatContent 子树内（含 ChatContent 自身）。 */
+function isChatComponent(vm) {
+  for (let node = vm; node; node = node.$parent) {
+    if (node.$options && node.$options.name === 'ChatContent') return true;
+  }
+  return false;
+}
 Vue.mixin({
   updated() {
-    if (!probeEnabled) return;
+    if (!probeEnabled || !isChatComponent(this)) return;
     const name = this.$options.name || this.$options._componentTag || 'anonymous';
     renderProbe.total += 1;
     renderProbe.byComp[name] = (renderProbe.byComp[name] || 0) + 1;
