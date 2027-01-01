@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
+import TextNodeRenderer from '@/components/md/TextNodeRenderer.vue';
 // 触发 md/registry 注册（md-code → MdCodeBlock、echarts），与 App 启动行为一致
 import '@/plugins/md-components';
 
@@ -9,9 +10,9 @@ import '@/plugins/md-components';
  * 测试环境不装 element-ui，CopyButton/FullscreenButton 内部的 el-button 用原生 button 桩代替。
  * MdCodeBlock 经 registry 以异步组件注册（动态 import），相关用例需先 flushPromises 等解析完成。
  */
-const render = (content) =>
+const render = (content, props = {}) =>
   mount(MarkdownRenderer, {
-    propsData: { content },
+    propsData: { content, ...props },
     stubs: {
       'el-button': {
         template: '<button class="el-button" type="button"><slot /></button>',
@@ -35,6 +36,58 @@ describe('MarkdownRenderer 基础结构', () => {
     const wrapper = render('hello **world**');
     expect(wrapper.find('p.md-p').exists()).toBe(true);
     expect(wrapper.find('p.md-p').html()).toContain('<strong>world</strong>');
+  });
+
+  it('默认（非 streaming）文本直接走文本 vnode，不创建 TextNodeRenderer 实例', () => {
+    const wrapper = render('plain **bold** text');
+    expect(wrapper.text()).toBe('plain bold text');
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(false);
+  });
+
+  it('streaming 结束后无选区时切回纯文本 vnode', async () => {
+    const wrapper = render('hello', { streaming: true });
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(true);
+    const spy = jest.spyOn(window, 'getSelection').mockReturnValue({ rangeCount: 0, getRangeAt: jest.fn() });
+
+    await wrapper.setProps({ streaming: false });
+
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(false);
+    expect(wrapper.text()).toBe('hello');
+    spy.mockRestore();
+  });
+
+  it('streaming 结束后选区落在本组件内时保留 TextNodeRenderer 与 Text 节点', async () => {
+    const wrapper = render('hello', { streaming: true });
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(true);
+    const textNode = wrapper.find('p.md-p').element.firstChild;
+    expect(textNode.nodeType).toBe(Node.TEXT_NODE);
+    const root = wrapper.find('.markdown-renderer').element;
+    const intersectsNode = jest.fn((el) => el === root);
+    const spy = jest
+      .spyOn(window, 'getSelection')
+      .mockReturnValue({ rangeCount: 1, getRangeAt: () => ({ intersectsNode }) });
+
+    await wrapper.setProps({ streaming: false });
+
+    expect(intersectsNode).toHaveBeenCalledWith(root);
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(true);
+    expect(wrapper.find('p.md-p').element.firstChild).toBe(textNode);
+    expect(textNode.data).toBe('hello');
+    expect(wrapper.text()).toBe('hello');
+    spy.mockRestore();
+  });
+
+  it('streaming 结束后选区在本组件外时切回纯文本 vnode', async () => {
+    const wrapper = render('hello', { streaming: true });
+    const spy = jest
+      .spyOn(window, 'getSelection')
+      .mockReturnValue({ rangeCount: 1, getRangeAt: () => ({ intersectsNode: () => false }) });
+
+    await wrapper.setProps({ streaming: false });
+
+    expect(wrapper.findComponent(TextNodeRenderer).exists()).toBe(false);
+    expect(wrapper.text()).toBe('hello');
+    spy.mockRestore();
   });
 });
 

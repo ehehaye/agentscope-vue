@@ -14,6 +14,7 @@
       <MarkdownRenderer
         v-else
         :content="block.text"
+        :streaming="!block.finished_at"
       />
     </template>
 
@@ -37,7 +38,10 @@
             wrap-class="tw-overflow-x-hidden tw-max-h-96"
             view-class="tw-flex tw-flex-col"
           >
-            <MarkdownRenderer :content="block.thinking" />
+            <MarkdownRenderer
+              :content="block.thinking"
+              :streaming="!block.finished_at"
+            />
           </MessageScroller>
         </div>
       </Collapsible>
