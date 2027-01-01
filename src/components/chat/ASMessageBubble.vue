@@ -147,13 +147,14 @@
 </template>
 
 <script>
-import { defineComponent, ref, computed, watch, onUnmounted } from '@/composables/vue';
+import { defineComponent, computed } from '@/composables/vue';
+import { useElapsedText } from '@/composables/useElapsedText';
 import Icon from '@/components/ui/Icon';
 import CopyButton from '@/components/ui/CopyButton.vue';
 import { format } from 'date-fns';
 import { getContentBlocks, getTextContent } from '@agentscope-ai/agentscope/message';
 import { SdkMessageRole } from '@/constants/protocol';
-import { formatNumber, formatTime, durationMs } from '@/utils/common';
+import { formatNumber } from '@/utils/common';
 import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
@@ -173,38 +174,14 @@ export default defineComponent({
     // 必须是 computed——setup 只执行一次，静态取值会让计时器永不停止。
     const isUser = computed(() => props.message.role === SdkMessageRole.USER);
     const isRunning = computed(() => !props.message.finished_at);
-    const now = ref(Date.now());
-    let timer = null;
-
-    watch(
-      isRunning,
-      (running) => {
-        if (running) {
-          now.value = Date.now();
-          timer = setInterval(() => {
-            now.value = Date.now();
-          }, 1000);
-        } else if (timer) {
-          clearInterval(timer);
-          timer = null;
-        }
-      },
-      { immediate: true },
-    );
-    onUnmounted(() => {
-      if (timer) clearInterval(timer);
-    });
 
     const startMs = new Date(props.message.created_at).getTime();
     const timeText = computed(() => format(startMs, 'MM-dd HH:mm:ss'));
-    const elapsedText = computed(() => {
-      // 进行中读 now.value 建立响应式依赖，保证每秒刷新
-      const ms = durationMs(
-        props.message.created_at,
-        isRunning.value ? new Date(now.value) : props.message.finished_at,
-      );
-      return ms === undefined ? '' : formatTime(ms / 1000);
-    });
+    const elapsedText = useElapsedText(
+      () => props.message.created_at,
+      () => props.message.finished_at,
+      () => isRunning.value,
+    );
 
     const hasUsage = computed(
       () =>

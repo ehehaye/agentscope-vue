@@ -72,11 +72,10 @@
 <script>
 import { defineComponent, computed } from '@/composables/vue';
 import { useAutoOpen } from '@/composables/useAutoOpen';
-import { useNow } from '@/composables/useNow';
+import { useElapsedText } from '@/composables/useElapsedText';
 import MarkdownRenderer from '@/components/md/MarkdownRenderer.vue';
 import Collapsible from '@/components/ui/Collapsible.vue';
 import ExpandableText from '@/components/ui/ExpandableText.vue';
-import { durationMs, formatDuration } from '@/utils/common';
 import DataBlockView from './DataBlockView.vue';
 import ToolCallGroup from './ToolCallGroup.vue';
 import MessageScroller from './MessageScroller.vue';
@@ -104,17 +103,12 @@ export default defineComponent({
     // 思考中自动展开、结束后自动收起；用户手动展开/收起后以其选择为准
     const { open: thinkingOpen, onOpenChange: onThinkingOpenChange } = useAutoOpen(isThinkingRunning);
 
-    const now = useNow();
-
-    const thinkingDuration = computed(() => {
-      if (props.block.type !== 'thinking') return '';
-      // 进行中读 now.value 建立响应式依赖，保证每秒刷新
-      const ms = durationMs(
-        props.block.created_at,
-        isThinkingRunning.value ? new Date(now.value) : props.block.finished_at,
-      );
-      return ms !== undefined && ms > 1000 ? formatDuration(ms) : '';
-    });
+    const thinkingDuration = useElapsedText(
+      () => (props.block.type === 'thinking' ? props.block.created_at : undefined),
+      () => props.block.finished_at,
+      () => isThinkingRunning.value,
+      { minMs: 1000 },
+    );
 
     const hintLabel = computed(() => {
       if (props.block.type !== 'hint') return '';
