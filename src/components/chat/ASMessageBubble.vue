@@ -147,7 +147,7 @@ import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
 import ChatErrorNotice from './ChatErrorNotice.vue';
-import { groupMessageBlocks, messageBlockKey } from './message-blocks';
+import { createBlockGrouper, messageBlockKey } from './message-blocks';
 import AudioInlineControl from './AudioInlineControl.vue';
 
 export default defineComponent({
@@ -187,10 +187,12 @@ export default defineComponent({
     // 复制文本以 getter 传给 CopyButton，点击时才求值，同样避免文本增量触发重渲染
     const copyMessageText = () => getTextContent(props.message, '\n\n') || '';
 
-    // 工具调用分组与块 key 的规则与二级时间线（成员过程）共用，见 message-blocks.js
+    // 工具调用分组与块 key 的规则与二级时间线（成员过程）共用，见 message-blocks.js；
+    // 分组器复用未变化的 pair / group 引用，避免重算时给整串工具行换 prop。
     const blockKey = messageBlockKey;
+    const blockGrouper = createBlockGrouper();
 
-    const blocks = computed(() => groupMessageBlocks(props.message));
+    const blocks = computed(() => blockGrouper.groupMessageBlocks(props.message));
     const dataBlocks = computed(() => props.message.content.filter((b) => b.type === 'data'));
     const audioBlocks = computed(() => dataBlocks.value.filter((b) => b.source?.media_type?.startsWith('audio/')));
 

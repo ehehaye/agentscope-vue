@@ -72,11 +72,9 @@ export default defineComponent({
   setup(props) {
     const loading = ref(false);
 
-    /** 本地消息对应的导出段落 */
-    const localSections = computed(() => buildExportSections(props.msgs));
-
-    // loader 模式要到点击后才知道有没有内容，因此只判断「能否发起导出」
-    const canExport = computed(() => Boolean(props.loader) || localSections.value.length > 0);
+    // 只看有没有消息，不提前解析文本：buildExportSections 会读取全部消息内容，
+    // 流式增量下会让按钮反复重渲染。没有可导出文字时，点击后再由 EMPTY_TIP 兜底。
+    const canExport = computed(() => Boolean(props.loader) || props.msgs.length > 0);
     const isDisabled = computed(() => props.disabled || loading.value || !canExport.value);
 
     const title = computed(() => {
@@ -84,10 +82,10 @@ export default defineComponent({
       return canExport.value ? '导出为 Word' : EMPTY_TIP;
     });
 
-    /** 取本次要导出的段落：loader 优先，否则用本地消息 */
+    /** 取本次要导出的段落：loader 优先，否则点击时按当前消息现算 */
     async function resolveSections() {
-      if (!props.loader) return localSections.value;
-      return (await props.loader()) || [];
+      if (props.loader) return (await props.loader()) || [];
+      return buildExportSections(props.msgs);
     }
 
     /** 点击导出：取段落 → 构建 Word → 下载 */
