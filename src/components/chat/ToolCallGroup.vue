@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-text-sm">
+  <div>
     <Collapsible
       :open="open"
       stretch
@@ -8,7 +8,11 @@
     >
       <template #trigger>
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-2">
-          <span :class="{ shimmer: hasRunningCall }">{{ title }}</span>
+          <span
+            class="tool-group-title"
+            :class="{ shimmer: hasRunningCall }"
+            >{{ title }}</span
+          >
           <DiffStats
             :insertions="insertions"
             :deletions="deletions"
@@ -103,3 +107,10 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="less" scoped>
+// 中文汇总标题在逗号处换行，避免把词拆到两行（如「任 / 务」）
+.tool-group-title {
+  word-break: keep-all;
+}
+</style>

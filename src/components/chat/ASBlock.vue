@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-text-sm">
+  <div>
     <template v-if="block.type === 'text'">
       <ExpandableText
         v-if="expandable"
@@ -21,7 +21,7 @@
     <template v-else-if="block.type === 'thinking'">
       <Collapsible
         stretch
-        trigger-class="tw-text-sm tw-text-muted-foreground"
+        trigger-class="tw-text-muted-foreground"
         :open="thinkingOpen"
         @update:open="onThinkingOpenChange"
       >
@@ -32,7 +32,7 @@
             :duration="thinkingDuration"
           />
         </template>
-        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm tw-text-muted-foreground">
+        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-muted-foreground">
           <MessageScroller
             :show-scroll-buttons="false"
             wrap-class="tw-overflow-x-hidden tw-max-h-96"
@@ -50,12 +50,12 @@
     <template v-else-if="block.type === 'hint'">
       <Collapsible
         stretch
-        trigger-class="tw-text-sm tw-text-muted-foreground"
+        trigger-class="tw-text-muted-foreground"
       >
         <template #trigger>
           <span>{{ hintLabel }}</span>
         </template>
-        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-sm tw-text-muted-foreground">
+        <div class="tw-mt-2 tw-rounded-md tw-bg-muted tw-p-2 tw-text-muted-foreground">
           <ASBlock
             v-for="(item, idx) in hintItems"
             :key="idx"

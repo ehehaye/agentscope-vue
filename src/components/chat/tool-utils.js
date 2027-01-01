@@ -140,13 +140,16 @@ export function summarizeToolGroup(calls) {
     else if (name.startsWith(MCP_TOOL_PREFIX)) nMCP += 1;
   }
 
+  // 段内用不换行空格，配合 .tool-group-title 的 keep-all，标题换行只发生在逗号处，
+  // 不会把「更新 2 个任务」拆成两行
+  const NBSP = '\u00a0';
   const parts = [];
-  if (nBash > 0) parts.push(`运行 ${nBash} 个命令`);
-  if (nRead > 0) parts.push(`读取 ${nRead} 个文件`);
-  if (nEdit > 0) parts.push(`修改 ${nEdit} 个文件`);
-  if (nSearch > 0) parts.push(`搜索 ${nSearch} 次`);
-  if (nTodo > 0) parts.push(`更新 ${nTodo} 个任务`);
-  if (nMCP > 0) parts.push(`调用 ${nMCP} 个 MCP 工具`);
+  if (nBash > 0) parts.push(`运行${NBSP}${nBash}${NBSP}个命令`);
+  if (nRead > 0) parts.push(`读取${NBSP}${nRead}${NBSP}个文件`);
+  if (nEdit > 0) parts.push(`修改${NBSP}${nEdit}${NBSP}个文件`);
+  if (nSearch > 0) parts.push(`搜索${NBSP}${nSearch}${NBSP}次`);
+  if (nTodo > 0) parts.push(`更新${NBSP}${nTodo}${NBSP}个任务`);
+  if (nMCP > 0) parts.push(`调用${NBSP}${nMCP}${NBSP}个${NBSP}MCP${NBSP}工具`);
 
-  return parts.length > 0 ? parts.join('，') : `调用 ${calls.length} 个工具`;
+  return parts.length > 0 ? parts.join('，') : `调用${NBSP}${calls.length}${NBSP}个工具`;
 }
