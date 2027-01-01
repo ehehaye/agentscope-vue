@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="cn('tw-h-full tw-w-full tw-relative', className)"
+    :class="cn('tw-h-full tw-w-full tw-relative as-echarts-block', className)"
     ref="rootEl"
     :style="{ height: resolvedHeight }"
   >

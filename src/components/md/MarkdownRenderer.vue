@@ -301,6 +301,11 @@ export default defineComponent({
     margin: @spacing-lg 0;
   }
 
+  // ECharts 图表节点替换了 .md-code-wrapper，自身没有块级间距，这里与表格对齐
+  .as-echarts-block {
+    margin: @spacing-md 0;
+  }
+
   // 首尾块的外边距不叠加到容器内边距上（消息气泡里与折叠头的 10px 内边距保持一致）
   > :first-child {
     margin-top: 0;
