@@ -1,0 +1,24 @@
+data: {"id":"e6a32a1babd15356f73ada567519b7e2","created_at":"2027-01-01T08:54:02.000000","metadata":{},"type":"REPLY_START","session_id":"ac403f8abc5eea1e0ce115067c84df93","reply_id":"feb04b4b55f5c5402e99703622f3e3a1","name":"user","role":"user"}
+
+data: {"id":"6e238bf29be2c904b9fd98f4764d3d10","created_at":"2027-01-01T08:54:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"feb04b4b55f5c5402e99703622f3e3a1","block_id":"b1a541b1d44be8ed14afcd2b596c3c42"}
+
+data: {"id":"2a63645b838cacd7e5d890c8c0fc8fe0","created_at":"2027-01-01T08:54:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"feb04b4b55f5c5402e99703622f3e3a1","block_id":"b1a541b1d44be8ed14afcd2b596c3c42","delta":"写一段关于秋天的文案。"}
+
+data: {"id":"11fd62041a62c6eba31e8eb4766e602e","created_at":"2027-01-01T08:54:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"feb04b4b55f5c5402e99703622f3e3a1","block_id":"b1a541b1d44be8ed14afcd2b596c3c42","text":null}
+
+data: {"id":"cefcdc2871bb47db8a9a84a4d85b7691","created_at":"2027-01-01T08:54:02.000000","metadata":{},"type":"REPLY_END","session_id":"ac403f8abc5eea1e0ce115067c84df93","reply_id":"feb04b4b55f5c5402e99703622f3e3a1","finished_reason":"completed","error":null}
+
+data: {"id":"10d23ea7b92ef3b5c6e639218622bc4b","created_at":"2027-01-01T08:54:05.000000","metadata":{},"type":"REPLY_START","session_id":"ac403f8abc5eea1e0ce115067c84df93","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","name":"MyAgent","role":"assistant"}
+
+data: {"id":"adb012fa0cb4de1eaedf1007f4b788ef","created_at":"2027-01-01T08:54:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","model_name":"unknown"}
+
+data: {"id":"7beb259168b65b248130a5806b189a23","created_at":"2027-01-01T08:54:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","block_id":"0ed171ed49d3d89500ebbdf61d9096d5"}
+
+data: {"id":"c170e30fde65c2954d5a129acde1114c","created_at":"2027-01-01T08:54:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","block_id":"0ed171ed49d3d89500ebbdf61d9096d5","delta":"秋意渐浓，"}
+
+data: {"id":"74e904692f6e0ac8ec4898f62d676dae","created_at":"2027-01-01T08:54:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","block_id":"0ed171ed49d3d89500ebbdf61d9096d5","text":null}
+
+data: {"id":"6ad0901b94158a8c7c43463a5ed68896","created_at":"2027-01-01T08:54:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"809c4a470d0895b84bd61a95bf624e21","created_at":"2027-01-01T08:54:06.500000","metadata":{},"type":"REPLY_END","session_id":"ac403f8abc5eea1e0ce115067c84df93","reply_id":"a9e9dc22518eef5b4935151c95c4b0e9","finished_reason":"error","error":{"type":"upstream","message":"Upstream model service returned 502 Bad Gateway."}}
+

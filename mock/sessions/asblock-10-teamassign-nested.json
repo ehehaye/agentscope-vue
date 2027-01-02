@@ -1,0 +1,162 @@
+{
+  "title": "ASBlock · TeamAssign 二级时间线（嵌套 ASBlock 与流式成员）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "id": "0ed9079f27181839c754c020b0c4629f",
+          "text": "请派研究员调研并给出结论。",
+          "created_at": "2027-01-02T10:59:59.000000",
+          "finished_at": "2027-01-02T10:59:59.000000"
+        }
+      ],
+      "role": "user",
+      "id": "9203cda38a1325e8626dcffc64804a40",
+      "metadata": {},
+      "created_at": "2027-01-02T10:59:59.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T10:59:59.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "tool_call",
+          "id": "ta1",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"researcher\",\"prompt\":\"调研并输出结论\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T11:00:01.000000",
+          "finished_at": "2027-01-02T11:00:01.500000",
+          "metadata": {
+            "subagentReplies": [
+              {
+                "id": "sub-reply-1",
+                "name": "researcher",
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "thinking",
+                    "id": "c13fff8d7281c231b9a5b88fa61de06b",
+                    "thinking": "分析需求",
+                    "created_at": "2027-01-02T11:00:01.700000",
+                    "finished_at": "2027-01-02T11:00:03.200000"
+                  },
+                  {
+                    "type": "text",
+                    "id": "5aafa0d2a52309227576e19cb4e19398",
+                    "text": "调研结果正文",
+                    "created_at": "2027-01-02T11:00:03.250000",
+                    "finished_at": "2027-01-02T11:00:03.800000"
+                  },
+                  {
+                    "type": "tool_call",
+                    "id": "call-grep-1",
+                    "name": "Grep",
+                    "input": "{\"pattern\":\"结论\"}",
+                    "state": "finished",
+                    "created_at": "2027-01-02T11:00:03.850000",
+                    "finished_at": "2027-01-02T11:00:04.000000"
+                  },
+                  {
+                    "type": "tool_result",
+                    "id": "call-grep-1",
+                    "name": "Grep",
+                    "output": [
+                      {
+                        "type": "text",
+                        "id": "947e4506fbce6814e2f792f7f2a840b7",
+                        "text": "match",
+                        "created_at": "2027-01-02T11:00:04.100000"
+                      }
+                    ],
+                    "state": "success",
+                    "created_at": "2027-01-02T11:00:04.050000",
+                    "metadata": {},
+                    "finished_at": "2027-01-02T11:00:04.500000"
+                  },
+                  {
+                    "type": "data",
+                    "id": "563f0a6342ab2a9651ef8e6c96593a67",
+                    "source": {
+                      "type": "base64",
+                      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+                      "media_type": "image/png"
+                    },
+                    "created_at": "2027-01-02T11:00:04.600000",
+                    "finished_at": "2027-01-02T11:00:04.800000",
+                    "name": "chart.png"
+                  },
+                  {
+                    "type": "hint",
+                    "id": "6cacedc9047027dfb9dc14d565ec6c32",
+                    "hint": "成员提示",
+                    "source": "{\"label\":\"System\"}",
+                    "created_at": "2027-01-02T11:00:04.900000",
+                    "finished_at": "2027-01-02T11:00:04.900000"
+                  }
+                ],
+                "metadata": {},
+                "created_at": "2027-01-02T11:00:01.600000",
+                "finished_at": "2027-01-02T11:00:05.000000",
+                "finished_reason": "completed",
+                "error": null
+              },
+              {
+                "id": "sub-reply-2",
+                "name": "",
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "id": "2225c62a1c0807a30a791caaf3d8bb4c",
+                    "text": "正在补充...",
+                    "created_at": "2027-01-02T11:00:05.200000"
+                  }
+                ],
+                "metadata": {},
+                "created_at": "2027-01-02T11:00:05.100000"
+              }
+            ]
+          }
+        },
+        {
+          "type": "tool_result",
+          "id": "ta1",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "aa564f030b092efeceeaa20c1a92cfb2",
+              "text": "成员已完成",
+              "created_at": "2027-01-02T11:00:05.800000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T11:00:01.550000",
+          "metadata": {},
+          "finished_at": "2027-01-02T11:00:06.000000"
+        }
+      ],
+      "role": "assistant",
+      "id": "0a315db877673e4ab5dce44c1fa0d435",
+      "metadata": {},
+      "created_at": "2027-01-02T11:00:00.000000",
+      "usage": {
+        "input_tokens": 600,
+        "output_tokens": 200,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T11:00:07.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

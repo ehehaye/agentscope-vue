@@ -1,0 +1,875 @@
+{
+  "title": "ASBlock · 工具分组汇总（标题/状态计数/差异统计/耗时边界）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "演示工具分组汇总的标题、状态计数、差异统计和耗时边界。",
+          "id": "c07af1fcb1aee301899e0aeffca6e8c4",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "15c005d35b9612062f3151cf26cc41a4",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "tool_call",
+          "id": "a438d9af3e40e4c7d0d8b5269606a048",
+          "name": "Bash",
+          "input": "{\"command\":\"ls\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.010000",
+          "finished_at": "2027-01-02T09:00:01.020000"
+        },
+        {
+          "type": "tool_result",
+          "id": "a438d9af3e40e4c7d0d8b5269606a048",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "07adbea8f9c47a208603e4bd7b46dabd",
+              "text": "file1\nfile2",
+              "created_at": "2027-01-02T09:00:01.021000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.021000",
+          "finished_at": "2027-01-02T09:00:01.026000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "fccd83170f84f150bcb2bb206c782045",
+          "name": "Read",
+          "input": "{\"file_path\":\"/a/b.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.036000",
+          "finished_at": "2027-01-02T09:00:01.046000"
+        },
+        {
+          "type": "tool_result",
+          "id": "fccd83170f84f150bcb2bb206c782045",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "944c5aaba878b6f95c0a382d1e2aff94",
+              "text": "     1\tconst a = 1;",
+              "created_at": "2027-01-02T09:00:01.047000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.047000",
+          "finished_at": "2027-01-02T09:00:01.052000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "db6715b9c0fee58cbcfd337f59638fdb",
+          "name": "Write",
+          "input": "{\"file_path\":\"/a/c.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.062000",
+          "finished_at": "2027-01-02T09:00:01.072000"
+        },
+        {
+          "type": "tool_result",
+          "id": "db6715b9c0fee58cbcfd337f59638fdb",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "e124186ab342df5de63ef06346e3d268",
+              "text": "written",
+              "created_at": "2027-01-02T09:00:01.073000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.073000",
+          "metadata": {
+            "diff": "--- a/c.txt\n+++ b/c.txt\n@@ -1,1 +1,3 @@\n+line1\n+line2\n+line3\n-old"
+          },
+          "finished_at": "2027-01-02T09:00:01.078000"
+        },
+        {
+          "type": "tool_call",
+          "id": "2a68341eff8239a92f75294413b2e62f",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/a/b.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.088000",
+          "finished_at": "2027-01-02T09:00:01.098000"
+        },
+        {
+          "type": "tool_result",
+          "id": "2a68341eff8239a92f75294413b2e62f",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "231ade0adca191d3983aa7d504105aa5",
+              "text": "edited",
+              "created_at": "2027-01-02T09:00:01.099000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.099000",
+          "metadata": {
+            "diff": "--- a/b.js\n+++ b/b.js\n@@ -1,2 +1,2 @@\n-x\n-y\n+p\n+q"
+          },
+          "finished_at": "2027-01-02T09:00:01.104000"
+        },
+        {
+          "type": "tool_call",
+          "id": "02ce7933948909018d2747a00bceb9c9",
+          "name": "Grep",
+          "input": "{\"pattern\":\"foo\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.114000",
+          "finished_at": "2027-01-02T09:00:01.124000"
+        },
+        {
+          "type": "tool_result",
+          "id": "02ce7933948909018d2747a00bceb9c9",
+          "name": "Grep",
+          "output": [
+            {
+              "type": "text",
+              "id": "b15d098519e12b8f348855a010d8c674",
+              "text": "src/a.js:1:foo",
+              "created_at": "2027-01-02T09:00:01.125000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.125000",
+          "finished_at": "2027-01-02T09:00:01.130000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "e64601d97413163ab15a260b67a82e8c",
+          "name": "Glob",
+          "input": "{\"pattern\":\"**/*.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.140000",
+          "finished_at": "2027-01-02T09:00:01.150000"
+        },
+        {
+          "type": "tool_result",
+          "id": "e64601d97413163ab15a260b67a82e8c",
+          "name": "Glob",
+          "output": [
+            {
+              "type": "text",
+              "id": "ff5d69ab9713bdbbe4ee47f4430e327a",
+              "text": "src/a.js",
+              "created_at": "2027-01-02T09:00:01.151000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.151000",
+          "finished_at": "2027-01-02T09:00:01.156000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "d4c6f10e70a6f9bb06119086d9dcd0e3",
+          "name": "TaskCreate",
+          "input": "{\"subject\":\"任务A\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.166000",
+          "finished_at": "2027-01-02T09:00:01.176000"
+        },
+        {
+          "type": "tool_result",
+          "id": "d4c6f10e70a6f9bb06119086d9dcd0e3",
+          "name": "TaskCreate",
+          "output": [
+            {
+              "type": "text",
+              "id": "33b38163259e473c7658bb21069c9bf4",
+              "text": "created",
+              "created_at": "2027-01-02T09:00:01.177000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.177000",
+          "finished_at": "2027-01-02T09:00:01.182000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "dd9f7d39c6f4337b02de9fed1c8b7c66",
+          "name": "TaskGet",
+          "input": "{\"taskId\":\"1\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.192000",
+          "finished_at": "2027-01-02T09:00:01.202000"
+        },
+        {
+          "type": "tool_result",
+          "id": "dd9f7d39c6f4337b02de9fed1c8b7c66",
+          "name": "TaskGet",
+          "output": [
+            {
+              "type": "text",
+              "id": "126c7e8337660dd059757c25f7f6a3b9",
+              "text": "task 1",
+              "created_at": "2027-01-02T09:00:01.203000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.203000",
+          "finished_at": "2027-01-02T09:00:01.208000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "f5ca98cb703a8ff8552e9d2a22206def",
+          "name": "TaskUpdate",
+          "input": "{\"taskId\":\"1\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.218000",
+          "finished_at": "2027-01-02T09:00:01.228000"
+        },
+        {
+          "type": "tool_result",
+          "id": "f5ca98cb703a8ff8552e9d2a22206def",
+          "name": "TaskUpdate",
+          "output": [
+            {
+              "type": "text",
+              "id": "ca3921765e30a28ae42876fab1980b40",
+              "text": "updated",
+              "created_at": "2027-01-02T09:00:01.229000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.229000",
+          "finished_at": "2027-01-02T09:00:01.234000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "2e3218e43dfc8b0e1299b9846a5516dc",
+          "name": "TaskList",
+          "input": "{}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.244000",
+          "finished_at": "2027-01-02T09:00:01.254000"
+        },
+        {
+          "type": "tool_result",
+          "id": "2e3218e43dfc8b0e1299b9846a5516dc",
+          "name": "TaskList",
+          "output": [
+            {
+              "type": "text",
+              "id": "bd32aebb2369ecb6ecd9304e16b96a0e",
+              "text": "[]",
+              "created_at": "2027-01-02T09:00:01.255000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.255000",
+          "finished_at": "2027-01-02T09:00:01.260000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "0fb3b01039d6cd6219c936dab2e158c5",
+          "name": "mcp__demo__search",
+          "input": "{\"q\":\"x\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.270000",
+          "finished_at": "2027-01-02T09:00:01.280000"
+        },
+        {
+          "type": "tool_result",
+          "id": "0fb3b01039d6cd6219c936dab2e158c5",
+          "name": "mcp__demo__search",
+          "output": [
+            {
+              "type": "text",
+              "id": "69cb7ad8697d36b9a2dec5a6e1f1e0d8",
+              "text": "result",
+              "created_at": "2027-01-02T09:00:01.281000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.281000",
+          "finished_at": "2027-01-02T09:00:01.286000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "4e47a07ed44c9e570ca0ede750ef7113",
+          "name": "Skill",
+          "input": "{\"skill\":\"x\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.296000",
+          "finished_at": "2027-01-02T09:00:01.306000"
+        },
+        {
+          "type": "tool_result",
+          "id": "4e47a07ed44c9e570ca0ede750ef7113",
+          "name": "Skill",
+          "output": [
+            {
+              "type": "text",
+              "id": "fb9a35facb0b4116d67c9c1bcf7afdc9",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.307000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.307000",
+          "finished_at": "2027-01-02T09:00:01.312000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "10a1f4d9029e883781da8dcffea51755",
+          "text": "分组 A 完成",
+          "created_at": "2027-01-02T09:00:01.322000",
+          "finished_at": "2027-01-02T09:00:01.332000"
+        },
+        {
+          "type": "tool_call",
+          "id": "f168f9b5ad155a98f976337b6be0b928",
+          "name": "Bash",
+          "input": "{\"command\":\"ls\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.342000",
+          "finished_at": "2027-01-02T09:00:01.352000"
+        },
+        {
+          "type": "tool_result",
+          "id": "f168f9b5ad155a98f976337b6be0b928",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "d33a2fe1ef527243667d18cc36fcf738",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.353000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.353000",
+          "finished_at": "2027-01-02T09:00:01.358000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "af49d6dbe75ec5ad5c7e1b45548c17b5",
+          "name": "Read",
+          "input": "{\"file_path\":\"/a/b.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.368000",
+          "finished_at": "2027-01-02T09:00:01.378000"
+        },
+        {
+          "type": "tool_result",
+          "id": "af49d6dbe75ec5ad5c7e1b45548c17b5",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "78c23a86abe2aebf12306c33bf9d879b",
+              "text": "boom",
+              "created_at": "2027-01-02T09:00:01.379000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.379000",
+          "finished_at": "2027-01-02T09:00:01.384000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "6b0573e94b9ba7b2513f10723bed0144",
+          "text": "分组 B 完成",
+          "created_at": "2027-01-02T09:00:01.394000",
+          "finished_at": "2027-01-02T09:00:01.404000"
+        },
+        {
+          "type": "tool_call",
+          "id": "a6929fb04a94273451c1408bb2516b6a",
+          "name": "Bash",
+          "input": "{\"command\":\"ls\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.414000",
+          "finished_at": "2027-01-02T09:00:01.424000"
+        },
+        {
+          "type": "tool_result",
+          "id": "a6929fb04a94273451c1408bb2516b6a",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "a2c556e0d59c15a15fa9c77be7b887bd",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.425000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.425000",
+          "finished_at": "2027-01-02T09:00:01.430000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "efafb863c881ecf918d240b032531f45",
+          "name": "Bash",
+          "input": "{\"command\":\"rm -rf /tmp/x\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.440000",
+          "finished_at": "2027-01-02T09:00:01.450000"
+        },
+        {
+          "type": "tool_result",
+          "id": "efafb863c881ecf918d240b032531f45",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "145df53d2e5a73f8011cd6ebb9dd8d3d",
+              "text": "denied by user",
+              "created_at": "2027-01-02T09:00:03.450000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:00:03.450000",
+          "finished_at": "2027-01-02T09:00:03.455000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "46a81dcb5af18b533fafaee09a6d7e40",
+          "name": "Bash",
+          "input": "{\"command\":\"sleep 10\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:03.465000",
+          "finished_at": "2027-01-02T09:00:03.475000"
+        },
+        {
+          "type": "tool_result",
+          "id": "46a81dcb5af18b533fafaee09a6d7e40",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "9bfb112b63791ec10613bb029b1da81f",
+              "text": "interrupted",
+              "created_at": "2027-01-02T09:00:04.475000"
+            }
+          ],
+          "state": "interrupted",
+          "created_at": "2027-01-02T09:00:04.475000",
+          "finished_at": "2027-01-02T09:00:04.480000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "efd30261e570f33c55d00b6ba816964e",
+          "text": "分组 C 完成",
+          "created_at": "2027-01-02T09:00:04.490000",
+          "finished_at": "2027-01-02T09:00:04.500000"
+        },
+        {
+          "type": "tool_call",
+          "id": "79d93fbfc707ce2eb2ba74ef8ad1848f",
+          "name": "Skill",
+          "input": "{\"skill\":\"y\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.510000",
+          "finished_at": "2027-01-02T09:00:04.520000"
+        },
+        {
+          "type": "tool_result",
+          "id": "79d93fbfc707ce2eb2ba74ef8ad1848f",
+          "name": "Skill",
+          "output": [
+            {
+              "type": "text",
+              "id": "2279ae5df70cc219d631c0d58c1081e7",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:04.521000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.521000",
+          "finished_at": "2027-01-02T09:00:04.526000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "f906c47b72fe09ca94aee7a4885e924b",
+          "name": "WebSearch",
+          "input": "{\"query\":\"agentscope\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.536000",
+          "finished_at": "2027-01-02T09:00:04.546000"
+        },
+        {
+          "type": "tool_result",
+          "id": "f906c47b72fe09ca94aee7a4885e924b",
+          "name": "WebSearch",
+          "output": [
+            {
+              "type": "text",
+              "id": "2f63836d977d9e0b81ec301c775d7c11",
+              "text": "search results",
+              "created_at": "2027-01-02T09:00:04.547000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.547000",
+          "finished_at": "2027-01-02T09:00:04.552000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "3622e7d5cd187a4c72df7ffde113b057",
+          "text": "分组 D 完成",
+          "created_at": "2027-01-02T09:00:04.562000",
+          "finished_at": "2027-01-02T09:00:04.572000"
+        },
+        {
+          "type": "tool_call",
+          "id": "86428b0ec9c22bc3cc972dfd1d53b0c6",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/a/x\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.582000",
+          "finished_at": "2027-01-02T09:00:04.592000"
+        },
+        {
+          "type": "tool_result",
+          "id": "86428b0ec9c22bc3cc972dfd1d53b0c6",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "9f3905463da41df88ec46472e3cf847d",
+              "text": "edited",
+              "created_at": "2027-01-02T09:00:04.593000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.593000",
+          "metadata": {
+            "diff": "--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-old\n+new\n+added"
+          },
+          "finished_at": "2027-01-02T09:00:04.598000"
+        },
+        {
+          "type": "tool_call",
+          "id": "90669cf13778ef4c872b42f556c15e2e",
+          "name": "Write",
+          "input": "{\"file_path\":\"/a/y\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.608000",
+          "finished_at": "2027-01-02T09:00:04.618000"
+        },
+        {
+          "type": "tool_result",
+          "id": "90669cf13778ef4c872b42f556c15e2e",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "950a7ed260bd05803d471316407c7d61",
+              "text": "written",
+              "created_at": "2027-01-02T09:00:04.619000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.619000",
+          "metadata": {
+            "diff": "--- a/y\n+++ b/y\n@@ -1 +0,0 @@\n-removed"
+          },
+          "finished_at": "2027-01-02T09:00:04.624000"
+        },
+        {
+          "type": "tool_call",
+          "id": "b45750cb08593794265a46ab0e91b48c",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/a/e\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.634000",
+          "finished_at": "2027-01-02T09:00:04.644000"
+        },
+        {
+          "type": "tool_result",
+          "id": "b45750cb08593794265a46ab0e91b48c",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "f0e3c0a8982b0d34b2b28d4b5bcb6184",
+              "text": "edited",
+              "created_at": "2027-01-02T09:00:04.645000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.645000",
+          "metadata": {
+            "diff": ""
+          },
+          "finished_at": "2027-01-02T09:00:04.650000"
+        },
+        {
+          "type": "tool_call",
+          "id": "81e52246b250996e5069ecf0ea53c444",
+          "name": "Write",
+          "input": "{\"file_path\":\"/a/w\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.660000",
+          "finished_at": "2027-01-02T09:00:04.670000"
+        },
+        {
+          "type": "tool_result",
+          "id": "81e52246b250996e5069ecf0ea53c444",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "ee197b36a747568afbc160c55961a290",
+              "text": "written",
+              "created_at": "2027-01-02T09:00:04.671000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.671000",
+          "metadata": {
+            "diff": 123
+          },
+          "finished_at": "2027-01-02T09:00:04.676000"
+        },
+        {
+          "type": "tool_call",
+          "id": "03e3c34821be65f91ebfbf95da88e135",
+          "name": "Bash",
+          "input": "{\"command\":\"echo z\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.686000",
+          "finished_at": "2027-01-02T09:00:04.696000"
+        },
+        {
+          "type": "tool_result",
+          "id": "03e3c34821be65f91ebfbf95da88e135",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "7a5eec849b0cdaa2ddac022af82d1586",
+              "text": "z",
+              "created_at": "2027-01-02T09:00:04.697000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.697000",
+          "metadata": {
+            "diff": "+++ b/z\n+not-counted"
+          },
+          "finished_at": "2027-01-02T09:00:04.702000"
+        },
+        {
+          "type": "tool_call",
+          "id": "f3ff8533af3ab918faebd9427452c543",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/a/q\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.712000",
+          "finished_at": "2027-01-02T09:00:04.722000"
+        },
+        {
+          "type": "tool_result",
+          "id": "f3ff8533af3ab918faebd9427452c543",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "a9d5aeb046047d22dde02034e8da3a31",
+              "text": "edited",
+              "created_at": "2027-01-02T09:00:04.723000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:04.723000",
+          "metadata": {
+            "diff": "+++ b/q\n--- a/q\n+one\n-two"
+          },
+          "finished_at": "2027-01-02T09:00:04.728000"
+        },
+        {
+          "type": "text",
+          "id": "66ceed5d80c10f4d51e0e368ba5b8b27",
+          "text": "分组 E 完成",
+          "created_at": "2027-01-02T09:00:04.738000",
+          "finished_at": "2027-01-02T09:00:04.748000"
+        },
+        {
+          "type": "tool_call",
+          "id": "0ad69c434091201e6f59314325fed1b4",
+          "name": "Bash",
+          "input": "{\"command\":\"ls\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:04.758000",
+          "finished_at": "2027-01-02T09:00:04.768000"
+        },
+        {
+          "type": "tool_result",
+          "id": "0ad69c434091201e6f59314325fed1b4",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "e3a7a7f9de83a622975c28b4b74ddd00",
+              "text": "denied",
+              "created_at": "2027-01-02T09:00:05.268000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:00:05.268000",
+          "finished_at": "2027-01-02T09:00:05.273000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "b59e4d64668d7c2dea42fd7e2c3a8ab9",
+          "name": "Bash",
+          "input": "{\"command\":\"sleep 1\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:05.283000",
+          "finished_at": "2027-01-02T09:00:05.293000"
+        },
+        {
+          "type": "tool_result",
+          "id": "b59e4d64668d7c2dea42fd7e2c3a8ab9",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "cd739f08b522b0e65cac17227b015477",
+              "text": "interrupted",
+              "created_at": "2027-01-02T09:00:06.292000"
+            }
+          ],
+          "state": "interrupted",
+          "created_at": "2027-01-02T09:00:06.292000",
+          "finished_at": "2027-01-02T09:00:06.297000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "39e7725e92bd7c9fd55dc9ca59361903",
+          "name": "Bash",
+          "input": "{\"command\":\"true\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:06.307000",
+          "finished_at": "2027-01-02T09:00:06.317000"
+        },
+        {
+          "type": "tool_result",
+          "id": "39e7725e92bd7c9fd55dc9ca59361903",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "afe662e52770969383ed327357243839",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:06.318000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:06.318000",
+          "finished_at": "2027-01-02T09:00:06.318000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "836433a42aa645266c35f06ac5d161e5",
+          "name": "Bash",
+          "input": "{\"command\":\"false\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:06.328000",
+          "finished_at": "2027-01-02T09:00:06.338000"
+        },
+        {
+          "type": "tool_result",
+          "id": "836433a42aa645266c35f06ac5d161e5",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "2e4c235d082f18ffe27e7108b096e356",
+              "text": "boom",
+              "created_at": "2027-01-02T09:00:06.339000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:06.339000",
+          "finished_at": "2027-01-02T09:00:07.839000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "6dc3e3db8cf6b5ff50105642a1ef060b",
+          "name": "Bash",
+          "input": "{\"command\":\"pwd\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:07.849000",
+          "finished_at": "2027-01-02T09:00:07.859000"
+        },
+        {
+          "type": "tool_result",
+          "id": "6dc3e3db8cf6b5ff50105642a1ef060b",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "7e86e6eb58fac1a9058be69e05327e67",
+              "text": "/repo",
+              "created_at": "2027-01-02T09:00:07.860000"
+            }
+          ],
+          "state": "success",
+          "finished_at": "2027-01-02T09:00:07.865000",
+          "metadata": {}
+        }
+      ],
+      "role": "assistant",
+      "id": "e1d8e79e1b0b9522a96b6e0df456ad1d",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:01.000000",
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 20,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:00:07.885000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

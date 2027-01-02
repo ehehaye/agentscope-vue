@@ -1,0 +1,36 @@
+data: {"id":"6afb137702491565b5e458da9562d3d3","created_at":"2027-01-02T09:00:01.000000","metadata":{},"type":"REPLY_START","session_id":"3084454fe33b03814d87674ad287bf46","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","name":"MyAgent","role":"assistant"}
+
+data: {"id":"83d47a9678b551366fdc771dac8704fc","created_at":"2027-01-02T09:00:01.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","model_name":"mock"}
+
+data: {"id":"38d93d0a4208847913f3cc5bf0c437fb","created_at":"2027-01-02T09:00:01.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"d141fe7d7d1379262371dac7be4cea79","source":null,"hint":"<system-reminder>第一行\n第二行 **不解析** <tag>保留</tag></system-reminder>"}
+
+data: {"id":"716fe18dce0ed54c426912c796062b75","created_at":"2027-01-02T09:00:01.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"63ca135f6f4fc1c190c4277b4971a503","source":"System","hint":"系统纯文本来源"}
+
+data: {"id":"740f48f84a719d2ea1575118c5f16c4b","created_at":"2027-01-02T09:00:02.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"7ac247053147aa247a844f2fd43b1ece","source":"{\"label\":\"System\",\"sublabel\":\"Runtime State\"}","hint":"运行时状态提醒"}
+
+data: {"id":"c2ff84844dd0f6dc7883557a58e78be4","created_at":"2027-01-02T09:00:02.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"ae9eaf130caf1f436fb952f1f84ca518","source":"{\"label\":\"Planner\"}","hint":"规划提醒"}
+
+data: {"id":"1cb10a42c1b978662e30e728bcbf55b9","created_at":"2027-01-02T09:00:03.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"e9f72a86a0817b1f05070fa2b9dee4f8","source":"{\"sublabel\":\"Only Sub\"}","hint":"只有子标签"}
+
+data: {"id":"9c6b358e34bcd2b97a49d8cf2140f476","created_at":"2027-01-02T09:00:03.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"c744466e4351334c73620a7edbb52c42","source":"{invalid json","hint":"非法 JSON 来源"}
+
+data: {"id":"1bdf8982179e4e096e5d26155fa1efc2","created_at":"2027-01-02T09:00:04.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"068cd82dd7de730c3405deef3fb469d7","source":"\"null\"","hint":"JSON null 来源"}
+
+data: {"id":"4c08ab59da2e81937b1fea984a4b6089","created_at":"2027-01-02T09:00:04.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"c316bf8e8cffa2978ddf2264458d112b","source":"{\"label\":\"\",\"sublabel\":\"Sub\"}","hint":"空 label"}
+
+data: {"id":"7fe6ea96a082f05a09fbf801fa9fe659","created_at":"2027-01-02T09:00:05.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"47c6a2da48b9023b539547e43065f9e2","source":"{\"label\":\"Reviewer\",\"sublabel\":\"\"}","hint":"空 sublabel"}
+
+data: {"id":"b67bddc8fe3882fad21b72021c893ef6","created_at":"2027-01-02T09:00:05.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"87c933b65095ff2bda897834d335d03c","source":"{\"label\":\"Markdown\"}","hint":"# 标题\n\n- 列表项\n\n```js\nconst x = 1\n```"}
+
+data: {"id":"ddadf17bcfc02aaa53ea7fb15dcc04e1","created_at":"2027-01-02T09:00:06.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"f04b03f3b810b981971dc515ef956ed8","source":"{\"label\":\"List\"}","hint":[{"type":"text","id":"d6bfd7f37c2c82eed444e0c860254099","text":"数组项一：第一行\n第二行 **不解析**","created_at":"2027-01-02T09:00:06.000000"},{"type":"text","id":"45f707e75e3845abfe4c6fb39d3948e2","text":"数组项二：末尾","created_at":"2027-01-02T09:00:06.000000"}]}
+
+data: {"id":"17c74fa8096d8fce236eb89ad0098833","created_at":"2027-01-02T09:00:06.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"5dc2b7368ec87cc0b7bde723703de1e0","source":"{\"label\":\"Attachment\"}","hint":[{"type":"data","id":"9fcc82ad624b7b24f248f1f801d91248","source":{"type":"url","url":"https://example.com/hint-image.png","media_type":"image/png"},"name":"提示图片.png","created_at":"2027-01-02T09:00:06.500000","finished_at":"2027-01-02T09:00:06.500000"}]}
+
+data: {"id":"1e51e6893b27412e0523d990f26ffcb5","created_at":"2027-01-02T09:00:07.000000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"9c5211fe61fa664010815341c4907cdb","source":"{\"label\":\"Empty\"}","hint":[]}
+
+data: {"id":"61d6092e18e363f12660ee56d8e82d6a","created_at":"2027-01-02T09:00:07.500000","metadata":{},"type":"HINT_BLOCK","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","block_id":"ce38725a6141cc21a5ca4e4a1cbe2c3f","hint":null}
+
+data: {"id":"c7a76464572770cdca90ecdfdf367a89","created_at":"2027-01-02T09:00:08.000000","metadata":{},"type":"MODEL_CALL_END","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","input_tokens":640,"output_tokens":48,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"5667c73971142c66fcda6668d7849e5d","created_at":"2027-01-02T09:00:08.000000","metadata":{},"type":"REPLY_END","session_id":"3084454fe33b03814d87674ad287bf46","reply_id":"d28747f0dbf3a45e6fb2a7f3dd776f2d","finished_reason":"completed","error":null}
+

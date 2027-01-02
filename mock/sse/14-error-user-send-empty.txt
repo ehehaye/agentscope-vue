@@ -1,0 +1,10 @@
+data: {"id":"e8b56662f5c71e727a6bfb54ad0a1b82","created_at":"2027-01-01T08:47:02.000000","metadata":{},"type":"REPLY_START","session_id":"afdf4f32d65eac9e91b52fee648eb994","reply_id":"6efbd122247cd79c235ca4110b4885f8","name":"user","role":"user"}
+
+data: {"id":"e981e5bab841f206fe4f6d749df04c6f","created_at":"2027-01-01T08:47:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"6efbd122247cd79c235ca4110b4885f8","block_id":"e517f100194256091a727ea1cdc4aba1"}
+
+data: {"id":"96e2bfa4991ce162de291ad16954ae52","created_at":"2027-01-01T08:47:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"6efbd122247cd79c235ca4110b4885f8","block_id":"e517f100194256091a727ea1cdc4aba1","delta":"重新发送一次刚才的内容。"}
+
+data: {"id":"7fb6a6fed8fa9e0eae7bdc6cf6984aa5","created_at":"2027-01-01T08:47:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"6efbd122247cd79c235ca4110b4885f8","block_id":"e517f100194256091a727ea1cdc4aba1","text":null}
+
+data: {"id":"ed568391edb0b286d3d40d63888d230b","created_at":"2027-01-01T08:47:02.000000","metadata":{},"type":"REPLY_END","session_id":"afdf4f32d65eac9e91b52fee648eb994","reply_id":"6efbd122247cd79c235ca4110b4885f8","finished_reason":"error","error":{"type":"unknown","message":""}}
+

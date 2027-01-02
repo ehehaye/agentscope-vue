@@ -1,0 +1,14 @@
+data: {"id":"05ac765348cd3dc22bd58667ce569f00","created_at":"2027-01-01T08:56:02.000000","metadata":{},"type":"REPLY_START","session_id":"25de89e3ee09a3e45b2f3dee00891de5","reply_id":"8302f2538f6fef3779725f19281eee64","name":"user","role":"user"}
+
+data: {"id":"532080b6858bce2cbbf77305370873a6","created_at":"2027-01-01T08:56:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"8302f2538f6fef3779725f19281eee64","block_id":"731de575f9ece45a3565b12af2280d7e"}
+
+data: {"id":"87c6ddf09c7b5ced9cb148024fe70360","created_at":"2027-01-01T08:56:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"8302f2538f6fef3779725f19281eee64","block_id":"731de575f9ece45a3565b12af2280d7e","delta":"调用内部知识库查询最新政策。"}
+
+data: {"id":"bab163975edb81c9abbc33f880318b0f","created_at":"2027-01-01T08:56:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"8302f2538f6fef3779725f19281eee64","block_id":"731de575f9ece45a3565b12af2280d7e","text":null}
+
+data: {"id":"87390836b09590affefbdecc4e656d1e","created_at":"2027-01-01T08:56:02.000000","metadata":{},"type":"REPLY_END","session_id":"25de89e3ee09a3e45b2f3dee00891de5","reply_id":"8302f2538f6fef3779725f19281eee64","finished_reason":"completed","error":null}
+
+data: {"id":"29896ebe4e4727a79286204fc37d0b41","created_at":"2027-01-01T08:56:05.000000","metadata":{},"type":"REPLY_START","session_id":"25de89e3ee09a3e45b2f3dee00891de5","reply_id":"b9e2b55b0aa5bfbae2ef0139ba39112a","name":"MyAgent","role":"assistant"}
+
+data: {"id":"c03e54e667d02177fc24752c6337ea75","created_at":"2027-01-01T08:56:06.500000","metadata":{},"type":"REPLY_END","session_id":"25de89e3ee09a3e45b2f3dee00891de5","reply_id":"b9e2b55b0aa5bfbae2ef0139ba39112a","finished_reason":"error","error":{"type":"permission","message":"403 Forbidden: 当前凭证没有调用该模型的权限。"}}
+

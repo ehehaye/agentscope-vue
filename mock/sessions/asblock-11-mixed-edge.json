@@ -1,0 +1,175 @@
+{
+  "title": "ASBlock · 混合边界（孤儿结果/无结果调用/未知块/用户附件）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "id": "60f257b1deaf643deb8d49450bae9b82",
+          "text": "请帮我整理下面的内容：\n第一行：检查当前目录的文件结构；\n第二行：总结最近的改动要点；\n第三行：列出还需要补充的测试；\n第四行：最后给出一句话结论。",
+          "created_at": "2027-01-02T11:59:58.000000",
+          "finished_at": "2027-01-02T11:59:58.000000"
+        },
+        {
+          "type": "data",
+          "id": "7cc0ba4db52072a2b2934f16e8e1087e",
+          "source": {
+            "type": "url",
+            "url": "https://example.com/user.png",
+            "media_type": "image/png"
+          },
+          "name": "用户图片.png",
+          "created_at": "2027-01-02T11:59:58.000000",
+          "finished_at": "2027-01-02T11:59:58.000000"
+        },
+        {
+          "type": "data",
+          "id": "f0a2b5ffecd823d6e03a7dfccb1232d2",
+          "source": {
+            "type": "base64",
+            "data": "JVBERi0xLjQgdXNlcg==",
+            "media_type": "application/pdf"
+          },
+          "name": "用户文档.pdf",
+          "created_at": "2027-01-02T11:59:58.000000",
+          "finished_at": "2027-01-02T11:59:58.000000"
+        }
+      ],
+      "role": "user",
+      "id": "b119b15a9bc4f3ab2fa19e0e0aa4b0e8",
+      "metadata": {},
+      "created_at": "2027-01-02T11:59:58.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T11:59:58.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "hint",
+          "id": "5cf203bfc824ab2f93fbff25bf6ce2ae",
+          "hint": "开始处理",
+          "source": "{\"label\":\"System\"}",
+          "created_at": "2027-01-02T12:00:00.100000",
+          "finished_at": "2027-01-02T12:00:00.100000"
+        },
+        {
+          "type": "thinking",
+          "id": "f498a55d9e9d97596d8a42e71bcbc3c4",
+          "thinking": "思考内容",
+          "created_at": "2027-01-02T12:00:00.200000",
+          "finished_at": "2027-01-02T12:00:01.400000"
+        },
+        {
+          "type": "text",
+          "id": "81e58cd8928b3aced9aeb08fa0c189c3",
+          "text": "正文",
+          "created_at": "2027-01-02T12:00:01.450000",
+          "finished_at": "2027-01-02T12:00:01.700000"
+        },
+        {
+          "type": "tool_call",
+          "id": "call-bash-1",
+          "name": "Bash",
+          "input": "{\"command\":\"echo ok\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T12:00:01.750000",
+          "finished_at": "2027-01-02T12:00:01.900000"
+        },
+        {
+          "type": "tool_result",
+          "id": "call-bash-1",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "f2a6e0c529c16be2f6a50911f4c70659",
+              "text": "ok",
+              "created_at": "2027-01-02T12:00:02.000000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T12:00:01.950000",
+          "metadata": {},
+          "finished_at": "2027-01-02T12:00:02.050000"
+        },
+        {
+          "type": "text",
+          "id": "fe7690147fe8b20d5d95d910777345a3",
+          "text": "工具调用后文本",
+          "created_at": "2027-01-02T12:00:02.200000",
+          "finished_at": "2027-01-02T12:00:02.500000"
+        },
+        {
+          "type": "data",
+          "id": "fa175c402f408208f9be0dd39fa34a96",
+          "source": {
+            "type": "base64",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "media_type": "image/png"
+          },
+          "created_at": "2027-01-02T12:00:02.600000",
+          "finished_at": "2027-01-02T12:00:02.900000",
+          "name": "结果图.png"
+        },
+        {
+          "type": "tool_result",
+          "id": "orphan-1",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "0557610dd337d2e085954fe9c7241597",
+              "text": "     1\t孤立结果行",
+              "created_at": "2027-01-02T12:00:03.100000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T12:00:03.000000",
+          "metadata": {},
+          "finished_at": "2027-01-02T12:00:03.500000"
+        },
+        {
+          "type": "tool_call",
+          "id": "call-no-result",
+          "name": "Bash",
+          "input": "{\"command\":\"echo hi\"}",
+          "state": "pending",
+          "created_at": "2027-01-02T12:00:04.000000",
+          "finished_at": "2027-01-02T12:00:04.100000"
+        },
+        {
+          "type": "mystery",
+          "id": "unknown-1",
+          "created_at": "2027-01-02T12:00:04.200000",
+          "finished_at": "2027-01-02T12:00:04.300000"
+        },
+        {
+          "type": "text",
+          "id": "a855c7f3bebbd1d397fc17fb6b0346ea",
+          "text": "",
+          "created_at": "2027-01-02T12:00:04.400000",
+          "finished_at": "2027-01-02T12:00:04.600000"
+        }
+      ],
+      "role": "assistant",
+      "id": "8f29e4e2cb9181b705a06635089db544",
+      "metadata": {},
+      "created_at": "2027-01-02T12:00:00.000000",
+      "usage": {
+        "input_tokens": 321,
+        "output_tokens": 123,
+        "cache_input_tokens": 45,
+        "cache_creation_input_tokens": 6
+      },
+      "finished_at": "2027-01-02T12:00:05.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

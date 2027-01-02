@@ -47,12 +47,12 @@ SOP（Standard Operating Procedure，标准作业流程）模块支持流程定�
 
 ### 回放链路
 
-- **数据源**：**基准验证统一使用 `mock/sse/benchmark-test.txt`**（最早的真实回复抓包，1.5 MB，5876 事件 / 7383 字 / 39 块）；`mock/sse/ai-report.txt`（约 529 KB，2046 事件 / 4971 字）与 `mock/sse/markdown-stream.txt` 仅作功能与渲染样例。跨提交对比必须选下拉里的「SSE：benchmark-test」，不要换样本。页面下拉由 devServer 中间件按目录自动列出，按 SSE 帧原样回放（仅 `pnpm dev` 下存在，生产构建不包含）。mock 目录格式、devServer 接口与基准页 URL 参数约定见 [AGENTS.md](AGENTS.md)。
+- **数据源**：**基准验证统一使用 `mock/sse/benchmark-test.txt`**（最早的真实回复抓包，1.5 MB，5876 事件 / 7383 字 / 39 块）；`mock/sse/ai-report.txt`（约 83 KB，264 事件）、`mock/sse/markdown-stream.txt` 以及由会话样例生成的 `01-*`~`22-*`、`markdown-*.txt`、`asblock-*.txt` 仅作功能与渲染样例。跨提交对比必须选下拉里的「SSE：benchmark-test」，不要换样本。页面下拉由 devServer 中间件按目录自动列出，按 SSE 帧原样回放（仅 `pnpm dev` 下存在，生产构建不包含）。mock 目录格式、devServer 接口与基准页 URL 参数约定见 [AGENTS.md](AGENTS.md)。
 - **客户端**：与 [src/api/session.js](src/api/session.js) 的 `streamEvents` 共用同一段攒批实现 [src/utils/SseBatchStream.js](src/utils/SseBatchStream.js)——`fetch` + `ReadableStream` + 按 `data:` 行解析；分片快于 50 ms（`SSE_RENDER_INTERVAL_MS`）时先进缓冲区，到点放行且单批 ≤ 200 条（`SSE_BATCH_MAX`），每批后 `nextTick`。
 - **节奏**：下拉框通过 `?speed=` 控制每秒事件数，预设档位为全速 / 10000 / 1000 / 100 / 10 条/秒（`10` 为模拟低速档，不代表任何抓包的原始节奏）；节拍换算见 [AGENTS.md](AGENTS.md)。
 - **收尾**：mock 发完不主动关连接（与真实 SSE 一致），客户端收到 `REPLY_END` 后主动取消响应体（`SseBatchStream` 迭代收尾时释放读取锁）。
 - **本地日志回放**：「选择日志文件回放」读取本地 SSE 抓包（如 7 MB 的团队流水线 TeamPipeline.txt），不经过 devServer，解析后按同一节奏与同一消费流程渲染（事件原样交给 `processEvents`，不做额外展开）。
-- **会话样例**：「Sessions 会话」下拉选择后按 key 拉取并一次性 `SET_MESSAGES` 上屏，记录拉取 + 渲染耗时与渲染次数；`ai-report.json` 由 `ai-report.txt` 经 SDK 重放生成，可对比「事件流回放」与「历史整载」两条路径；其余为错误场景与 Markdown 渲染样例，不依赖后端数据库。会话目录格式、接口与 URL 参数约定见 [AGENTS.md](AGENTS.md)。
+- **会话样例**：「Sessions 会话」下拉选择后按 key 拉取并一次性 `SET_MESSAGES` 上屏，记录拉取 + 渲染耗时与渲染次数；`ai-report.json` 与 `ai-report.txt` 内容对应，可对比「事件流回放」与「历史整载」两条路径；其余为错误场景、Markdown 渲染样例与覆盖 ASBlock 各渲染分支的 `asblock-01`~`asblock-11` 样例（对应 SSE 位于 `mock/sse/`），不依赖后端数据库。会话目录格式、接口与 URL 参数约定见 [AGENTS.md](AGENTS.md)。
 
 ### 指标口径
 

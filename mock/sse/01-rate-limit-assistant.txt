@@ -1,0 +1,14 @@
+data: {"id":"8978c1e7c6945d5e6c1c364d238ae36e","created_at":"2027-01-01T09:00:02.000000","metadata":{},"type":"REPLY_START","session_id":"222fd06b4180cdc49fac411b7e02507b","reply_id":"dd9ff0a0f2e4db8d2c1d93fb0be00e24","name":"user","role":"user"}
+
+data: {"id":"bb9f9da56ab66230afce06d2dc902881","created_at":"2027-01-01T09:00:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"dd9ff0a0f2e4db8d2c1d93fb0be00e24","block_id":"8920645b7a55b5733061edfe7ec8f208"}
+
+data: {"id":"e2ffc0d802f7ff809bea41ff7ef3f113","created_at":"2027-01-01T09:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"dd9ff0a0f2e4db8d2c1d93fb0be00e24","block_id":"8920645b7a55b5733061edfe7ec8f208","delta":"帮我总结一下这份文档的要点。"}
+
+data: {"id":"f9734534782f2fd148e3d0e4fc3c636c","created_at":"2027-01-01T09:00:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"dd9ff0a0f2e4db8d2c1d93fb0be00e24","block_id":"8920645b7a55b5733061edfe7ec8f208","text":null}
+
+data: {"id":"d918a1a9626dc4ee31f0e3b44905ef5d","created_at":"2027-01-01T09:00:02.000000","metadata":{},"type":"REPLY_END","session_id":"222fd06b4180cdc49fac411b7e02507b","reply_id":"dd9ff0a0f2e4db8d2c1d93fb0be00e24","finished_reason":"completed","error":null}
+
+data: {"id":"c121af3cc5449d8b3a4d392cd80b111b","created_at":"2027-01-01T09:00:05.000000","metadata":{},"type":"REPLY_START","session_id":"222fd06b4180cdc49fac411b7e02507b","reply_id":"a58b47ec4a085fdfe5ce9d51f0ec482c","name":"MyAgent","role":"assistant"}
+
+data: {"id":"ffb50ca53ef67168fb26e54ac15d6f1b","created_at":"2027-01-01T09:00:06.500000","metadata":{},"type":"REPLY_END","session_id":"222fd06b4180cdc49fac411b7e02507b","reply_id":"a58b47ec4a085fdfe5ce9d51f0ec482c","finished_reason":"error","error":{"type":"rate_limit","message":"Rate limit or quota exceeded — try again later."}}
+

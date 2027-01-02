@@ -1,0 +1,93 @@
+{
+  "title": "ASBlock · 思考块状态与耗时分支",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "说明一下你的分析思路，并记录每一步的耗时。",
+          "id": "670163398f192317448198fe79408727",
+          "created_at": "2027-01-02T11:00:00.000000",
+          "finished_at": "2027-01-02T11:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "f753a81938e15cba750e29081d722591",
+      "metadata": {},
+      "created_at": "2027-01-02T11:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T11:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "## 分析思路\n\n先确认问题边界，再给出结论。\n\n- 第一步：梳理已知条件与约束\n- 第二步：验证关键假设\n- 第三步：整理成可执行的方案\n\n需要特别注意 **边界条件**，例如：\n\n```js\nconst ok = items.every((item) => item.valid);\n```\n\n最后回到 *结论* 本身。",
+          "id": "bc2485e70f05f2a7739d85048f89ac06",
+          "created_at": "2027-01-02T11:00:01.100000",
+          "finished_at": "2027-01-02T11:00:03.600000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "核对耗时边界：结束时间与起始时间相差正好 1000ms。",
+          "id": "2503cd2f3eaf9af7568b27699acb175b",
+          "created_at": "2027-01-02T11:00:03.700000",
+          "finished_at": "2027-01-02T11:00:04.700000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "相差 1001ms，超过阈值应显示为 1.00s。",
+          "id": "4aad81e5c69975ca81f9ff8b9b58627c",
+          "created_at": "2027-01-02T11:00:04.800000",
+          "finished_at": "2027-01-02T11:00:05.801000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "相差 500ms，未超过阈值，耗时应隐藏。",
+          "id": "b95f18c7a9715250214d6020d915bdc4",
+          "created_at": "2027-01-02T11:00:05.900000",
+          "finished_at": "2027-01-02T11:00:06.400000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "该块缺少 created_at 字段，耗时无法计算，应隐藏且不报错。",
+          "id": "25849fee87fa5cdd49336228fabd9b4a",
+          "finished_at": "2027-01-02T11:00:06.500000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "",
+          "id": "1189937a57ee2aa4767b0758492f109d",
+          "created_at": "2027-01-02T11:00:07.000000",
+          "finished_at": "2027-01-02T11:00:08.200000"
+        },
+        {
+          "type": "thinking",
+          "thinking": "长耗时场景：65 秒，格式化后应为 1m5s。",
+          "id": "3ac2e8d8160a7700a4f9e16c60f8b97c",
+          "created_at": "2027-01-02T11:00:08.300000",
+          "finished_at": "2027-01-02T11:01:13.300000"
+        }
+      ],
+      "role": "assistant",
+      "id": "68b4ada91e06113ebaae1354c7bb07f5",
+      "metadata": {},
+      "created_at": "2027-01-02T11:00:01.000000",
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 60,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T11:01:14.300000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

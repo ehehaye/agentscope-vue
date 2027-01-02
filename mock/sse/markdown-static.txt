@@ -1,0 +1,256 @@
+data: {"id":"64d0d5150da0762eb6c9cf5205b2d999","created_at":"2027-01-01T10:00:00.000000","metadata":{},"type":"REPLY_START","session_id":"0c5cbef5c73d1998e352788ff14df00e","reply_id":"8a48378e69fc41f3f292f4511f94964d","name":"user","role":"user"}
+
+data: {"id":"28242edce1fd88df481e81d025c50eb2","created_at":"2027-01-01T10:00:00.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"8a48378e69fc41f3f292f4511f94964d","block_id":"f934db6426ed29ee2dd3782800654973"}
+
+data: {"id":"2da24981b15c2ee2164d2e0cbdf49986","created_at":"2027-01-01T10:00:00.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"8a48378e69fc41f3f292f4511f94964d","block_id":"f934db6426ed29ee2dd3782800654973","delta":"展示 Markdown 静态渲染样例（标题、表格、代码块、引用、列表）。"}
+
+data: {"id":"8eb72341abc9efbb452dbcb7ef4c42f1","created_at":"2027-01-01T10:00:00.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"8a48378e69fc41f3f292f4511f94964d","block_id":"f934db6426ed29ee2dd3782800654973","text":null}
+
+data: {"id":"ade0623df35d533821f12aab4f78d60b","created_at":"2027-01-01T10:00:00.000000","metadata":{},"type":"REPLY_END","session_id":"0c5cbef5c73d1998e352788ff14df00e","reply_id":"8a48378e69fc41f3f292f4511f94964d","finished_reason":"completed","error":null}
+
+data: {"id":"ae7b39182b322df8c6204206391046f7","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"REPLY_START","session_id":"0c5cbef5c73d1998e352788ff14df00e","reply_id":"4a915e14387779b67ca3e963e772e285","name":"MyAgent","role":"assistant"}
+
+data: {"id":"e989f4c2f8381dcde85451d078dbc8cb","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"4a915e14387779b67ca3e963e772e285","model_name":"unknown"}
+
+data: {"id":"361a4b4c21d156064b4fe7d65eeddc55","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467"}
+
+data: {"id":"975c5daf40d49a62fae7f03b6684c069","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"# AgentScope 渲染验证\n\n## 文本样式\n支持 **加粗**、*斜体*、~~删除线~~、`行内代码` 以及[链接]("}
+
+data: {"id":"8473dae0fa914dc8f1cc96f3123b47d6","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"https://agentscope.io)。\n\n> 引用块：这是一段引用文字，用于验证 md-blockquote 样式。\n\n"}
+
+data: {"id":"c48a2fb59a5dd8051308f2c0ba7788ba","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"## 代码高亮\n```javascript\nfunction greet(name) {\n  // 验证 highlight.j"}
+
+data: {"id":"91105bf1c6adf6ac3c62a3c38abd7169","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"s 主题随 .dark 切换\n  return `你好，${name}！`;\n}\nconsole.log(greet('Agen"}
+
+data: {"id":"8929e6e02dc065f2fabbe502b1b6bcf6","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"tScope'));\n```\n\n```python\ndef fib(n: int) -> int:\n    return n i"}
+
+data: {"id":"d35d38f60ef60346f88e4b255ddca4fa","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"f n < 2 else fib(n - 1) + fib(n - 2)\n```\n\n## 无语言代码块（语言栏回退 plaint"}
+
+data: {"id":"e6c646849a594be3278bc19644bf2aaf","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"ext）\n```\nconst noLang = '裸围栏代码块，验证语言栏始终渲染';\nconst veryLongLine ="}
+
+data: {"id":"c1d2cc95269a5fd1b7dc682d65997e09","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"ad38dde86e58166d2760adfedf3c94f0","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"f8e47fd861558ba4021ae8ac8fb8b108","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; // 超长行横向滚动到右上角不应被操作按钮遮挡\n```"}
+
+data: {"id":"0ce0f6865ae079697f5d2c133d8b9578","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"\n\n## 代码块自定义渲染\n```echarts\n{\"xAxis\":{\"type\":\"category\",\"data\":[\"Mo"}
+
+data: {"id":"e263d47eeccb1a60d662454b9914ca40","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"n\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\",\"Sun\"]},\"yAxis\":{\"type\":\"value\""}
+
+data: {"id":"8b69c3ea8a8e468fef81c935950e2c19","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"},\"series\":[{\"data\":[150,230,224,218,135,147,260],\"type\":\"line\"}"}
+
+data: {"id":"61ee8f3c711e328d2d522634c5c1addb","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"]}\n```\n\n## 代码块长文本测试\n```javascript\n// 代码块长文本测试样例（按下方分段生成）\nconst i"}
+
+data: {"id":"a6c56202cd976544f3b5c9c5680a1f30","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"tem1 = { id: 1, name: 'item-1', enabled: false };\nconst item2 = "}
+
+data: {"id":"aa159ba8b6eba83586cdc356eeef56b9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"{ id: 2, name: 'item-2', enabled: true };\nconst item3 = { id: 3,"}
+
+data: {"id":"acb62a888f3747a6d32947495eca0820","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" name: 'item-3', enabled: false };\nconst item4 = { id: 4, name: "}
+
+data: {"id":"dd908dc90b3de32ce2c9a9a8c55079f9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"'item-4', enabled: true };\nconst item5 = { id: 5, name: 'item-5'"}
+
+data: {"id":"2d726f16ac33dac2ae3d2a07a6b14d72","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":", enabled: false };\nconst item6 = { id: 6, name: 'item-6', enabl"}
+
+data: {"id":"e6404a7f8d76c1399dcc6de33cd856e9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"ed: true };\nconst item7 = { id: 7, name: 'item-7', enabled: fals"}
+
+data: {"id":"940d6718fd54c986517d565422a4ffed","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"e };\nconst item8 = { id: 8, name: 'item-8', enabled: true };\ncon"}
+
+data: {"id":"bcae329a34733b858746c61eb90b95aa","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"st item9 = { id: 9, name: 'item-9', enabled: false };\nconst item"}
+
+data: {"id":"4f0881e0c6d8090c5d8b03c336f2b6e9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"10 = { id: 10, name: 'item-10', enabled: true };\nconst item11 = "}
+
+data: {"id":"60da6c1c3c247abc23b3cc78920073f1","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"{ id: 11, name: 'item-11', enabled: false };\nconst item12 = { id"}
+
+data: {"id":"4d61983a0f0462f87b7e5bb325194ccc","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":": 12, name: 'item-12', enabled: true };\nconst item13 = { id: 13,"}
+
+data: {"id":"702b1870a70df2b310f4b80737633178","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" name: 'item-13', enabled: false };\nconst item14 = { id: 14, nam"}
+
+data: {"id":"41b389df88f38d1293334e27f91e3d83","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"e: 'item-14', enabled: true };\nconst item15 = { id: 15, name: 'i"}
+
+data: {"id":"3ab11981e07e7d2ae435eec34dfb4088","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"tem-15', enabled: false };\nconst item16 = { id: 16, name: 'item-"}
+
+data: {"id":"56ac1713ed4a5892aa66e6b18a7c12dd","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"16', enabled: true };\nconst item17 = { id: 17, name: 'item-17', "}
+
+data: {"id":"f2ce1d54264b07895424cc7ee8f5f314","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"enabled: false };\nconst item18 = { id: 18, name: 'item-18', enab"}
+
+data: {"id":"74b76ca253bedca2448259cac70fa353","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"led: true };\nconst item19 = { id: 19, name: 'item-19', enabled: "}
+
+data: {"id":"68df3bdbdcff26dfb335b59806ab22f1","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"false };\nconst item20 = { id: 20, name: 'item-20', enabled: true"}
+
+data: {"id":"41c421aa79614d268ef65f0f0b092f82","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" };\nconst item21 = { id: 21, name: 'item-21', enabled: false };\n"}
+
+data: {"id":"a6a0ddf902a4e8f8514edae926257354","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"const item22 = { id: 22, name: 'item-22', enabled: true };\nconst"}
+
+data: {"id":"fe9d20cf92cf620607fa39ee5c30cdc6","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" item23 = { id: 23, name: 'item-23', enabled: false };\nconst ite"}
+
+data: {"id":"2fed44e572be9fd83e48bda0dfbe85e9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"m24 = { id: 24, name: 'item-24', enabled: true };\nconst item25 ="}
+
+data: {"id":"ea01855744639fb820433ea0c09861b8","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" { id: 25, name: 'item-25', enabled: false };\nconst item26 = { i"}
+
+data: {"id":"e050613c2ee8b5cf435050e55c96923c","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"d: 26, name: 'item-26', enabled: true };\nconst item27 = { id: 27"}
+
+data: {"id":"56ab38828c07889f11e70321c26485a5","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":", name: 'item-27', enabled: false };\nconst item28 = { id: 28, na"}
+
+data: {"id":"992b2a79f7f002fb62585b34be99c9f1","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"me: 'item-28', enabled: true };\nconst item29 = { id: 29, name: '"}
+
+data: {"id":"445fbd049084635aa3e7631a0b97a1f7","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"item-29', enabled: false };\nconst item30 = { id: 30, name: 'item"}
+
+data: {"id":"b2e05ab1fd956c955f2297294fa1f673","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"-30', enabled: true };\nconst item31 = { id: 31, name: 'item-31',"}
+
+data: {"id":"048f7e39421e1a1ca9f262d630c3fb37","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" enabled: false };\nconst item32 = { id: 32, name: 'item-32', ena"}
+
+data: {"id":"3df43c8b4f27efb28caba8ba1afbd5dc","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"bled: true };\nconst item33 = { id: 33, name: 'item-33', enabled:"}
+
+data: {"id":"561b6fceb335e870a525658d0ccf353a","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" false };\nconst item34 = { id: 34, name: 'item-34', enabled: tru"}
+
+data: {"id":"96807fa39c9b44aab5737be797d46739","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"e };\nconst item35 = { id: 35, name: 'item-35', enabled: false };"}
+
+data: {"id":"0205850e10a20f2a53f9903428427036","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"\nconst item36 = { id: 36, name: 'item-36', enabled: true };\ncons"}
+
+data: {"id":"3683c3d291a287b36d6b348fdd7f6deb","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"t item37 = { id: 37, name: 'item-37', enabled: false };\nconst it"}
+
+data: {"id":"c0a4dcd84475dd5b0629586f1ace2050","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"em38 = { id: 38, name: 'item-38', enabled: true };\nconst item39 "}
+
+data: {"id":"a6aa3ba14a77ff71d14fbebc03b03a75","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"= { id: 39, name: 'item-39', enabled: false };\nconst item40 = { "}
+
+data: {"id":"9b1a8581576f9a7400a646e963dd361f","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"id: 40, name: 'item-40', enabled: true };\nconst item41 = { id: 4"}
+
+data: {"id":"ec8f6ed872f1cb3f1d3b77bddd1a434b","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"1, name: 'item-41', enabled: false };\nconst item42 = { id: 42, n"}
+
+data: {"id":"7fd263dc4cf3bf1bff64be591015500d","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"ame: 'item-42', enabled: true };\nconst item43 = { id: 43, name: "}
+
+data: {"id":"b804b55f9a4d52bedf416a29b71e6005","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"'item-43', enabled: false };\nconst item44 = { id: 44, name: 'ite"}
+
+data: {"id":"a2a5bab7e78b85d788dbacd101998cba","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"m-44', enabled: true };\nconst item45 = { id: 45, name: 'item-45'"}
+
+data: {"id":"54719df86e4ec57d5144586845f6eea8","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":", enabled: false };\nconst item46 = { id: 46, name: 'item-46', en"}
+
+data: {"id":"d445515cef433c941861cd38d440a2bd","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"abled: true };\nconst item47 = { id: 47, name: 'item-47', enabled"}
+
+data: {"id":"c6913d388e0caa87c3e58246b67864c9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":": false };\nconst item48 = { id: 48, name: 'item-48', enabled: tr"}
+
+data: {"id":"75a57775b4ac7c608b0c8964e9401885","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"ue };\nconst item49 = { id: 49, name: 'item-49', enabled: false }"}
+
+data: {"id":"2b6f0ebda376d3a7034fdf7eb365365e","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":";\nconst item50 = { id: 50, name: 'item-50', enabled: true };\ncon"}
+
+data: {"id":"5af5d5bb2a85aa86a9b0958a088adc33","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"st item51 = { id: 51, name: 'item-51', enabled: false };\nconst i"}
+
+data: {"id":"595fabcf05c0d0dd399723dd899e561f","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"tem52 = { id: 52, name: 'item-52', enabled: true };\nconst item53"}
+
+data: {"id":"996ed0b54cac298739135d6bee381a61","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" = { id: 53, name: 'item-53', enabled: false };\nconst item54 = {"}
+
+data: {"id":"766d8348646a54674a100ed44eab5e07","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" id: 54, name: 'item-54', enabled: true };\nconst item55 = { id: "}
+
+data: {"id":"eea739b67d1e8dae736ce8a60cb9c807","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"55, name: 'item-55', enabled: false };\nconst item56 = { id: 56, "}
+
+data: {"id":"7969d3c47df610f92dc8bb9dcb2c7d47","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"name: 'item-56', enabled: true };\nconst item57 = { id: 57, name:"}
+
+data: {"id":"e77d09c72ae595a5d7c5ba907f1dfda8","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" 'item-57', enabled: false };\nconst item58 = { id: 58, name: 'it"}
+
+data: {"id":"f33772b0b61b27b620956ec20f699bb8","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"em-58', enabled: true };\nconst item59 = { id: 59, name: 'item-59"}
+
+data: {"id":"ea3936958e90057672c4c255ea7a028e","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"', enabled: false };\nconst item60 = { id: 60, name: 'item-60', e"}
+
+data: {"id":"79b2f4fc0ab2bc866f4f35e90aa46189","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"nabled: true };\nconst item61 = { id: 61, name: 'item-61', enable"}
+
+data: {"id":"0df9eddc989836e5355261d881748bbf","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"d: false };\nconst item62 = { id: 62, name: 'item-62', enabled: t"}
+
+data: {"id":"2d700d79a122fa83926d07c1e449f99d","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"rue };\nconst item63 = { id: 63, name: 'item-63', enabled: false "}
+
+data: {"id":"9d2c8e33377b8f4a0a7a5d33ca71725b","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"};\nconst item64 = { id: 64, name: 'item-64', enabled: true };\nco"}
+
+data: {"id":"2a72169eb2f07923b6a681d5c5f31474","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"nst item65 = { id: 65, name: 'item-65', enabled: false };\nconst "}
+
+data: {"id":"65fcdec0e6aed68eb7039d0d5330a0a0","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"item66 = { id: 66, name: 'item-66', enabled: true };\nconst item6"}
+
+data: {"id":"fe041e8082c1741e99229e53adfad6b2","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"7 = { id: 67, name: 'item-67', enabled: false };\nconst item68 = "}
+
+data: {"id":"2d67bb56582ecac29ce9ec26b4991d76","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"{ id: 68, name: 'item-68', enabled: true };\nconst item69 = { id:"}
+
+data: {"id":"f74e178ce3df1bca0a6432abaa0d8d8b","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" 69, name: 'item-69', enabled: false };\nconst item70 = { id: 70,"}
+
+data: {"id":"0289bae4d409f72d4dd2486854e18b50","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" name: 'item-70', enabled: true };\nconst item71 = { id: 71, name"}
+
+data: {"id":"4ff5310f98ff1a29679e1a0ca8163d98","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":": 'item-71', enabled: false };\nconst item72 = { id: 72, name: 'i"}
+
+data: {"id":"4b6a185df25849a459dcd67803e995a4","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"tem-72', enabled: true };\nconst item73 = { id: 73, name: 'item-7"}
+
+data: {"id":"1ede04a9ad4fae51ce26ab3af669ca7c","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"3', enabled: false };\nconst item74 = { id: 74, name: 'item-74', "}
+
+data: {"id":"5218360f96b387b2f252bfa7ce42aace","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"enabled: true };\nconst item75 = { id: 75, name: 'item-75', enabl"}
+
+data: {"id":"b001178149f1cc65379e27fdc72e960d","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"ed: false };\nconst item76 = { id: 76, name: 'item-76', enabled: "}
+
+data: {"id":"a9b633d17f238e50233f2c4ff0a1a44b","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"true };\nconst item77 = { id: 77, name: 'item-77', enabled: false"}
+
+data: {"id":"91048ec7e428f64bfe554ac77359ebff","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" };\nconst item78 = { id: 78, name: 'item-78', enabled: true };\nc"}
+
+data: {"id":"110d5470086cc1f8b90cce3f32b9e519","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"onst item79 = { id: 79, name: 'item-79', enabled: false };\nconst"}
+
+data: {"id":"324cb8b341acd1d2a9b79b67cf35ef21","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" item80 = { id: 80, name: 'item-80', enabled: true };\nconst long"}
+
+data: {"id":"301375b1fb41c08e03899ceba5a624c5","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"Ascii120 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"cb3d4d87607a0a5ad5692a5be789aa44","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"4dceedc2ff3acf85bbe4c0d3f0a80cd6","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxx'; // ASCII 超长行（120 字符）\nconst longCjk120 = '测测测测测测测测测测测测测测测测"}
+
+data: {"id":"ff3e54dd4b25f24296d8fbe27aea4afc","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 120"}
+
+data: {"id":"f79cb304a9c3ec79fc751050620bc030","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" 列宽）\nconst longAscii240 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"6d00aa5721f70e185e10be2f5f681a32","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"f91949500c0af26abbc678f3388b78ac","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"367cc1c37ea091eb2b78c690c6b82840","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"fa248eeda830e096e7eedc503190b3a9","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxx'; // ASCII 超长行（240 字符）\nconst longCjk240 = '测测测测测测测测测"}
+
+data: {"id":"89732dead05435df024b0c6025e9ebef","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"}
+
+data: {"id":"7ca4fad7574cb4d10e498e77f7578e25","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 "}
+
+data: {"id":"2eee9f38b24b20a98db65968eafda3da","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"240 列宽）\nconst longAscii480 = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"f60de76ddbf90cbdf1e7ad2ee91da7a3","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"14fa7c3b62d56d48415aebeeed4eb2aa","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"73d0ef6bf4aa71d6e16c1897222aad24","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"4a1defa9e72f634770ac0e890174c214","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"3cb81671ca16124348224ad466f3fa4f","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"d04e0dfff48ba617eebe796a6af31cdf","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+data: {"id":"da44e82bff9b5f6bb883310de5fee4da","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';"}
+
+data: {"id":"38fbb9d9604699131084512de3ab9f6a","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" // ASCII 超长行（480 字符）\nconst longCjk480 = '测测测测测测测测测测测测测测测测测测测测测测"}
+
+data: {"id":"dd56636ef9ff3c5dbbeb00a4f4bf0c6b","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"}
+
+data: {"id":"e1dca5193df764e5f5474a15c075c85f","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"}
+
+data: {"id":"4936b8595afb58503b4e81957fbb0aab","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测测"}
+
+data: {"id":"2902e627d22d3b5960ad14e505806822","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"测测测测测测测测测测测测测测测测测测测测测测测测测测'; // CJK 宽字符行（约 480 列宽）\nconst escaped"}
+
+data: {"id":"977dc50cece7185502c15699be190ae0","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" = '<div class=\"demo\">alert & \"quotes\"</div>';\n```\n\n## 表格\n| 事件类型"}
+
+data: {"id":"f5c770b07cea4b8c2b1ab2296dea81dd","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":" | 说明 | 数量 |\n| --- | --- | --- |\n| TEXT_BLOCK_DELTA | 文本增量 | 27 "}
+
+data: {"id":"aaccbf8d41ad00066b7047902ed28115","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"|\n| THINKING_BLOCK_DELTA | 思考增量 | 25 |\n| TOOL_CALL_START | 工具调用开"}
+
+data: {"id":"1ef70d4b1e2c351823835c5f98d21b58","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"始 | 1 |\n\n## 列表\n1. 有序项一\n2. 有序项二\n   - 无序子项\n   - 无序子项\n3. 有序项三\n\n---\n"}
+
+data: {"id":"e4ebf8750f725f4e41f815a951cf5115","created_at":"2027-01-01T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","delta":"\n分割线以下为结束。\n"}
+
+data: {"id":"c043b414011ac870912021bc76d33a83","created_at":"2027-01-01T10:00:03.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"4a915e14387779b67ca3e963e772e285","block_id":"5cd106d2c55f6a83b3e86a0237af1467","text":null}
+
+data: {"id":"7284793a38daf2b35e8f2625293c42a8","created_at":"2027-01-01T10:00:03.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"4a915e14387779b67ca3e963e772e285","input_tokens":1280,"output_tokens":4200,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"5a7c9a9d865b4b2210f92ea669c06807","created_at":"2027-01-01T10:00:03.500000","metadata":{},"type":"REPLY_END","session_id":"0c5cbef5c73d1998e352788ff14df00e","reply_id":"4a915e14387779b67ca3e963e772e285","finished_reason":"completed","error":null}
+

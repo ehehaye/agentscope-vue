@@ -1,0 +1,14 @@
+data: {"id":"d659895e523d2912bf9f36660f3e6071","created_at":"2027-01-01T08:55:02.000000","metadata":{},"type":"REPLY_START","session_id":"1ce10e7df7b3e83843309126ff65cdfb","reply_id":"7754f6e216d89cd64ab8dcb18ee90c41","name":"user","role":"user"}
+
+data: {"id":"ccc7b2dda59d405744089de46c95a30e","created_at":"2027-01-01T08:55:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"7754f6e216d89cd64ab8dcb18ee90c41","block_id":"b3fb459c2df2e494fc65aabed5f7d227"}
+
+data: {"id":"72a252bd4795bc38c2e4687a65ca4b7e","created_at":"2027-01-01T08:55:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"7754f6e216d89cd64ab8dcb18ee90c41","block_id":"b3fb459c2df2e494fc65aabed5f7d227","delta":"生成长度为 0 的摘要。"}
+
+data: {"id":"2f267c4294cd0228b4264986eaaf385a","created_at":"2027-01-01T08:55:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"7754f6e216d89cd64ab8dcb18ee90c41","block_id":"b3fb459c2df2e494fc65aabed5f7d227","text":null}
+
+data: {"id":"0c53e3e9ea37e83130d72d2d1509e57b","created_at":"2027-01-01T08:55:02.000000","metadata":{},"type":"REPLY_END","session_id":"1ce10e7df7b3e83843309126ff65cdfb","reply_id":"7754f6e216d89cd64ab8dcb18ee90c41","finished_reason":"completed","error":null}
+
+data: {"id":"97a9601d9d5d16aa5f9f256962111449","created_at":"2027-01-01T08:55:05.000000","metadata":{},"type":"REPLY_START","session_id":"1ce10e7df7b3e83843309126ff65cdfb","reply_id":"ff778f5cc7fa53fcdbaf321eb4140ca7","name":"MyAgent","role":"assistant"}
+
+data: {"id":"04171431a612cbe6e33d939500f9cbaf","created_at":"2027-01-01T08:55:06.500000","metadata":{},"type":"REPLY_END","session_id":"1ce10e7df7b3e83843309126ff65cdfb","reply_id":"ff778f5cc7fa53fcdbaf321eb4140ca7","finished_reason":"error","error":{"type":"invalid_request","message":"400 Bad Request: 请求参数校验失败（max_tokens 必须为正整数）。"}}
+

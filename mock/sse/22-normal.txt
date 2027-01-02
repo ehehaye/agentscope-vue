@@ -1,0 +1,24 @@
+data: {"id":"1569f01ae3edad493bf6f9a8c4c9fd0c","created_at":"2027-01-01T08:39:02.000000","metadata":{},"type":"REPLY_START","session_id":"0eb483c91bb62960f9a015a71affe5af","reply_id":"ceb3bdacb1ac5bae45e3cd7a0764efae","name":"user","role":"user"}
+
+data: {"id":"7aa5423e1cc44e254b87f4198ae1e320","created_at":"2027-01-01T08:39:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"ceb3bdacb1ac5bae45e3cd7a0764efae","block_id":"8cf59d0fb9003123c7b96568f0c5f29e"}
+
+data: {"id":"f68fba1ea222ac3aeeddd0158ad2b202","created_at":"2027-01-01T08:39:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"ceb3bdacb1ac5bae45e3cd7a0764efae","block_id":"8cf59d0fb9003123c7b96568f0c5f29e","delta":"你好，请简单介绍一下自己。"}
+
+data: {"id":"27c0f7db9804edfd50670a1d92c9d6d8","created_at":"2027-01-01T08:39:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"ceb3bdacb1ac5bae45e3cd7a0764efae","block_id":"8cf59d0fb9003123c7b96568f0c5f29e","text":null}
+
+data: {"id":"a1ee95020a5302a4d8c4bff56a85036e","created_at":"2027-01-01T08:39:02.000000","metadata":{},"type":"REPLY_END","session_id":"0eb483c91bb62960f9a015a71affe5af","reply_id":"ceb3bdacb1ac5bae45e3cd7a0764efae","finished_reason":"completed","error":null}
+
+data: {"id":"6830f6c04cac370732f434d2f3b27cc3","created_at":"2027-01-01T08:39:05.000000","metadata":{},"type":"REPLY_START","session_id":"0eb483c91bb62960f9a015a71affe5af","reply_id":"802253f7e3e5ab4f712df4cce986379d","name":"MyAgent","role":"assistant"}
+
+data: {"id":"a814c022c77d25ce3cad5b02679b6a75","created_at":"2027-01-01T08:39:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"802253f7e3e5ab4f712df4cce986379d","model_name":"unknown"}
+
+data: {"id":"609a92475c04a3264391a0dcddfec0d4","created_at":"2027-01-01T08:39:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"802253f7e3e5ab4f712df4cce986379d","block_id":"c62ce7eb235dece89c7a77317050741a"}
+
+data: {"id":"fb3690851c7364cba2b6927ff1b9acda","created_at":"2027-01-01T08:39:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"802253f7e3e5ab4f712df4cce986379d","block_id":"c62ce7eb235dece89c7a77317050741a","delta":"你好！我是 MyAgent，可以帮你查询信息、整理文档和执行工作区里的任务。"}
+
+data: {"id":"c3160e1d78b02738499e8e6dfce74bba","created_at":"2027-01-01T08:39:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"802253f7e3e5ab4f712df4cce986379d","block_id":"c62ce7eb235dece89c7a77317050741a","text":null}
+
+data: {"id":"13a25371c9101870efe52006e8397267","created_at":"2027-01-01T08:39:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"802253f7e3e5ab4f712df4cce986379d","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"cdc89fa5ddf9a5f648192aaa6bcf9507","created_at":"2027-01-01T08:39:06.500000","metadata":{},"type":"REPLY_END","session_id":"0eb483c91bb62960f9a015a71affe5af","reply_id":"802253f7e3e5ab4f712df4cce986379d","finished_reason":"completed","error":null}
+

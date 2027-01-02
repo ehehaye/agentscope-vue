@@ -1,0 +1,34 @@
+data: {"id":"11e34e658fb69817ca2fb25f0f91db15","created_at":"2027-01-01T08:48:02.000000","metadata":{},"type":"REPLY_START","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"1d81243c82589e5942083aa55cb8ca22","name":"user","role":"user"}
+
+data: {"id":"547265379932d1b2ecc814a5d47b8320","created_at":"2027-01-01T08:48:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"1d81243c82589e5942083aa55cb8ca22","block_id":"2141d61f85c45bca2b643253a1f0f7ca"}
+
+data: {"id":"92c0e3a748fe1d20b7b9c49f1e58cbd3","created_at":"2027-01-01T08:48:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"1d81243c82589e5942083aa55cb8ca22","block_id":"2141d61f85c45bca2b643253a1f0f7ca","delta":"帮我查一下今天的日程。"}
+
+data: {"id":"848554f983395b0362c9eacc4765ccd6","created_at":"2027-01-01T08:48:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"1d81243c82589e5942083aa55cb8ca22","block_id":"2141d61f85c45bca2b643253a1f0f7ca","text":null}
+
+data: {"id":"e57055347245907b7a97b771768a7e23","created_at":"2027-01-01T08:48:02.000000","metadata":{},"type":"REPLY_END","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"1d81243c82589e5942083aa55cb8ca22","finished_reason":"completed","error":null}
+
+data: {"id":"28eac02a6a4899471aa0fa40c9d2738d","created_at":"2027-01-01T08:48:05.000000","metadata":{},"type":"REPLY_START","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","name":"MyAgent","role":"assistant"}
+
+data: {"id":"503e8e912e9708ff9f1deb4618c560ea","created_at":"2027-01-01T08:48:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","model_name":"unknown"}
+
+data: {"id":"a6a9d1ad715f78f53a5f9b9b80ed53c1","created_at":"2027-01-01T08:48:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","block_id":"b72998e49bdf735b1cf994d9cfe810b7"}
+
+data: {"id":"79134996226cbfa9fd5ff35dbaa64331","created_at":"2027-01-01T08:48:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","block_id":"b72998e49bdf735b1cf994d9cfe810b7","delta":"今天没有安排日程。"}
+
+data: {"id":"d674bbc899c2575bda0366d07e4e964b","created_at":"2027-01-01T08:48:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","block_id":"b72998e49bdf735b1cf994d9cfe810b7","text":null}
+
+data: {"id":"1817486c017de4b95506ef635cf644e6","created_at":"2027-01-01T08:48:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"ee090e7c7fa3e35b19212f96329be4bc","created_at":"2027-01-01T08:48:06.500000","metadata":{},"type":"REPLY_END","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"3da16d4441161dec4e8c1700bf4b4a7e","finished_reason":"completed","error":null}
+
+data: {"id":"1e74748b32d1183ce4ab47fa90574112","created_at":"2027-01-01T08:48:09.500000","metadata":{},"type":"REPLY_START","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"389e340e617d91db4519dce799f09071","name":"user","role":"user"}
+
+data: {"id":"c3474b96570f7eb779b450415146a29e","created_at":"2027-01-01T08:48:09.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"389e340e617d91db4519dce799f09071","block_id":"057a77f43260a77b5e32599511a68241"}
+
+data: {"id":"b421cbd3a354f7d9fdfff714c0cf402a","created_at":"2027-01-01T08:48:09.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"389e340e617d91db4519dce799f09071","block_id":"057a77f43260a77b5e32599511a68241","delta":"再帮我整理成清单。"}
+
+data: {"id":"e7caa3aebf49cb76ab346c5586b846fa","created_at":"2027-01-01T08:48:09.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"389e340e617d91db4519dce799f09071","block_id":"057a77f43260a77b5e32599511a68241","text":null}
+
+data: {"id":"07ead8cc6a5414d3d156ad14c8b07799","created_at":"2027-01-01T08:48:09.500000","metadata":{},"type":"REPLY_END","session_id":"aea23419e06c8d2511f1f18912bf0677","reply_id":"389e340e617d91db4519dce799f09071","finished_reason":"error","error":{"type":"upstream","message":"网络异常：请求未送达，请重试。"}}
+

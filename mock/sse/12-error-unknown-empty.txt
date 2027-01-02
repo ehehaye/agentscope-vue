@@ -1,0 +1,14 @@
+data: {"id":"997972a5453f30974df7b833563808cf","created_at":"2027-01-01T08:49:02.000000","metadata":{},"type":"REPLY_START","session_id":"a8fb2ac5b85ba0e4255643bb56b72dac","reply_id":"86402ace6dc5f52f2ddf875d01a65b29","name":"user","role":"user"}
+
+data: {"id":"b4162a585adf38b9b606ba58a47b3c33","created_at":"2027-01-01T08:49:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"86402ace6dc5f52f2ddf875d01a65b29","block_id":"b81d19b9752ec8650051e3d4e0112afa"}
+
+data: {"id":"b3d3f03c89e5d848d09ee021c8b3e5d3","created_at":"2027-01-01T08:49:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"86402ace6dc5f52f2ddf875d01a65b29","block_id":"b81d19b9752ec8650051e3d4e0112afa","delta":"帮我把这段话翻译成英文。"}
+
+data: {"id":"afce8073a899ae667f71a095b0d9f6f4","created_at":"2027-01-01T08:49:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"86402ace6dc5f52f2ddf875d01a65b29","block_id":"b81d19b9752ec8650051e3d4e0112afa","text":null}
+
+data: {"id":"529b3fa394f67abfb84b05eff3c7bed1","created_at":"2027-01-01T08:49:02.000000","metadata":{},"type":"REPLY_END","session_id":"a8fb2ac5b85ba0e4255643bb56b72dac","reply_id":"86402ace6dc5f52f2ddf875d01a65b29","finished_reason":"completed","error":null}
+
+data: {"id":"dc5fe4a9aa0af85cf0f5a274db56cff1","created_at":"2027-01-01T08:49:05.000000","metadata":{},"type":"REPLY_START","session_id":"a8fb2ac5b85ba0e4255643bb56b72dac","reply_id":"b5e304bc7b7bdeb0a1ea97d8a5cbd0f7","name":"MyAgent","role":"assistant"}
+
+data: {"id":"da8889f00f901eb3bff3fb651fa1291f","created_at":"2027-01-01T08:49:06.500000","metadata":{},"type":"REPLY_END","session_id":"a8fb2ac5b85ba0e4255643bb56b72dac","reply_id":"b5e304bc7b7bdeb0a1ea97d8a5cbd0f7","finished_reason":"error","error":null}
+

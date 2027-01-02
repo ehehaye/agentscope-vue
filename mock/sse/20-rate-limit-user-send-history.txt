@@ -1,0 +1,34 @@
+data: {"id":"0dfdd0d5391ad85e58e805c6b34be389","created_at":"2027-01-01T08:41:02.000000","metadata":{},"type":"REPLY_START","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"84fa0b69050573df0145f4e2d40de984","name":"user","role":"user"}
+
+data: {"id":"be25e99d274525aefb48725e3f76063b","created_at":"2027-01-01T08:41:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"84fa0b69050573df0145f4e2d40de984","block_id":"3afbd040636d9734ba474984fe4c2680"}
+
+data: {"id":"6cabcd6ac42254b48cd663540a2fbe00","created_at":"2027-01-01T08:41:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"84fa0b69050573df0145f4e2d40de984","block_id":"3afbd040636d9734ba474984fe4c2680","delta":"帮我查一下明天北京的天气。"}
+
+data: {"id":"4d36abaeb11b35f06593eeb95b4268ec","created_at":"2027-01-01T08:41:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"84fa0b69050573df0145f4e2d40de984","block_id":"3afbd040636d9734ba474984fe4c2680","text":null}
+
+data: {"id":"6259a5b04b4653fd80f1070c89bdc63e","created_at":"2027-01-01T08:41:02.000000","metadata":{},"type":"REPLY_END","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"84fa0b69050573df0145f4e2d40de984","finished_reason":"error","error":{"type":"rate_limit","message":"Too Many Requests"}}
+
+data: {"id":"fa091ae7305cb191399b43a5b2b88d19","created_at":"2027-01-01T08:41:05.000000","metadata":{},"type":"REPLY_START","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"5864ab0cec87c1876ed518047edd4990","name":"user","role":"user"}
+
+data: {"id":"9a384043bd978dd02cf9d1745b5a6506","created_at":"2027-01-01T08:41:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"5864ab0cec87c1876ed518047edd4990","block_id":"ef1acc47b70f4e4d9ea3be161a74a746"}
+
+data: {"id":"bf21b96c00bc7edc321ecdd5392e7ce9","created_at":"2027-01-01T08:41:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"5864ab0cec87c1876ed518047edd4990","block_id":"ef1acc47b70f4e4d9ea3be161a74a746","delta":"重新发送：帮我查一下明天北京的天气。"}
+
+data: {"id":"61ae791d307d28871e596207f3fad37c","created_at":"2027-01-01T08:41:05.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"5864ab0cec87c1876ed518047edd4990","block_id":"ef1acc47b70f4e4d9ea3be161a74a746","text":null}
+
+data: {"id":"70f1508348cd0be113a71941577e2c33","created_at":"2027-01-01T08:41:05.000000","metadata":{},"type":"REPLY_END","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"5864ab0cec87c1876ed518047edd4990","finished_reason":"completed","error":null}
+
+data: {"id":"3593c69c0176d06f439f5e8942d12a9d","created_at":"2027-01-01T08:41:08.000000","metadata":{},"type":"REPLY_START","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","name":"MyAgent","role":"assistant"}
+
+data: {"id":"22d77835842a969dcc48fa6001a79802","created_at":"2027-01-01T08:41:08.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","model_name":"unknown"}
+
+data: {"id":"45cb2d679e2a49887f91738cced37a89","created_at":"2027-01-01T08:41:08.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","block_id":"1d101d5a0a69323f012c0422eacfd6e7"}
+
+data: {"id":"fc94307156016e14eaef902a677e19dd","created_at":"2027-01-01T08:41:08.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","block_id":"1d101d5a0a69323f012c0422eacfd6e7","delta":"明天北京晴，最高气温 12℃，最低气温 2℃，北风 3 级。"}
+
+data: {"id":"67eb932ab1d45e157818eacba668eff1","created_at":"2027-01-01T08:41:09.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","block_id":"1d101d5a0a69323f012c0422eacfd6e7","text":null}
+
+data: {"id":"70044f0466edd36661ec3e36ed7f78ab","created_at":"2027-01-01T08:41:09.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"5b791221bc077cb18cab697972ff5fae","created_at":"2027-01-01T08:41:09.500000","metadata":{},"type":"REPLY_END","session_id":"09db063bae892d9ae2faa0fc96660647","reply_id":"11de0b9ba2e5ee3e81a021dc2c98ca30","finished_reason":"completed","error":null}
+

@@ -1,0 +1,86 @@
+data: {"id":"d3a74d0af82cd32d93d518d1a55b5fe6","created_at":"2027-01-02T10:00:00.000000","metadata":{},"type":"REPLY_START","session_id":"ee5d3112be6080744a537d18940dc437","reply_id":"cd867ca32b74a075c6836915c3d4ff93","name":"MyAgent","role":"assistant"}
+
+data: {"id":"df2e81678049050dc09cb75436eb27e3","created_at":"2027-01-02T10:00:00.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","model_name":"mock"}
+
+data: {"id":"aaad53085e26f7362291fefd51912056","created_at":"2027-01-02T10:00:01.000000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"f4dc7ae284eb7345f822ae3809429e11"}
+
+data: {"id":"9a5efc1ee026b17b805f125dc80914ef","created_at":"2027-01-02T10:00:01.000000","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"f4dc7ae284eb7345f822ae3809429e11","delta":"正在分析 **未闭合强调\n\n- 列表项\n\n```"}
+
+data: {"id":"b6cbacd43d98fd75938991ead42a6424","created_at":"2027-01-02T10:00:01.000000","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"f4dc7ae284eb7345f822ae3809429e11","delta":"js\nconst x = 1;"}
+
+data: {"id":"bb1401d8e84706731947890c57050336","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8"}
+
+data: {"id":"da432d1dcf89de75adbdb5236f69fbe5","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"正在整理 **未闭合强调\n\n- 列表项一\n- 列表项二\n\n```js\nconst"}
+
+data: {"id":"9d0abd439d4264c6c0d0a9534345b1a5","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":" line1 = \"这是第 1 行尚未闭合的代码内容，用于验证长代码块在流式阶段"}
+
+data: {"id":"946bf3a1f90de3c0d509a764b8c533d8","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"暂缓高亮的处理逻辑\";\nconst line2 = \"这是第 2 行尚未闭合的代"}
+
+data: {"id":"ac7fb9f2de4d8afc12fae098a90ef8f5","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line3"}
+
+data: {"id":"cc6c8ed4cef6904bf9fb27b105825968","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":" = \"这是第 3 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处"}
+
+data: {"id":"4c6e07730c5f9081773b5b7f65c30a9f","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"理逻辑\";\nconst line4 = \"这是第 4 行尚未闭合的代码内容，用于"}
+
+data: {"id":"efe20793fc3909b083760d269e475200","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line5 = \"这是"}
+
+data: {"id":"8701a7360caa3771baa7ef87b3ba207d","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"第 5 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\n"}
+
+data: {"id":"570737e3717da4668ed0bac276e48fad","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"const line6 = \"这是第 6 行尚未闭合的代码内容，用于验证长代码块"}
+
+data: {"id":"77968008e299ae8140a163d8b5e3e436","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"在流式阶段暂缓高亮的处理逻辑\";\nconst line7 = \"这是第 7 行尚"}
+
+data: {"id":"2350b8b058c2644bf12b49b70c5c2b14","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst "}
+
+data: {"id":"7daeef01d1952cc915c89ce4f4e52acb","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"line8 = \"这是第 8 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂"}
+
+data: {"id":"7099bcfe16701ca898c92877640890b4","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"缓高亮的处理逻辑\";\nconst line9 = \"这是第 9 行尚未闭合的代码"}
+
+data: {"id":"89240a16ef6e8c411ad3229a01a7bb0c","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line10"}
+
+data: {"id":"07b27eb5394dead7dbae95bb9937ea0b","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":" = \"这是第 10 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的"}
+
+data: {"id":"3d1721c42e6d34fefa1d60a870437c90","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"处理逻辑\";\nconst line11 = \"这是第 11 行尚未闭合的代码内容"}
+
+data: {"id":"7f79bd60b5a89db5c5e6f9aaba738d8b","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line12 ="}
+
+data: {"id":"d86b1be99ab995031dcf642e1ab7f2e1","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":" \"这是第 12 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理"}
+
+data: {"id":"407c440e16f2f2fd9d6d4d8a57e7199d","created_at":"2027-01-02T10:00:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","block_id":"b7f35ca5bb3760a3241e7768f73360e8","delta":"逻辑\";"}
+
+data: {"id":"0995346268d12efb27382780955b270e","created_at":"2027-01-02T10:00:03.000000","metadata":{},"type":"TOOL_CALL_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"b1","tool_call_name":"Bash"}
+
+data: {"id":"00d30e95b71a4c5dd1397bcfacc758bf","created_at":"2027-01-02T10:00:03.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"b1","delta":"{\"command\":\"sleep 10\"}"}
+
+data: {"id":"592aeb31b7873ee78ae91edd1a505b34","created_at":"2027-01-02T10:00:03.100000","metadata":{},"type":"TOOL_CALL_END","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"b1"}
+
+data: {"id":"63d0001cb4b2f80eac8426ec16bce550","created_at":"2027-01-02T10:00:03.150000","metadata":{},"type":"TOOL_CALL_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"r1","tool_call_name":"Read"}
+
+data: {"id":"5913a18869084622b749bf9abbea4f4d","created_at":"2027-01-02T10:00:03.150000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"r1","delta":"{\"file_path\":\"/repo/live.txt\"}"}
+
+data: {"id":"c6218090d85550051972d92d91430920","created_at":"2027-01-02T10:00:03.200000","metadata":{},"type":"TOOL_CALL_END","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"r1"}
+
+data: {"id":"3dbe2f7ce0d5b347c194eaff855eacbc","created_at":"2027-01-02T10:00:03.300000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"r1","tool_call_name":"Read"}
+
+data: {"id":"c97902a2d69d141465fe9a94093fb428","created_at":"2027-01-02T10:00:03.300000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"r1","delta":"line 1\n"}
+
+data: {"id":"084be019a3c7d84ab8342cf2d9354c63","created_at":"2027-01-02T10:00:03.400000","metadata":{},"type":"TOOL_CALL_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t1","tool_call_name":"TeamAssign"}
+
+data: {"id":"18a34d41d8904822eee64c9697382496","created_at":"2027-01-02T10:00:03.400000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t1","delta":"{\"member\":"}
+
+data: {"id":"01e836717603f1ae1e70d8c26256c30f","created_at":"2027-01-02T10:00:03.400000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t1","delta":"\"resear"}
+
+data: {"id":"cf76404c66321eb8499fb2659c8c15e9","created_at":"2027-01-02T10:00:04.000000","metadata":{},"type":"TOOL_CALL_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t2","tool_call_name":"TeamAssign"}
+
+data: {"id":"2b66a13e780e64301f59303392a1822c","created_at":"2027-01-02T10:00:04.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t2","delta":"{\"member\":\"coder\",\"prompt\":\"实现功能\"}"}
+
+data: {"id":"fe886b28a761cc14faf026533a931944","created_at":"2027-01-02T10:00:04.100000","metadata":{},"type":"TOOL_CALL_END","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t2"}
+
+data: {"id":"8aafc4d487a2c7761e5e746b6e9cc07f","created_at":"2027-01-02T10:00:04.200000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t2","tool_call_name":"TeamAssign"}
+
+data: {"id":"53afd8a8a4f3ef8f43e6a87539cadd42","created_at":"2027-01-02T10:00:04.200000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"cd867ca32b74a075c6836915c3d4ff93","tool_call_id":"t2","delta":"正在编写代码..."}
+
+data: {"id":"c521f83c40b051b04741fa6d1a82b4c8","created_at":"2027-01-02T10:00:09.000000","metadata":{},"type":"MODEL_CALL_END","reply_id":"cd867ca32b74a075c6836915c3d4ff93","input_tokens":500,"output_tokens":200,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"b539719138461bddab415f6d7d296152","created_at":"2027-01-02T10:00:10.000000","metadata":{},"type":"REPLY_END","session_id":"ee5d3112be6080744a537d18940dc437","reply_id":"cd867ca32b74a075c6836915c3d4ff93","finished_reason":"completed","error":null}
+

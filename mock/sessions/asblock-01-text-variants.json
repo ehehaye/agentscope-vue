@@ -1,0 +1,80 @@
+{
+  "title": "ASBlock · 文本渲染分支（可展开/纯文本/空块/静态 Markdown）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "请阅读下面这段说明，它超过三行，用来验证纯文本块在收起态的溢出检测与展开/收起交互：\n\n这是第一段说明，包含 **粗体** 标记、行尾空格与中英文混排。  \n- 列表项一：用于观察换行后的展示效果  \n- 列表项二：超过三行后应出现「展开」按钮\n- 列表项三：展开后按钮切换为「收起」\n\n这是第二段说明，用于确认展开与再次收起都能正常工作。  \n最后一行结束。",
+          "id": "5929183ac2e6ce78f5dbb94f5dfc1b36",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "text",
+          "text": "短文本一行，不溢出，不显示展开按钮。",
+          "id": "4659cd712c6ea7b8370ecfa669d7acbf",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "text",
+          "text": "",
+          "id": "38da90057808d0c2258454f0acd93d72",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "905619614cf121d9f45b58b10aab2219",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "text",
+          "text": "## 静态文本\n\n段落 **加粗** 与 `行内代码`。\n\n- 第一项\n- 第二项",
+          "id": "eefaddff271f1ef32cb763bdabb32478",
+          "created_at": "2027-01-02T09:00:01.100000",
+          "finished_at": "2027-01-02T09:00:02.000000"
+        },
+        {
+          "type": "text",
+          "text": "",
+          "id": "dbf3a10cb63d8c189ee10d68d284f93c",
+          "created_at": "2027-01-02T09:00:02.100000",
+          "finished_at": "2027-01-02T09:00:02.300000"
+        },
+        {
+          "type": "text",
+          "text": "第一行\n\n**不应走 plain 分支**\n\n```\ncode\n```",
+          "id": "5b9cbb301ee5c448a9050ec1de529861",
+          "created_at": "2027-01-02T09:00:02.400000",
+          "finished_at": "2027-01-02T09:00:03.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "39abfaad88ea7cc63da64a08d42e8ac5",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:01.000000",
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 20,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:00:05.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

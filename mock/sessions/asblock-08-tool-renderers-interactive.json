@@ -1,0 +1,585 @@
+{
+  "title": "ASBlock · 交互类工具渲染器（AskUser/TeamAssign/Default）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "先确认范围，再派发团队成员，最后调用几个通用工具。",
+          "id": "79e01b6409dc0c4c4a30101b29ddefe8",
+          "created_at": "2027-01-02T09:29:59.000000",
+          "finished_at": "2027-01-02T09:29:59.000000"
+        }
+      ],
+      "role": "user",
+      "id": "824c4474ed21f46cd201512239f88844",
+      "metadata": {},
+      "created_at": "2027-01-02T09:29:59.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:29:59.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "tool_call",
+          "id": "toolu_08_ask_1",
+          "name": "AskUser",
+          "input": "{\"questions\":[{\"header\":\"范围\",\"question\":\"选择范围？\",\"context\":\"上下文说明\",\"multi_select\":false,\"options\":[{\"label\":\"全部\",\"description\":\"全部范围\",\"preview\":\"preview-text\"},{\"label\":\"部分\"}]},{\"header\":\"标签\",\"question\":\"多选标签\",\"multi_select\":true,\"options\":[{\"label\":\"A\"},{\"label\":\"B\"}]}]}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:01.000000",
+          "finished_at": "2027-01-02T09:30:01.040000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_ask_1",
+          "name": "AskUser",
+          "output": [
+            {
+              "type": "text",
+              "id": "9c60d7a2236ec661f5e2539c27060457",
+              "text": "已提交答案",
+              "created_at": "2027-01-02T09:30:01.100000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:01.100000",
+          "metadata": {
+            "answers": [
+              {
+                "question": "选择范围？",
+                "selected": [
+                  "全部"
+                ],
+                "other": "自定义补充"
+              },
+              {
+                "question": "多选标签",
+                "selected": [
+                  "A",
+                  "B"
+                ],
+                "other": ""
+              },
+              {
+                "question": "未答问题",
+                "selected": []
+              }
+            ]
+          },
+          "finished_at": "2027-01-02T09:30:01.201000"
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_ask_2",
+          "name": "AskUser",
+          "input": "{\"foo\":\"bar\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:01.261000",
+          "finished_at": "2027-01-02T09:30:01.301000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_ask_2",
+          "name": "AskUser",
+          "output": [],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:01.361000",
+          "metadata": {
+            "answers": [
+              {
+                "question": "x",
+                "selected": []
+              }
+            ]
+          },
+          "finished_at": "2027-01-02T09:30:01.461000"
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_ask_3",
+          "name": "AskUser",
+          "input": "{\"questions\":[{\"header\":\"确认\",\"question\":\"继续执行？\",\"options\":[{\"label\":\"是\"},{\"label\":\"否\"}]}]}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:01.521000",
+          "finished_at": "2027-01-02T09:30:01.561000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_ask_3",
+          "name": "AskUser",
+          "output": [
+            {
+              "type": "text",
+              "id": "fb0dac056c9a86f42dace76f2953bd43",
+              "text": "tool failed",
+              "created_at": "2027-01-02T09:30:01.621000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:30:01.621000",
+          "finished_at": "2027-01-02T09:30:01.722000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_ask_4",
+          "name": "AskUser",
+          "input": "{\"questions\":[{\"header\":\"确认\",\"question\":\"是否提交？\",\"options\":[{\"label\":\"提交\"},{\"label\":\"取消\"}]}]}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:01.782000",
+          "finished_at": "2027-01-02T09:30:01.822000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_ask_4",
+          "name": "AskUser",
+          "output": [
+            {
+              "type": "text",
+              "id": "e36a68a8eda40cb984bbaaa495279b3b",
+              "text": "用户中断",
+              "created_at": "2027-01-02T09:30:01.882000"
+            }
+          ],
+          "state": "interrupted",
+          "created_at": "2027-01-02T09:30:01.882000",
+          "finished_at": "2027-01-02T09:30:01.983000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_ask_5",
+          "name": "AskUser",
+          "input": "{\"questions\":[{\"header\":\"授权\",\"question\":\"允许访问？\",\"options\":[{\"label\":\"允许\"},{\"label\":\"拒绝\"}]}]}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:02.043000",
+          "finished_at": "2027-01-02T09:30:02.083000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_ask_5",
+          "name": "AskUser",
+          "output": [
+            {
+              "type": "text",
+              "id": "c7aeade03461320e852bd6916225ab6c",
+              "text": "拒绝",
+              "created_at": "2027-01-02T09:30:02.143000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:30:02.143000",
+          "finished_at": "2027-01-02T09:30:02.244000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "e992e001ee5836c88406db40563413ff",
+          "text": "已确认范围，接下来派发团队成员处理。",
+          "created_at": "2027-01-02T09:30:02.304000",
+          "finished_at": "2027-01-02T09:30:02.354000"
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_1",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"researcher\",\"prompt\":\"调研主题\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:02.414000",
+          "finished_at": "2027-01-02T09:30:02.454000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_1",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "4d0ad4953426fc7b75fd0aca13b8a0c2",
+              "text": "调研完成",
+              "created_at": "2027-01-02T09:30:02.514000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:02.514000",
+          "finished_at": "2027-01-02T09:30:02.615000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_2",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"writer\",\"prompt\":\"写报告\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:02.675000",
+          "finished_at": "2027-01-02T09:30:02.715000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_2",
+          "name": "TeamAssign",
+          "output": [],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:02.775000",
+          "finished_at": "2027-01-02T09:30:02.875000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_3",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"coder\",\"prompt\":\"修复\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:02.935000",
+          "finished_at": "2027-01-02T09:30:02.975000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_3",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "de242a8e71500d64716f13db01370d65",
+              "text": "失败",
+              "created_at": "2027-01-02T09:30:03.035000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:30:03.035000",
+          "finished_at": "2027-01-02T09:30:03.136000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_4",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"ops\",\"prompt\":\"部署\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:03.196000",
+          "finished_at": "2027-01-02T09:30:03.236000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_4",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "40e6ef1873214c0252cb3438e96e7b44",
+              "text": "拒绝",
+              "created_at": "2027-01-02T09:30:03.296000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:30:03.296000",
+          "finished_at": "2027-01-02T09:30:03.397000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_5",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"qa\",\"prompt\":\"测试\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:03.457000",
+          "finished_at": "2027-01-02T09:30:03.497000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_5",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "382f41bc0f606fda6ba43fd48bf19fcc",
+              "text": "中断",
+              "created_at": "2027-01-02T09:30:03.557000"
+            }
+          ],
+          "state": "interrupted",
+          "created_at": "2027-01-02T09:30:03.557000",
+          "finished_at": "2027-01-02T09:30:03.658000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_team_6",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"researcher\",\"prompt\":\"未闭合",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:03.718000",
+          "finished_at": "2027-01-02T09:30:03.758000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_team_6",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "d111d86d0a5cc61f8b38034947075b6a",
+              "text": "done",
+              "created_at": "2027-01-02T09:30:03.818000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:03.818000",
+          "finished_at": "2027-01-02T09:30:03.919000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "30b7eb7eaaee3f0989d06dba94b5c321",
+          "text": "团队成员任务已处理完，最后执行几个通用工具。",
+          "created_at": "2027-01-02T09:30:03.979000",
+          "finished_at": "2027-01-02T09:30:04.029000"
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_fetch_1",
+          "name": "WebFetch",
+          "input": "{\"url\":\"https://example.com\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:04.089000",
+          "finished_at": "2027-01-02T09:30:04.129000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_fetch_1",
+          "name": "WebFetch",
+          "output": [
+            {
+              "type": "text",
+              "id": "a5ae17fab6c5c8c2e098b3885e8cfac8",
+              "text": "page content",
+              "created_at": "2027-01-02T09:30:04.189000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:04.189000",
+          "finished_at": "2027-01-02T09:30:04.290000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_image_1",
+          "name": "ImageTool",
+          "input": "{\"prompt\":\"draw\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:04.350000",
+          "finished_at": "2027-01-02T09:30:04.390000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_image_1",
+          "name": "ImageTool",
+          "output": [
+            {
+              "type": "text",
+              "id": "47a2c8b007a535084fcb3feec58e680a",
+              "text": "结果如下：",
+              "created_at": "2027-01-02T09:30:04.450000"
+            },
+            {
+              "type": "data",
+              "id": "d186c0273a5cdc5d578a238fc955c3eb",
+              "source": {
+                "type": "base64",
+                "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+                "media_type": "image/png"
+              },
+              "created_at": "2027-01-02T09:30:04.451000"
+            },
+            {
+              "type": "text",
+              "id": "4a8530b332a10ec5d105d6cceeebf5c6",
+              "text": "结束",
+              "created_at": "2027-01-02T09:30:04.452000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:04.450000",
+          "finished_at": "2027-01-02T09:30:04.553000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_audio_1",
+          "name": "AudioTool",
+          "input": "{\"text\":\"hello\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:04.613000",
+          "finished_at": "2027-01-02T09:30:04.653000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_audio_1",
+          "name": "AudioTool",
+          "output": [
+            {
+              "type": "data",
+              "id": "440b3000f0d27c5841c40bd71db0cbea",
+              "source": {
+                "type": "url",
+                "url": "https://example.com/a.mp3",
+                "media_type": "audio/mpeg"
+              },
+              "created_at": "2027-01-02T09:30:04.713000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:04.713000",
+          "finished_at": "2027-01-02T09:30:04.814000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_weird_1",
+          "name": "WeirdTool",
+          "input": "{\"kind\":\"weird\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:04.874000",
+          "finished_at": "2027-01-02T09:30:04.914000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_weird_1",
+          "name": "WeirdTool",
+          "output": [
+            {
+              "type": "data",
+              "id": "ea26db185ff315f8070193a09624b7aa",
+              "source": {
+                "type": "base64",
+                "data": "eA==",
+                "media_type": "foo/bar"
+              },
+              "created_at": "2027-01-02T09:30:04.974000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:04.974000",
+          "finished_at": "2027-01-02T09:30:05.075000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_interrupt_1",
+          "name": "InterruptTool",
+          "input": "{\"action\":\"cancel\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:05.135000",
+          "finished_at": "2027-01-02T09:30:05.175000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_interrupt_1",
+          "name": "InterruptTool",
+          "output": [
+            {
+              "type": "text",
+              "id": "f425f3ce141f776b95bae40c1fae93bb",
+              "text": "已取消",
+              "created_at": "2027-01-02T09:30:05.235000"
+            }
+          ],
+          "state": "interrupted",
+          "created_at": "2027-01-02T09:30:05.235000",
+          "finished_at": "2027-01-02T09:30:05.336000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_denied_1",
+          "name": "DeniedTool",
+          "input": "{\"action\":\"run\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:05.396000",
+          "finished_at": "2027-01-02T09:30:05.436000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_denied_1",
+          "name": "DeniedTool",
+          "output": [
+            {
+              "type": "text",
+              "id": "c0998134edb8a9723a05a7b926f7a67f",
+              "text": "未授权",
+              "created_at": "2027-01-02T09:30:05.496000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:30:05.496000",
+          "finished_at": "2027-01-02T09:30:05.597000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_nooutput_1",
+          "name": "NoOutputTool",
+          "input": "{\"flag\":true}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:05.657000",
+          "finished_at": "2027-01-02T09:30:05.697000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_nooutput_1",
+          "name": "NoOutputTool",
+          "output": [],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:05.757000",
+          "finished_at": "2027-01-02T09:30:05.857000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "toolu_08_inputless_1",
+          "name": "InputlessTool",
+          "input": "",
+          "state": "finished",
+          "created_at": "2027-01-02T09:30:05.917000",
+          "finished_at": "2027-01-02T09:30:05.957000"
+        },
+        {
+          "type": "tool_result",
+          "id": "toolu_08_inputless_1",
+          "name": "InputlessTool",
+          "output": [
+            {
+              "type": "text",
+              "id": "2839fbac456956518429e8ce69076a7c",
+              "text": "done",
+              "created_at": "2027-01-02T09:30:06.017000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:30:06.017000",
+          "finished_at": "2027-01-02T09:30:06.118000",
+          "metadata": {}
+        }
+      ],
+      "role": "assistant",
+      "id": "7dd4218b0d4daacd1638e4bab798085f",
+      "metadata": {},
+      "created_at": "2027-01-02T09:30:00.000000",
+      "usage": {
+        "input_tokens": 900,
+        "output_tokens": 150,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:30:06.678000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

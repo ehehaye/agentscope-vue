@@ -1,0 +1,34 @@
+data: {"id":"4267071ce7989709ce46f6e213e0ce37","created_at":"2027-01-01T08:58:02.000000","metadata":{},"type":"REPLY_START","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"fcc8d137a62ceefee97f6704d3a166ad","name":"user","role":"user"}
+
+data: {"id":"cd8f82edcd47ea3e483dee55c91f7214","created_at":"2027-01-01T08:58:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"fcc8d137a62ceefee97f6704d3a166ad","block_id":"d0e1db93baf25e14b2f49659277711c0"}
+
+data: {"id":"e5482fddfa838607ff8d2d7f76cdca63","created_at":"2027-01-01T08:58:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"fcc8d137a62ceefee97f6704d3a166ad","block_id":"d0e1db93baf25e14b2f49659277711c0","delta":"你好"}
+
+data: {"id":"468cd78c11fbd5de376d91d47d41a50a","created_at":"2027-01-01T08:58:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"fcc8d137a62ceefee97f6704d3a166ad","block_id":"d0e1db93baf25e14b2f49659277711c0","text":null}
+
+data: {"id":"4d19ded31193be3634d35db9587cb747","created_at":"2027-01-01T08:58:02.000000","metadata":{},"type":"REPLY_END","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"fcc8d137a62ceefee97f6704d3a166ad","finished_reason":"completed","error":null}
+
+data: {"id":"25ebb648b7fc1d3d384dc2a83fe83a2a","created_at":"2027-01-01T08:58:05.000000","metadata":{},"type":"REPLY_START","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","name":"MyAgent","role":"assistant"}
+
+data: {"id":"84beab2563fa2831839b239e3a8d3fb7","created_at":"2027-01-01T08:58:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","model_name":"unknown"}
+
+data: {"id":"8c133180cf35f2dfcdf262bf512c7f3c","created_at":"2027-01-01T08:58:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","block_id":"47a13d9d09a583b52ffda4005232e484"}
+
+data: {"id":"98d31cbfb0fa1d1ef635709fc6b18866","created_at":"2027-01-01T08:58:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","block_id":"47a13d9d09a583b52ffda4005232e484","delta":"你好！有什么可以帮你的？"}
+
+data: {"id":"b46b59a6260df18a2aa443975d346af0","created_at":"2027-01-01T08:58:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","block_id":"47a13d9d09a583b52ffda4005232e484","text":null}
+
+data: {"id":"61a644c0fa5026ae06a3187e63cb984f","created_at":"2027-01-01T08:58:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"140662d64987c388091e629b975611fe","created_at":"2027-01-01T08:58:06.500000","metadata":{},"type":"REPLY_END","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"9426e0d824a2a4d981917cbcb30c39ff","finished_reason":"completed","error":null}
+
+data: {"id":"02e0fcfc213680c80ca77aefb1c3af55","created_at":"2027-01-01T08:58:09.500000","metadata":{},"type":"REPLY_START","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"6794d3dfefc02037ac3b6104618aef19","name":"user","role":"user"}
+
+data: {"id":"33b3e469731af3cb5fe25d711e52fb87","created_at":"2027-01-01T08:58:09.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"6794d3dfefc02037ac3b6104618aef19","block_id":"a05b50d909e89488bff1f0f090148c6f"}
+
+data: {"id":"80e48cea98b7db5bf8d11cbec213b544","created_at":"2027-01-01T08:58:09.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"6794d3dfefc02037ac3b6104618aef19","block_id":"a05b50d909e89488bff1f0f090148c6f","delta":"再帮我整理一下今天的会议纪要。"}
+
+data: {"id":"524b98b716b968503a6631c3812064f1","created_at":"2027-01-01T08:58:09.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"6794d3dfefc02037ac3b6104618aef19","block_id":"a05b50d909e89488bff1f0f090148c6f","text":null}
+
+data: {"id":"8f10fb42bbad8915f43517a9f1527c94","created_at":"2027-01-01T08:58:09.500000","metadata":{},"type":"REPLY_END","session_id":"86ca55e8673feb9f6967e92e665fa4e7","reply_id":"6794d3dfefc02037ac3b6104618aef19","finished_reason":"error","error":{"type":"rate_limit","message":"Too Many Requests"}}
+

@@ -1,0 +1,14 @@
+data: {"id":"d1b3abc9f64552123b2cbbc5c5b9b952","created_at":"2027-01-01T08:52:02.000000","metadata":{},"type":"REPLY_START","session_id":"79ce2aae0fd74d83b6f1a16eb45e51f1","reply_id":"e6be28e1fe69ffdf14578d2403377e39","name":"user","role":"user"}
+
+data: {"id":"07ca13937468b90c78a5e422ff4fceea","created_at":"2027-01-01T08:52:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"e6be28e1fe69ffdf14578d2403377e39","block_id":"a49be5486dd84bb6b3e05368b623e16e"}
+
+data: {"id":"12f703c06ea8666e62c3c50dd18ed52a","created_at":"2027-01-01T08:52:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"e6be28e1fe69ffdf14578d2403377e39","block_id":"a49be5486dd84bb6b3e05368b623e16e","delta":"解释一下这个报错的堆栈。"}
+
+data: {"id":"ba0607809bf01ae887ddb295c7737258","created_at":"2027-01-01T08:52:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"e6be28e1fe69ffdf14578d2403377e39","block_id":"a49be5486dd84bb6b3e05368b623e16e","text":null}
+
+data: {"id":"d2e3044b42dfa5899a6d33dcb0a12237","created_at":"2027-01-01T08:52:02.000000","metadata":{},"type":"REPLY_END","session_id":"79ce2aae0fd74d83b6f1a16eb45e51f1","reply_id":"e6be28e1fe69ffdf14578d2403377e39","finished_reason":"completed","error":null}
+
+data: {"id":"7af97158700e706a4d7f15ed7a7ec2c4","created_at":"2027-01-01T08:52:05.000000","metadata":{},"type":"REPLY_START","session_id":"79ce2aae0fd74d83b6f1a16eb45e51f1","reply_id":"2209bc2539eb46cac54937da16f1933a","name":"MyAgent","role":"assistant"}
+
+data: {"id":"ece8c7391faed51ab8f83f6a97e93b35","created_at":"2027-01-01T08:52:06.500000","metadata":{},"type":"REPLY_END","session_id":"79ce2aae0fd74d83b6f1a16eb45e51f1","reply_id":"2209bc2539eb46cac54937da16f1933a","finished_reason":"error","error":{"type":"internal","message":"Internal error: 构建回复时发生未预期的异常。"}}
+

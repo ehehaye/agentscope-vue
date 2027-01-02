@@ -1,0 +1,62 @@
+data: {"id":"7881e7e00b3fb454b23d350fd267fe10","created_at":"2027-01-02T11:00:00.000000","metadata":{},"type":"REPLY_START","session_id":"22ef7011a9aec49940cf050b04b8e24f","reply_id":"0a315db877673e4ab5dce44c1fa0d435","name":"MyAgent","role":"assistant"}
+
+data: {"id":"368bbf7df2ab6b3399d3f3f6c94d3c56","created_at":"2027-01-02T11:00:00.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"0a315db877673e4ab5dce44c1fa0d435","model_name":"mock"}
+
+data: {"id":"aa18b0337af5ef8cfe4f603ecc1b07ab","created_at":"2027-01-02T11:00:01.000000","metadata":{},"type":"TOOL_CALL_START","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1","tool_call_name":"TeamAssign"}
+
+data: {"id":"9a5fa521349386691722cffd28cbde37","created_at":"2027-01-02T11:00:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1","delta":"{\"member\":\"researcher\",\"prompt\":\"调研并输出结论\"}"}
+
+data: {"id":"4018de6e4d2c324553838f538f763ef5","created_at":"2027-01-02T11:00:01.500000","metadata":{},"type":"TOOL_CALL_END","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1"}
+
+data: {"id":"fa8f5105a39a79f6fd06a2d5625c8448","created_at":"2027-01-02T11:00:01.550000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1","tool_call_name":"TeamAssign"}
+
+data: {"id":"3f8a8b5830dc902beb60e01ed13793b2","created_at":"2027-01-02T11:00:01.600000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"8e00cc7cb1a869f3974de9a65cf6eb1b","created_at":"2027-01-02T11:00:01.600000","metadata":{},"type":"REPLY_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","name":"researcher","role":"assistant"}}}
+
+data: {"id":"5a4399d0b48389c667f2c46a5894cfc8","created_at":"2027-01-02T11:00:01.700000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"54a4b6c36309ef2a298e0853336383cc","created_at":"2027-01-02T11:00:01.700000","metadata":{},"type":"THINKING_BLOCK_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"c13fff8d7281c231b9a5b88fa61de06b"}}}
+
+data: {"id":"b8b5f4a1f5e0c91b9ad03c5fb52faece","created_at":"2027-01-02T11:00:01.700000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"6ffa83a4c3d1904a2bf5126235dd461b","created_at":"2027-01-02T11:00:01.700000","metadata":{},"type":"THINKING_BLOCK_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"c13fff8d7281c231b9a5b88fa61de06b","delta":"分析需求"}}}
+
+data: {"id":"27de80e879a79aef530d154ed93eaf0b","created_at":"2027-01-02T11:00:03.200000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"4992c82489f2a17de69b60428ced7913","created_at":"2027-01-02T11:00:03.200000","metadata":{},"type":"THINKING_BLOCK_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"c13fff8d7281c231b9a5b88fa61de06b"}}}
+
+data: {"id":"a5e21c7ec88041caf3e9ff378dc6e7da","created_at":"2027-01-02T11:00:03.250000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"cafd1ec8f1590f2fbb5f431d0e92078f","created_at":"2027-01-02T11:00:03.250000","metadata":{},"type":"TEXT_BLOCK_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"5aafa0d2a52309227576e19cb4e19398"}}}
+
+data: {"id":"4b227b7fc99588ca21e3466a7ee212f0","created_at":"2027-01-02T11:00:03.250000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"558fdc79f21aa62b51190be06430f77a","created_at":"2027-01-02T11:00:03.250000","metadata":{},"type":"TEXT_BLOCK_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"5aafa0d2a52309227576e19cb4e19398","delta":"调研结果正文"}}}
+
+data: {"id":"126e3af6060255f36e50f59f231d0665","created_at":"2027-01-02T11:00:03.800000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"a76db31e3900f716664698de1ee26150","created_at":"2027-01-02T11:00:03.800000","metadata":{},"type":"TEXT_BLOCK_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"5aafa0d2a52309227576e19cb4e19398"}}}
+
+data: {"id":"3166fe6f3ee66cf9b54d4c066f52f368","created_at":"2027-01-02T11:00:03.850000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"2435ec820bbf0f11f4ef12cca1028bd7","created_at":"2027-01-02T11:00:03.850000","metadata":{},"type":"TOOL_CALL_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1","tool_call_name":"Grep"}}}
+
+data: {"id":"3859c189afca858ee0ca79299200e2d4","created_at":"2027-01-02T11:00:03.850000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"c5c364a6bdbb611976896d1651ab6242","created_at":"2027-01-02T11:00:03.850000","metadata":{},"type":"TOOL_CALL_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1","delta":"{\"pattern\":\"结论\"}"}}}
+
+data: {"id":"97d0e6ab6da610aa245b71ba873857cc","created_at":"2027-01-02T11:00:04.000000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"cb59b9a33f5a27c3161b41f1e209b5d9","created_at":"2027-01-02T11:00:04.000000","metadata":{},"type":"TOOL_CALL_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1"}}}
+
+data: {"id":"6ea9c9772aea525e5ccced9dcb60f7b3","created_at":"2027-01-02T11:00:04.050000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"59320da8617d2ffeaec81cb0b3aec0c0","created_at":"2027-01-02T11:00:04.050000","metadata":{},"type":"TOOL_RESULT_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1","tool_call_name":"Grep"}}}
+
+data: {"id":"1bc09dd8409bf48784179f1b0fb2c12f","created_at":"2027-01-02T11:00:04.100000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"2be2600045ffa6087ed431701cf7ee39","created_at":"2027-01-02T11:00:04.100000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1","delta":"match"}}}
+
+data: {"id":"45ea7e610aac055405866ca613fdd577","created_at":"2027-01-02T11:00:04.500000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"825723ac586cd28797cd33c3ab25a702","created_at":"2027-01-02T11:00:04.500000","metadata":{},"type":"TOOL_RESULT_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","tool_call_id":"call-grep-1","state":"success"}}}
+
+data: {"id":"d897378951d3808ac9f611b3148dc1a3","created_at":"2027-01-02T11:00:04.600000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"364f86a0eb2bae9efc65ab0d08ff4f9a","created_at":"2027-01-02T11:00:04.600000","metadata":{},"type":"DATA_BLOCK_START","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"563f0a6342ab2a9651ef8e6c96593a67","media_type":"image/png"}}}
+
+data: {"id":"03074875fb6cae28eba02a901e418877","created_at":"2027-01-02T11:00:04.650000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"91afe744912620b563998d0bf7580dd2","created_at":"2027-01-02T11:00:04.650000","metadata":{},"type":"DATA_BLOCK_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"563f0a6342ab2a9651ef8e6c96593a67","media_type":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}}}
+
+data: {"id":"e0d395bf1567d322584812eee9f2df2c","created_at":"2027-01-02T11:00:04.800000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"6306c64a5e2c3ad14091693c5eb47f2f","created_at":"2027-01-02T11:00:04.800000","metadata":{},"type":"DATA_BLOCK_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"563f0a6342ab2a9651ef8e6c96593a67"}}}
+
+data: {"id":"136ad014953023b47812667dc948d8a6","created_at":"2027-01-02T11:00:04.900000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"b3716af0012de300f84a938278641e48","created_at":"2027-01-02T11:00:04.900000","metadata":{},"type":"HINT_BLOCK","session_id":"team-1-researcher","reply_id":"sub-reply-1","block_id":"6cacedc9047027dfb9dc14d565ec6c32","source":"{\"label\":\"System\"}","hint":"成员提示"}}}
+
+data: {"id":"c6e1252ab4d90b1ba4c27fec12f4d495","created_at":"2027-01-02T11:00:05.000000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"3ab775a401d03d38eea4a026244b31d6","created_at":"2027-01-02T11:00:05.000000","metadata":{},"type":"REPLY_END","session_id":"team-1-researcher","reply_id":"sub-reply-1","finished_reason":"completed","error":null}}}
+
+data: {"id":"68cabcbe43f560367aef047eb91cb23b","created_at":"2027-01-02T11:00:05.100000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"050faca7219525a362693ed760258ade","created_at":"2027-01-02T11:00:05.100000","metadata":{},"type":"REPLY_START","session_id":"team-1-researcher","reply_id":"sub-reply-2","name":"","role":"assistant"}}}
+
+data: {"id":"15595d62dd6d3b5a5d32df1a1de7c657","created_at":"2027-01-02T11:00:05.200000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"2a904fbaef939632f38831c12f3d1b5b","created_at":"2027-01-02T11:00:05.200000","metadata":{},"type":"TEXT_BLOCK_START","session_id":"team-1-researcher","reply_id":"sub-reply-2","block_id":"2225c62a1c0807a30a791caaf3d8bb4c"}}}
+
+data: {"id":"2551ad40aa026bdd9de764853ddbf243","created_at":"2027-01-02T11:00:05.300000","metadata":{},"type":"CUSTOM","name":"team_event","value":{"event":{"id":"ef69a55b5fb661dbb10bfd9e64732405","created_at":"2027-01-02T11:00:05.300000","metadata":{},"type":"TEXT_BLOCK_DELTA","session_id":"team-1-researcher","reply_id":"sub-reply-2","block_id":"2225c62a1c0807a30a791caaf3d8bb4c","delta":"正在补充..."}}}
+
+data: {"id":"3640f8ae23af73e9011b125b6b0c831a","created_at":"2027-01-02T11:00:05.800000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1","delta":"成员已完成"}
+
+data: {"id":"186f6b35e3e7188793059dc1d07097ae","created_at":"2027-01-02T11:00:06.000000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"0a315db877673e4ab5dce44c1fa0d435","tool_call_id":"ta1","state":"success"}
+
+data: {"id":"95b92ada19afa11066120c9f8ec1c684","created_at":"2027-01-02T11:00:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"0a315db877673e4ab5dce44c1fa0d435","input_tokens":600,"output_tokens":200,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"537f8e6ba455068644686d07cd718112","created_at":"2027-01-02T11:00:07.000000","metadata":{},"type":"REPLY_END","session_id":"22ef7011a9aec49940cf050b04b8e24f","reply_id":"0a315db877673e4ab5dce44c1fa0d435","finished_reason":"completed","error":null}
+

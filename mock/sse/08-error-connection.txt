@@ -1,0 +1,20 @@
+data: {"id":"c54cfeba073ebf7400e9d2548812c7f1","created_at":"2027-01-01T08:53:02.000000","metadata":{},"type":"REPLY_START","session_id":"aebea057cc0e2ed4202251ec020f0ef8","reply_id":"6fc64a42ab2268a7cb3fc62f6fb90c86","name":"user","role":"user"}
+
+data: {"id":"cfa2f90aeb86f500bd5361f69c362478","created_at":"2027-01-01T08:53:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"6fc64a42ab2268a7cb3fc62f6fb90c86","block_id":"bb17d9d50e5070810ae3a8738abcb20b"}
+
+data: {"id":"3064aed6e07d5feef2cfddbe68962fde","created_at":"2027-01-01T08:53:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"6fc64a42ab2268a7cb3fc62f6fb90c86","block_id":"bb17d9d50e5070810ae3a8738abcb20b","delta":"帮我列一下本周待办。"}
+
+data: {"id":"8e3fd9c9ed4f0c905b7eb557d039e6ea","created_at":"2027-01-01T08:53:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"6fc64a42ab2268a7cb3fc62f6fb90c86","block_id":"bb17d9d50e5070810ae3a8738abcb20b","text":null}
+
+data: {"id":"ad6576553efc6b7a14b4eb0e2bc1f69c","created_at":"2027-01-01T08:53:02.000000","metadata":{},"type":"REPLY_END","session_id":"aebea057cc0e2ed4202251ec020f0ef8","reply_id":"6fc64a42ab2268a7cb3fc62f6fb90c86","finished_reason":"completed","error":null}
+
+data: {"id":"0908bb013d6fb37fc3dca5ff585fca10","created_at":"2027-01-01T08:53:05.000000","metadata":{},"type":"REPLY_START","session_id":"aebea057cc0e2ed4202251ec020f0ef8","reply_id":"3bd60c3aaca2b529d9b9ef83c3a16858","name":"MyAgent","role":"assistant"}
+
+data: {"id":"144ce0de0abecd04a45aac306b17754f","created_at":"2027-01-01T08:53:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"3bd60c3aaca2b529d9b9ef83c3a16858","block_id":"f4739cda67358e47c102d65a50a71b28"}
+
+data: {"id":"66026200e5cccd3e7ca192f985ff06f6","created_at":"2027-01-01T08:53:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"3bd60c3aaca2b529d9b9ef83c3a16858","block_id":"f4739cda67358e47c102d65a50a71b28","delta":"好的，我先整理一下本周的计划："}
+
+data: {"id":"fa8374b766a98783a066673d3c250782","created_at":"2027-01-01T08:53:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"3bd60c3aaca2b529d9b9ef83c3a16858","block_id":"f4739cda67358e47c102d65a50a71b28","text":null}
+
+data: {"id":"caa61e3531528a5bc3248ecfa34b7aa5","created_at":"2027-01-01T08:53:06.500000","metadata":{},"type":"REPLY_END","session_id":"aebea057cc0e2ed4202251ec020f0ef8","reply_id":"3bd60c3aaca2b529d9b9ef83c3a16858","finished_reason":"error","error":{"type":"connection","message":"Network error: 连接模型服务超时，请检查网络后重试。"}}
+

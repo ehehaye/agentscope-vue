@@ -1,0 +1,707 @@
+{
+  "title": "ASBlock · 文件类工具渲染器（Bash/Read/Write/Edit/Grep/Glob/TaskCreate）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "演示文件类工具渲染器的各种输入输出形态。",
+          "id": "a3d176578413a1d51698ed8d94bb75e7",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "5c7da273c5b7c93c880bb7a8e2e0eb8c",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "tool_call",
+          "id": "1b4d25aa8bccb2120a70cdad7c69ff9f",
+          "name": "Bash",
+          "input": "{\"command\":\"ls -la\",\"description\":\"List files\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.010000",
+          "finished_at": "2027-01-02T09:00:01.020000"
+        },
+        {
+          "type": "tool_result",
+          "id": "1b4d25aa8bccb2120a70cdad7c69ff9f",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "194252596a074bc05d6dd1a6f9a86d3b",
+              "text": "total 8\nfile.txt",
+              "created_at": "2027-01-02T09:00:01.021000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.021000",
+          "finished_at": "2027-01-02T09:00:01.141000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "14f0810f2589c061fc817c6405332e95",
+          "name": "Bash",
+          "input": "{\"command\":\"exit 1\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.151000",
+          "finished_at": "2027-01-02T09:00:01.161000"
+        },
+        {
+          "type": "tool_result",
+          "id": "14f0810f2589c061fc817c6405332e95",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "776d7871812072057a03274bc7946b60",
+              "text": "command failed",
+              "created_at": "2027-01-02T09:00:01.162000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.162000",
+          "finished_at": "2027-01-02T09:00:01.242000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "72278f906869c54b1d09b075e6508a82",
+          "name": "Bash",
+          "input": "{bad json",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.252000",
+          "finished_at": "2027-01-02T09:00:01.262000"
+        },
+        {
+          "type": "tool_result",
+          "id": "72278f906869c54b1d09b075e6508a82",
+          "name": "Bash",
+          "output": [
+            {
+              "type": "text",
+              "id": "6acae638f4dbdccd8d45db110bddf647",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.263000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.263000",
+          "finished_at": "2027-01-02T09:00:01.268000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "dc4a0232d4f85f406cc16077a33af89d",
+          "text": "G1 完成",
+          "created_at": "2027-01-02T09:00:01.278000",
+          "finished_at": "2027-01-02T09:00:01.288000"
+        },
+        {
+          "type": "tool_call",
+          "id": "dedca6423943c59d13f936d208e4536d",
+          "name": "Read",
+          "input": "{\"file_path\":\"/repo/src/app.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.298000",
+          "finished_at": "2027-01-02T09:00:01.308000"
+        },
+        {
+          "type": "tool_result",
+          "id": "dedca6423943c59d13f936d208e4536d",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "dbb7aa76da630b3d55dab3988c94b3ff",
+              "text": "     1\tconst a = 1;\n     2\tconst a = 2;\n     3\tconst a = 3;\n     4\tconst a = 4;\n     5\tconst a = 5;\n     6\tconst a = 6;\n     7\tconst a = 7;\n     8\tconst a = 8;\n     9\tconst a = 9;\n    10\tconst a = 10;\n    11\tconst a = 11;\n    12\tconst a = 12;\n    13\tconst a = 13;\n    14\tconst a = 14;\n    15\tconst a = 15;\n    16\tconst a = 16;\n    17\tconst a = 17;\n    18\tconst a = 18;\n    19\tconst a = 19;\n    20\tconst a = 20;",
+              "created_at": "2027-01-02T09:00:01.309000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.309000",
+          "finished_at": "2027-01-02T09:00:01.314000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "5efdc1ec366cfcdbb9413cf8edabcaa6",
+          "name": "Read",
+          "input": "{\"file_path\":\"C:\\\\repo\\\\win.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.324000",
+          "finished_at": "2027-01-02T09:00:01.334000"
+        },
+        {
+          "type": "tool_result",
+          "id": "5efdc1ec366cfcdbb9413cf8edabcaa6",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "d22eec1a868595c483c86bf40433e689",
+              "text": "plain line\nsecond",
+              "created_at": "2027-01-02T09:00:01.335000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.335000",
+          "finished_at": "2027-01-02T09:00:01.340000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "076955319586dd46905d8bd5ca5a6a04",
+          "name": "Read",
+          "input": "{\"file_path\":\"/repo/empty.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.350000",
+          "finished_at": "2027-01-02T09:00:01.360000"
+        },
+        {
+          "type": "tool_result",
+          "id": "076955319586dd46905d8bd5ca5a6a04",
+          "name": "Read",
+          "output": [],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.361000",
+          "finished_at": "2027-01-02T09:00:01.366000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "767ba5efb5c5896190406a3120e38687",
+          "name": "Read",
+          "input": "{\"file_path\":\"/repo/err.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.376000",
+          "finished_at": "2027-01-02T09:00:01.386000"
+        },
+        {
+          "type": "tool_result",
+          "id": "767ba5efb5c5896190406a3120e38687",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "fee5d8f58e166aada58966f3820bf319",
+              "text": "ENOENT",
+              "created_at": "2027-01-02T09:00:01.387000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.387000",
+          "finished_at": "2027-01-02T09:00:01.392000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "c2202fe78b40cfe0af2ef3761e72a8fc",
+          "name": "Read",
+          "input": "{}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.402000",
+          "finished_at": "2027-01-02T09:00:01.412000"
+        },
+        {
+          "type": "tool_result",
+          "id": "c2202fe78b40cfe0af2ef3761e72a8fc",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "0a6da1609f8e9cf63998d1861c506e6e",
+              "text": "line1",
+              "created_at": "2027-01-02T09:00:01.413000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.413000",
+          "finished_at": "2027-01-02T09:00:01.418000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "6aa3c87bb6c15ea8d0db2ddf91b1c300",
+          "text": "G2 完成",
+          "created_at": "2027-01-02T09:00:01.428000",
+          "finished_at": "2027-01-02T09:00:01.438000"
+        },
+        {
+          "type": "tool_call",
+          "id": "c6c6f178074e0e49d11c7f307c06e47d",
+          "name": "Write",
+          "input": "{\"file_path\":\"/repo/out.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.448000",
+          "finished_at": "2027-01-02T09:00:01.458000"
+        },
+        {
+          "type": "tool_result",
+          "id": "c6c6f178074e0e49d11c7f307c06e47d",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "04d37248603ccdbbfbd280893ee5fcc4",
+              "text": "written",
+              "created_at": "2027-01-02T09:00:01.459000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.459000",
+          "metadata": {
+            "diff": "--- a/out.txt\n+++ b/out.txt\n-old line\n+new line"
+          },
+          "finished_at": "2027-01-02T09:00:01.464000"
+        },
+        {
+          "type": "tool_call",
+          "id": "88fa5b1ef325ca3595367abd352ce22c",
+          "name": "Write",
+          "input": "{\"file_path\":\"/repo/plain.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.474000",
+          "finished_at": "2027-01-02T09:00:01.484000"
+        },
+        {
+          "type": "tool_result",
+          "id": "88fa5b1ef325ca3595367abd352ce22c",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "f034ab1c5e8fea01d08b9057959b81ca",
+              "text": "written",
+              "created_at": "2027-01-02T09:00:01.485000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.485000",
+          "finished_at": "2027-01-02T09:00:01.490000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "b4c957799a483c43bdea4278e4ee4aba",
+          "name": "Write",
+          "input": "{\"file_path\":\"/repo/denied.txt\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.500000",
+          "finished_at": "2027-01-02T09:00:01.510000"
+        },
+        {
+          "type": "tool_result",
+          "id": "b4c957799a483c43bdea4278e4ee4aba",
+          "name": "Write",
+          "output": [
+            {
+              "type": "text",
+              "id": "1e40b5fc5dcbb27a8f36bc8d0754be6f",
+              "text": "user denied",
+              "created_at": "2027-01-02T09:00:01.511000"
+            }
+          ],
+          "state": "denied",
+          "created_at": "2027-01-02T09:00:01.511000",
+          "finished_at": "2027-01-02T09:00:01.516000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "4405507280aefb2a6bff9b10530a471e",
+          "text": "G3 完成",
+          "created_at": "2027-01-02T09:00:01.526000",
+          "finished_at": "2027-01-02T09:00:01.536000"
+        },
+        {
+          "type": "tool_call",
+          "id": "20336262eac967ed65e78328418df303",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/repo/src/a.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.546000",
+          "finished_at": "2027-01-02T09:00:01.556000"
+        },
+        {
+          "type": "tool_result",
+          "id": "20336262eac967ed65e78328418df303",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "a4fc500aaf8174f4f62fde3632f44841",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.557000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.557000",
+          "metadata": {
+            "diff": "--- a/src/a.js\n+++ b/src/a.js\n+added"
+          },
+          "finished_at": "2027-01-02T09:00:01.562000"
+        },
+        {
+          "type": "tool_call",
+          "id": "adee685f73eef3bb0f1a9917a58ad018",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/repo/src/b.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.572000",
+          "finished_at": "2027-01-02T09:00:01.582000"
+        },
+        {
+          "type": "tool_result",
+          "id": "adee685f73eef3bb0f1a9917a58ad018",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "e52ea9b506fe2b51b7807fdd81f0f817",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.583000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.583000",
+          "metadata": {
+            "diff": ""
+          },
+          "finished_at": "2027-01-02T09:00:01.588000"
+        },
+        {
+          "type": "tool_call",
+          "id": "45293e93755c4908454e1a97af64611f",
+          "name": "Edit",
+          "input": "{\"file_path\":\"/repo/src/c.js\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.598000",
+          "finished_at": "2027-01-02T09:00:01.608000"
+        },
+        {
+          "type": "tool_result",
+          "id": "45293e93755c4908454e1a97af64611f",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "2e932f968bd4a484d4e41b3aaa6932d2",
+              "text": "conflict",
+              "created_at": "2027-01-02T09:00:01.609000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.609000",
+          "finished_at": "2027-01-02T09:00:01.614000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "79b2225df1d24ac8d89e8698aa4e2bc5",
+          "name": "Edit",
+          "input": "{}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.624000",
+          "finished_at": "2027-01-02T09:00:01.634000"
+        },
+        {
+          "type": "tool_result",
+          "id": "79b2225df1d24ac8d89e8698aa4e2bc5",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "84d59963c7fc38194a9075d1d853e672",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.635000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.635000",
+          "metadata": {
+            "diff": "--- a\n+++ b\n+line"
+          },
+          "finished_at": "2027-01-02T09:00:01.640000"
+        },
+        {
+          "type": "tool_call",
+          "id": "1d5e349b2433ce3bee44faec313a84af",
+          "name": "Edit",
+          "input": "{bad",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.650000",
+          "finished_at": "2027-01-02T09:00:01.660000"
+        },
+        {
+          "type": "tool_result",
+          "id": "1d5e349b2433ce3bee44faec313a84af",
+          "name": "Edit",
+          "output": [
+            {
+              "type": "text",
+              "id": "de4618e6a2e35585a896e04d46779ddd",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.661000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.661000",
+          "metadata": {
+            "diff": "--- a\n+++ b\n+line"
+          },
+          "finished_at": "2027-01-02T09:00:01.666000"
+        },
+        {
+          "type": "text",
+          "id": "5c104cf37df0b3ff9992934819a78a08",
+          "text": "G4 完成",
+          "created_at": "2027-01-02T09:00:01.676000",
+          "finished_at": "2027-01-02T09:00:01.686000"
+        },
+        {
+          "type": "tool_call",
+          "id": "dadf10ebcf59fe21c1199d798e083b04",
+          "name": "Grep",
+          "input": "{\"pattern\":\"TODO\",\"path\":\"src\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.696000",
+          "finished_at": "2027-01-02T09:00:01.706000"
+        },
+        {
+          "type": "tool_result",
+          "id": "dadf10ebcf59fe21c1199d798e083b04",
+          "name": "Grep",
+          "output": [
+            {
+              "type": "text",
+              "id": "583924da85d8bcb91a93ea03c844ffb2",
+              "text": "src/a.js:1:TODO",
+              "created_at": "2027-01-02T09:00:01.707000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.707000",
+          "finished_at": "2027-01-02T09:00:01.712000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "39d430253cf2faa7d79dbf633fc6624e",
+          "name": "Grep",
+          "input": "{\"pattern\":\"none\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.722000",
+          "finished_at": "2027-01-02T09:00:01.732000"
+        },
+        {
+          "type": "tool_result",
+          "id": "39d430253cf2faa7d79dbf633fc6624e",
+          "name": "Grep",
+          "output": [],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.733000",
+          "finished_at": "2027-01-02T09:00:01.738000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "8257b396d1d0161e47552ad6dd25b5df",
+          "name": "Grep",
+          "input": "{\"pattern\":\"x\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.748000",
+          "finished_at": "2027-01-02T09:00:01.758000"
+        },
+        {
+          "type": "tool_result",
+          "id": "8257b396d1d0161e47552ad6dd25b5df",
+          "name": "Grep",
+          "output": [
+            {
+              "type": "text",
+              "id": "65ac532e5a1ecc02f461681b1663f48e",
+              "text": "regex error",
+              "created_at": "2027-01-02T09:00:01.759000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.759000",
+          "finished_at": "2027-01-02T09:00:01.764000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "6579d0476c30eb3d9e8c4cb1679fea61",
+          "text": "G5 完成",
+          "created_at": "2027-01-02T09:00:01.774000",
+          "finished_at": "2027-01-02T09:00:01.784000"
+        },
+        {
+          "type": "tool_call",
+          "id": "a6959d3bb45be2d2f0582cc74d45c182",
+          "name": "Glob",
+          "input": "{\"pattern\":\"**/*.vue\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.794000",
+          "finished_at": "2027-01-02T09:00:01.804000"
+        },
+        {
+          "type": "tool_result",
+          "id": "a6959d3bb45be2d2f0582cc74d45c182",
+          "name": "Glob",
+          "output": [
+            {
+              "type": "text",
+              "id": "ba859ade0b288ac66222503b62adcc60",
+              "text": "src/App.vue\nsrc/main.js",
+              "created_at": "2027-01-02T09:00:01.805000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.805000",
+          "finished_at": "2027-01-02T09:00:01.810000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "bbbc51c1058656e2a9e06a4b10a1100e",
+          "name": "Glob",
+          "input": "{\"pattern\":\"bad[\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.820000",
+          "finished_at": "2027-01-02T09:00:01.830000"
+        },
+        {
+          "type": "tool_result",
+          "id": "bbbc51c1058656e2a9e06a4b10a1100e",
+          "name": "Glob",
+          "output": [
+            {
+              "type": "text",
+              "id": "bd820bd3f240f1ddbb20c55c4db19bc8",
+              "text": "bad glob",
+              "created_at": "2027-01-02T09:00:01.831000"
+            }
+          ],
+          "state": "error",
+          "created_at": "2027-01-02T09:00:01.831000",
+          "finished_at": "2027-01-02T09:00:01.836000",
+          "metadata": {}
+        },
+        {
+          "type": "text",
+          "id": "fb65d5c2b8ea56ac7244dcfc5f5ba2a0",
+          "text": "G6 完成",
+          "created_at": "2027-01-02T09:00:01.846000",
+          "finished_at": "2027-01-02T09:00:01.856000"
+        },
+        {
+          "type": "tool_call",
+          "id": "2c81147a614c5fa3436135331020d391",
+          "name": "TaskCreate",
+          "input": "{\"subject\":\"写测试\",\"description\":\"补充单元测试\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.866000",
+          "finished_at": "2027-01-02T09:00:01.876000"
+        },
+        {
+          "type": "tool_result",
+          "id": "2c81147a614c5fa3436135331020d391",
+          "name": "TaskCreate",
+          "output": [
+            {
+              "type": "text",
+              "id": "7e5a8eb2e2a11b38bd1847f68c44471c",
+              "text": "created",
+              "created_at": "2027-01-02T09:00:01.877000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.877000",
+          "finished_at": "2027-01-02T09:00:01.882000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "51c20bd939bdbc31650807dee929cca9",
+          "name": "TaskCreate",
+          "input": "{\"subject\":\"无描述\"}",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.892000",
+          "finished_at": "2027-01-02T09:00:01.902000"
+        },
+        {
+          "type": "tool_result",
+          "id": "51c20bd939bdbc31650807dee929cca9",
+          "name": "TaskCreate",
+          "output": [
+            {
+              "type": "text",
+              "id": "850e425cbad4b145245a63b3521cc849",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.903000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.903000",
+          "finished_at": "2027-01-02T09:00:01.908000",
+          "metadata": {}
+        },
+        {
+          "type": "tool_call",
+          "id": "c5b5a189a34892e17d12562c45999e21",
+          "name": "TaskCreate",
+          "input": "{bad",
+          "state": "finished",
+          "created_at": "2027-01-02T09:00:01.918000",
+          "finished_at": "2027-01-02T09:00:01.928000"
+        },
+        {
+          "type": "tool_result",
+          "id": "c5b5a189a34892e17d12562c45999e21",
+          "name": "TaskCreate",
+          "output": [
+            {
+              "type": "text",
+              "id": "bff6692187c18bc6ce81b3e51a09b7de",
+              "text": "ok",
+              "created_at": "2027-01-02T09:00:01.929000"
+            }
+          ],
+          "state": "success",
+          "created_at": "2027-01-02T09:00:01.929000",
+          "finished_at": "2027-01-02T09:00:01.934000",
+          "metadata": {}
+        }
+      ],
+      "role": "assistant",
+      "id": "9f61c36d68f19c4c9c9ca3748583324f",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:01.000000",
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 20,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:00:01.954000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

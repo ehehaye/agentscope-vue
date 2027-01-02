@@ -1,0 +1,62 @@
+data: {"id":"e6c9ad932d38fade004b7592e0a59b4d","created_at":"2027-01-01T08:42:02.000000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"d6c55e5cb44f051782c6fe466e390146","name":"user","role":"user"}
+
+data: {"id":"3ee518219905640198cea27a702b106f","created_at":"2027-01-01T08:42:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"d6c55e5cb44f051782c6fe466e390146","block_id":"e9f8520d3bdb22feb15ea57fae7b6e42"}
+
+data: {"id":"d551c2c4842eafeeaa758993d3b37e30","created_at":"2027-01-01T08:42:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"d6c55e5cb44f051782c6fe466e390146","block_id":"e9f8520d3bdb22feb15ea57fae7b6e42","delta":"先帮我查一下内部文档。"}
+
+data: {"id":"a7d1de11741abafcff001989cb97e826","created_at":"2027-01-01T08:42:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"d6c55e5cb44f051782c6fe466e390146","block_id":"e9f8520d3bdb22feb15ea57fae7b6e42","text":null}
+
+data: {"id":"5a51a5a2b035c57ada8b71ce0d845440","created_at":"2027-01-01T08:42:02.000000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"d6c55e5cb44f051782c6fe466e390146","finished_reason":"completed","error":null}
+
+data: {"id":"3e60196f40b46070ae0b710ecf18306c","created_at":"2027-01-01T08:42:05.000000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"6734b1747111a697570e9b482123ff5c","name":"MyAgent","role":"assistant"}
+
+data: {"id":"7cc6e497174ca3530173db5dcb2b40fa","created_at":"2027-01-01T08:42:06.500000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"6734b1747111a697570e9b482123ff5c","finished_reason":"error","error":{"type":"authentication","message":"401 Unauthorized: API key is missing or invalid."}}
+
+data: {"id":"0c93473d9d9ebd68478d1d03b69dd68c","created_at":"2027-01-01T08:42:09.500000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"04f812597457475370c5202ec21525dd","name":"user","role":"user"}
+
+data: {"id":"965797f2cbf02df275254d5498eafdc3","created_at":"2027-01-01T08:42:09.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"04f812597457475370c5202ec21525dd","block_id":"4868b8e37d324e0135574c11e3aea4b7"}
+
+data: {"id":"cfeaf9d551137ed07ef9644a185dfcb0","created_at":"2027-01-01T08:42:09.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"04f812597457475370c5202ec21525dd","block_id":"4868b8e37d324e0135574c11e3aea4b7","delta":"继续"}
+
+data: {"id":"3cab0602e0552254eee81997172a90ba","created_at":"2027-01-01T08:42:09.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"04f812597457475370c5202ec21525dd","block_id":"4868b8e37d324e0135574c11e3aea4b7","text":null}
+
+data: {"id":"69715bf226329c24be1291fa3ef0e7f7","created_at":"2027-01-01T08:42:09.500000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"04f812597457475370c5202ec21525dd","finished_reason":"completed","error":null}
+
+data: {"id":"714a9231b0d9ab788d556d875ebb3a4c","created_at":"2027-01-01T08:42:12.500000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","name":"MyAgent","role":"assistant"}
+
+data: {"id":"c186052c079f2545b4ddd6626d2466c5","created_at":"2027-01-01T08:42:12.500000","metadata":{},"type":"MODEL_CALL_START","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","model_name":"unknown"}
+
+data: {"id":"231e1b6dbe1543ebe4c89176f8e44f66","created_at":"2027-01-01T08:42:12.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","block_id":"89fcf7ec07c02540ce13b735efb13e07"}
+
+data: {"id":"11e47711071b1803ca4544794a8d496e","created_at":"2027-01-01T08:42:12.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","block_id":"89fcf7ec07c02540ce13b735efb13e07","delta":"正在重新连接模型服务，"}
+
+data: {"id":"971f9778e6ffe46ed2e134523d461d93","created_at":"2027-01-01T08:42:14.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","block_id":"89fcf7ec07c02540ce13b735efb13e07","text":null}
+
+data: {"id":"1221d7b9b9d09f52adafaf6491d19b84","created_at":"2027-01-01T08:42:14.000000","metadata":{},"type":"MODEL_CALL_END","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"6fc1992dfa6facc07faa40e905110f43","created_at":"2027-01-01T08:42:14.000000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"f6e7d71fa0a8de4e23a0360dab570218","finished_reason":"error","error":{"type":"upstream","message":"Upstream model service returned 502 Bad Gateway."}}
+
+data: {"id":"09e1f288d1a9c95d78904cd8e607194e","created_at":"2027-01-01T08:42:17.000000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"1592986f30a7c2507b9d59f6db5f63a9","name":"user","role":"user"}
+
+data: {"id":"41067c1a03486a40460332dff312dc1f","created_at":"2027-01-01T08:42:17.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"1592986f30a7c2507b9d59f6db5f63a9","block_id":"df80769023a01d1eb628ab3a344dee18"}
+
+data: {"id":"106cfcf9d4c93dd58086c277ced92600","created_at":"2027-01-01T08:42:17.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"1592986f30a7c2507b9d59f6db5f63a9","block_id":"df80769023a01d1eb628ab3a344dee18","delta":"再试一次"}
+
+data: {"id":"8ee9003bfeb1605b7292fa799c07ce2d","created_at":"2027-01-01T08:42:17.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"1592986f30a7c2507b9d59f6db5f63a9","block_id":"df80769023a01d1eb628ab3a344dee18","text":null}
+
+data: {"id":"b1a15e439aca09623b6411386fc040d9","created_at":"2027-01-01T08:42:17.000000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"1592986f30a7c2507b9d59f6db5f63a9","finished_reason":"completed","error":null}
+
+data: {"id":"174d58c5d2bc1ac1625c7737db1a1f71","created_at":"2027-01-01T08:42:20.000000","metadata":{},"type":"REPLY_START","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","name":"MyAgent","role":"assistant"}
+
+data: {"id":"04cf83f703eccf384db5d317b5f704bf","created_at":"2027-01-01T08:42:20.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","model_name":"unknown"}
+
+data: {"id":"b22b5d7e2a5fa9f3b2c6b29a31c4cdc5","created_at":"2027-01-01T08:42:20.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","block_id":"e248950a098019bea8e468021cf0ca2f"}
+
+data: {"id":"fe4ea33b23e132650b2d5c03f584d807","created_at":"2027-01-01T08:42:20.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","block_id":"e248950a098019bea8e468021cf0ca2f","delta":"已恢复，内部文档查询结果如下：……"}
+
+data: {"id":"737e2dede236264d9810ea2310d8d1f4","created_at":"2027-01-01T08:42:21.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","block_id":"e248950a098019bea8e468021cf0ca2f","text":null}
+
+data: {"id":"8a47cfba6426b81e245db14cd40dee29","created_at":"2027-01-01T08:42:21.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"c1775e15f544fe7b85adab2c9c07e826","created_at":"2027-01-01T08:42:21.500000","metadata":{},"type":"REPLY_END","session_id":"72f22601c2c2b59c83521afcb08374ef","reply_id":"f0f2744622f8dbc11ef86c265eeeba5d","finished_reason":"completed","error":null}
+

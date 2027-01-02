@@ -1,0 +1,44 @@
+data: {"id":"7bd66add16cc8716c54fd5663c5951cd","created_at":"2027-01-01T08:59:02.000000","metadata":{},"type":"REPLY_START","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"78e8896809608b8ae114abdbca54864a","name":"user","role":"user"}
+
+data: {"id":"bd0bccfed18687868acb11d9d372f293","created_at":"2027-01-01T08:59:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"78e8896809608b8ae114abdbca54864a","block_id":"fc7e89971763f63b3c38c2e49c471a44"}
+
+data: {"id":"073698be3c3c282885f7db3e8933402f","created_at":"2027-01-01T08:59:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"78e8896809608b8ae114abdbca54864a","block_id":"fc7e89971763f63b3c38c2e49c471a44","delta":"帮我写一段发布公告。"}
+
+data: {"id":"15923d10cf3240f67134df0be89eb21c","created_at":"2027-01-01T08:59:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"78e8896809608b8ae114abdbca54864a","block_id":"fc7e89971763f63b3c38c2e49c471a44","text":null}
+
+data: {"id":"550b9cb31afa322b56f01d2d724b31eb","created_at":"2027-01-01T08:59:02.000000","metadata":{},"type":"REPLY_END","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"78e8896809608b8ae114abdbca54864a","finished_reason":"completed","error":null}
+
+data: {"id":"8d910dfd096f1f93cc67febe0c3895b4","created_at":"2027-01-01T08:59:05.000000","metadata":{},"type":"REPLY_START","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"fd09c7cc116d9094e0eaae83f446c730","name":"MyAgent","role":"assistant"}
+
+data: {"id":"7c79479412f2956843132c22eeeb4c52","created_at":"2027-01-01T08:59:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"fd09c7cc116d9094e0eaae83f446c730","block_id":"9e514f84bb42a3c85a2769d683fa9637"}
+
+data: {"id":"98bcb7738346f1b5a5bd5c4cf72ab5dc","created_at":"2027-01-01T08:59:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"fd09c7cc116d9094e0eaae83f446c730","block_id":"9e514f84bb42a3c85a2769d683fa9637","delta":"好的，我来为你起草发布公告："}
+
+data: {"id":"deafddc811c43e3379a199bcac911087","created_at":"2027-01-01T08:59:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"fd09c7cc116d9094e0eaae83f446c730","block_id":"9e514f84bb42a3c85a2769d683fa9637","text":null}
+
+data: {"id":"27c761eaf51a4be702fac3de8280d613","created_at":"2027-01-01T08:59:06.500000","metadata":{},"type":"REPLY_END","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"fd09c7cc116d9094e0eaae83f446c730","finished_reason":"error","error":{"type":"rate_limit","message":"Rate limit or quota exceeded — try again later."}}
+
+data: {"id":"53a4f759b5c0afc24be71f7950d7442f","created_at":"2027-01-01T08:59:09.500000","metadata":{},"type":"REPLY_START","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"792f68b26c8392b45d7133eca20b76b8","name":"user","role":"user"}
+
+data: {"id":"9d4fd294f2341233cdeebc5819324b76","created_at":"2027-01-01T08:59:09.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"792f68b26c8392b45d7133eca20b76b8","block_id":"27462b8257c7bfdaaa4057eca277a3d4"}
+
+data: {"id":"d4aecb143d38184dae1ca6bb2af64090","created_at":"2027-01-01T08:59:09.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"792f68b26c8392b45d7133eca20b76b8","block_id":"27462b8257c7bfdaaa4057eca277a3d4","delta":"继续"}
+
+data: {"id":"2627138116ab5e015f7879814308570d","created_at":"2027-01-01T08:59:09.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"792f68b26c8392b45d7133eca20b76b8","block_id":"27462b8257c7bfdaaa4057eca277a3d4","text":null}
+
+data: {"id":"96da88dbc8ca060c30b90852db79a695","created_at":"2027-01-01T08:59:09.500000","metadata":{},"type":"REPLY_END","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"792f68b26c8392b45d7133eca20b76b8","finished_reason":"completed","error":null}
+
+data: {"id":"1a60bc9dfef117653388afa086007670","created_at":"2027-01-01T08:59:12.500000","metadata":{},"type":"REPLY_START","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"b04850951038690f67a8464f4436f133","name":"MyAgent","role":"assistant"}
+
+data: {"id":"39234dfdfbff9cb87dc60aa9774fa055","created_at":"2027-01-01T08:59:12.500000","metadata":{},"type":"MODEL_CALL_START","reply_id":"b04850951038690f67a8464f4436f133","model_name":"unknown"}
+
+data: {"id":"eac778064939bf30af4c4651f6913d69","created_at":"2027-01-01T08:59:12.500000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"b04850951038690f67a8464f4436f133","block_id":"d78a348faedd7865abd6220eb21cb739"}
+
+data: {"id":"3b64d2e0af83c6c7ba95e517fe42c85b","created_at":"2027-01-01T08:59:12.500000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"b04850951038690f67a8464f4436f133","block_id":"d78a348faedd7865abd6220eb21cb739","delta":"发布公告草稿：\n\n各位同事，新版本将于本周五发布，请提前完成回归测试。"}
+
+data: {"id":"7a550ff738af6fb2c8b2a5e14e3fd8c6","created_at":"2027-01-01T08:59:14.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"b04850951038690f67a8464f4436f133","block_id":"d78a348faedd7865abd6220eb21cb739","text":null}
+
+data: {"id":"7c270845b31d06a1fce06fee4231b3c9","created_at":"2027-01-01T08:59:14.000000","metadata":{},"type":"MODEL_CALL_END","reply_id":"b04850951038690f67a8464f4436f133","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"6d315f64e73d12f70c70b508bcdf87e1","created_at":"2027-01-01T08:59:14.000000","metadata":{},"type":"REPLY_END","session_id":"fcf9bab7cb527b5ef094331c76faeb72","reply_id":"b04850951038690f67a8464f4436f133","finished_reason":"completed","error":null}
+

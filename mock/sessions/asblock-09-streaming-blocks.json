@@ -1,0 +1,122 @@
+{
+  "title": "ASBlock · 流式未闭合块（思考/文本/工具运行中）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "逐字展示一下流式输出过程。",
+          "id": "29fd4ff73779d10799e8052e92fcf15a",
+          "created_at": "2027-01-02T09:59:59.000000",
+          "finished_at": "2027-01-02T09:59:59.000000"
+        }
+      ],
+      "role": "user",
+      "id": "4f4f03aeea53f3a9212fc419efa58bd2",
+      "metadata": {},
+      "created_at": "2027-01-02T09:59:59.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:59:59.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "thinking",
+          "id": "f4dc7ae284eb7345f822ae3809429e11",
+          "thinking": "正在分析 **未闭合强调\n\n- 列表项\n\n```js\nconst x = 1;",
+          "created_at": "2027-01-02T10:00:01.000000"
+        },
+        {
+          "type": "text",
+          "id": "b7f35ca5bb3760a3241e7768f73360e8",
+          "text": "正在整理 **未闭合强调\n\n- 列表项一\n- 列表项二\n\n```js\nconst line1 = \"这是第 1 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line2 = \"这是第 2 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line3 = \"这是第 3 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line4 = \"这是第 4 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line5 = \"这是第 5 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line6 = \"这是第 6 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line7 = \"这是第 7 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line8 = \"这是第 8 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line9 = \"这是第 9 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line10 = \"这是第 10 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line11 = \"这是第 11 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";\nconst line12 = \"这是第 12 行尚未闭合的代码内容，用于验证长代码块在流式阶段暂缓高亮的处理逻辑\";",
+          "created_at": "2027-01-02T10:00:02.000000"
+        },
+        {
+          "type": "tool_call",
+          "id": "b1",
+          "name": "Bash",
+          "input": "{\"command\":\"sleep 10\"}",
+          "state": "pending",
+          "created_at": "2027-01-02T10:00:03.000000",
+          "finished_at": "2027-01-02T10:00:03.100000"
+        },
+        {
+          "type": "tool_call",
+          "id": "r1",
+          "name": "Read",
+          "input": "{\"file_path\":\"/repo/live.txt\"}",
+          "state": "pending",
+          "created_at": "2027-01-02T10:00:03.150000",
+          "finished_at": "2027-01-02T10:00:03.200000"
+        },
+        {
+          "type": "tool_result",
+          "id": "r1",
+          "name": "Read",
+          "output": [
+            {
+              "type": "text",
+              "id": "981030745b208b192b251bd29d5d161d",
+              "text": "line 1\n",
+              "created_at": "2027-01-02T10:00:03.300000"
+            }
+          ],
+          "state": "running",
+          "created_at": "2027-01-02T10:00:03.300000"
+        },
+        {
+          "type": "tool_call",
+          "id": "t1",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"resear",
+          "state": "pending",
+          "created_at": "2027-01-02T10:00:03.400000"
+        },
+        {
+          "type": "tool_call",
+          "id": "t2",
+          "name": "TeamAssign",
+          "input": "{\"member\":\"coder\",\"prompt\":\"实现功能\"}",
+          "state": "pending",
+          "created_at": "2027-01-02T10:00:04.000000",
+          "finished_at": "2027-01-02T10:00:04.100000"
+        },
+        {
+          "type": "tool_result",
+          "id": "t2",
+          "name": "TeamAssign",
+          "output": [
+            {
+              "type": "text",
+              "id": "bcd7f5cc5a809763dac384b2df61f05e",
+              "text": "正在编写代码...",
+              "created_at": "2027-01-02T10:00:04.200000"
+            }
+          ],
+          "state": "running",
+          "created_at": "2027-01-02T10:00:04.200000"
+        }
+      ],
+      "role": "assistant",
+      "id": "cd867ca32b74a075c6836915c3d4ff93",
+      "metadata": {},
+      "created_at": "2027-01-02T10:00:00.000000",
+      "usage": {
+        "input_tokens": 500,
+        "output_tokens": 200,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T10:00:10.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

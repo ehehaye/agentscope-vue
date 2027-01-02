@@ -1,0 +1,14 @@
+data: {"id":"a8ec16c4c0464fb827cbfc7936bcb3cf","created_at":"2027-01-01T08:50:02.000000","metadata":{},"type":"REPLY_START","session_id":"f3f545425cdce1e6e010c54dff176bd7","reply_id":"af0d84fdacf5370d63c34681a83a1848","name":"user","role":"user"}
+
+data: {"id":"227759ab0f063d31b164d97618695ccf","created_at":"2027-01-01T08:50:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"af0d84fdacf5370d63c34681a83a1848","block_id":"bdfc2318c112b99d1e8c19f0408e4065"}
+
+data: {"id":"c3bd9e9a1320bc755d2c7b4284ef5d1d","created_at":"2027-01-01T08:50:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"af0d84fdacf5370d63c34681a83a1848","block_id":"bdfc2318c112b99d1e8c19f0408e4065","delta":"帮我算一下 23 × 17。"}
+
+data: {"id":"1a0d136aae0a9d4775dff685f84ae901","created_at":"2027-01-01T08:50:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"af0d84fdacf5370d63c34681a83a1848","block_id":"bdfc2318c112b99d1e8c19f0408e4065","text":null}
+
+data: {"id":"278871402c32c6ac638aee5c239e03cf","created_at":"2027-01-01T08:50:02.000000","metadata":{},"type":"REPLY_END","session_id":"f3f545425cdce1e6e010c54dff176bd7","reply_id":"af0d84fdacf5370d63c34681a83a1848","finished_reason":"completed","error":null}
+
+data: {"id":"55f5d108caf380fc68cd6b9d9079e37b","created_at":"2027-01-01T08:50:05.000000","metadata":{},"type":"REPLY_START","session_id":"f3f545425cdce1e6e010c54dff176bd7","reply_id":"a2293e70230665107b339fbf404f27af","name":"MyAgent","role":"assistant"}
+
+data: {"id":"d2854414799c5d3bfed5763d61b4efe5","created_at":"2027-01-01T08:50:06.500000","metadata":{},"type":"REPLY_END","session_id":"f3f545425cdce1e6e010c54dff176bd7","reply_id":"a2293e70230665107b339fbf404f27af","finished_reason":"error","error":{"type":"unknown","message":"The reply failed for an unknown reason."}}
+

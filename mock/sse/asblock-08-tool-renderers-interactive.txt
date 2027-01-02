@@ -1,0 +1,258 @@
+data: {"id":"ef29cdcf13fdd3374ea29b3e186c04b9","created_at":"2027-01-02T09:30:00.000000","metadata":{},"type":"REPLY_START","session_id":"0633417f05a30ece806cb735597afe8f","reply_id":"7dd4218b0d4daacd1638e4bab798085f","name":"MyAgent","role":"assistant"}
+
+data: {"id":"4dbe10c6309cf410c0386e101a4b95a2","created_at":"2027-01-02T09:30:00.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","model_name":"mock"}
+
+data: {"id":"37df9132f80a00ac15d40ea7b829c2b2","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","tool_call_name":"AskUser"}
+
+data: {"id":"7e653a4ba19af7abc979a764c36e30fe","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"{\"questions\":[{\"header\":\"范围\",\"question\":\"选择范围？\",\"context\":\"上下文说明"}
+
+data: {"id":"f849eb04fffae81d9cd24bcc8c2ac088","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"\",\"multi_select\":false,\"options\":[{\"label\":\"全部\",\"description\":\"全"}
+
+data: {"id":"106bb4ac1b3c94aafbe8a7b430c2289e","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"部范围\",\"preview\":\"preview-text\"},{\"label\":\"部分\"}]},{\"header\":\"标签\",\""}
+
+data: {"id":"9c6fb62a437b5394afe5513166b8012f","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"question\":\"多选标签\",\"multi_select\":true,\"options\":[{\"label\":\"A\"},{\""}
+
+data: {"id":"aadf116ea226646ffe99166a39666eab","created_at":"2027-01-02T09:30:01.000000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"label\":\"B\"}]}]}"}
+
+data: {"id":"37d01acb5c618cf6ef082b7cb54406b8","created_at":"2027-01-02T09:30:01.040000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1"}
+
+data: {"id":"a9248d77f04744f7653a7ee269548f81","created_at":"2027-01-02T09:30:01.100000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","tool_call_name":"AskUser"}
+
+data: {"id":"e43b26f8d6e37ec8735d967a825bfc91","created_at":"2027-01-02T09:30:01.100000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","delta":"已提交答案"}
+
+data: {"id":"63e4e4e89b72376ebe2d6ad6fb32b1c6","created_at":"2027-01-02T09:30:01.201000","metadata":{"answers":[{"question":"选择范围？","selected":["全部"],"other":"自定义补充"},{"question":"多选标签","selected":["A","B"],"other":""},{"question":"未答问题","selected":[]}]},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_1","state":"success"}
+
+data: {"id":"a59d7ac98726af8de279e3a5208a701b","created_at":"2027-01-02T09:30:01.261000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_2","tool_call_name":"AskUser"}
+
+data: {"id":"55fbd636fc60b1c2f87b7f5c770510df","created_at":"2027-01-02T09:30:01.261000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_2","delta":"{\"foo\":\"bar\"}"}
+
+data: {"id":"75d8336d5d8f8ace4cdfa0e31f900a5e","created_at":"2027-01-02T09:30:01.301000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_2"}
+
+data: {"id":"154d96512e7cea3a8926029e50c7827b","created_at":"2027-01-02T09:30:01.361000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_2","tool_call_name":"AskUser"}
+
+data: {"id":"81d69ab2507854b06e0bfe09681808d9","created_at":"2027-01-02T09:30:01.461000","metadata":{"answers":[{"question":"x","selected":[]}]},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_2","state":"success"}
+
+data: {"id":"3f1aeeb29449c89c9bce35c1f2195432","created_at":"2027-01-02T09:30:01.521000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","tool_call_name":"AskUser"}
+
+data: {"id":"863f7a910cffd5d20f2e65a166038807","created_at":"2027-01-02T09:30:01.521000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","delta":"{\"questions\":[{\"header\":\"确认\",\"question\":\"继续执行？\",\"options\":[{\"lab"}
+
+data: {"id":"10a905c6be86907a342f1868cc3be397","created_at":"2027-01-02T09:30:01.521000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","delta":"el\":\"是\"},{\"label\":\"否\"}]}]}"}
+
+data: {"id":"6042d0a1ef75725597e50f3abdd1a87e","created_at":"2027-01-02T09:30:01.561000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3"}
+
+data: {"id":"8fca9263857b7f06a2e89e4040ddc887","created_at":"2027-01-02T09:30:01.621000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","tool_call_name":"AskUser"}
+
+data: {"id":"73340748fd135aea12d74bda557f134d","created_at":"2027-01-02T09:30:01.621000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","delta":"tool failed"}
+
+data: {"id":"a8e8f48470164c9710fbbd0b31901359","created_at":"2027-01-02T09:30:01.722000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_3","state":"error"}
+
+data: {"id":"08a20f90b6ded2e875cfba8a93ff47c8","created_at":"2027-01-02T09:30:01.782000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","tool_call_name":"AskUser"}
+
+data: {"id":"d325e1fb85480214ba0be634377e7e40","created_at":"2027-01-02T09:30:01.782000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","delta":"{\"questions\":[{\"header\":\"确认\",\"question\":\"是否提交？\",\"options\":[{\"lab"}
+
+data: {"id":"025623961619cdf3548c5dc16e63d419","created_at":"2027-01-02T09:30:01.782000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","delta":"el\":\"提交\"},{\"label\":\"取消\"}]}]}"}
+
+data: {"id":"383bf8aea807e497df652686e27b2c13","created_at":"2027-01-02T09:30:01.822000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4"}
+
+data: {"id":"f2e5fc9759d7e4e2c46fb38ebfdf89e6","created_at":"2027-01-02T09:30:01.882000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","tool_call_name":"AskUser"}
+
+data: {"id":"cc5f43abf44d08127cec868b7687800a","created_at":"2027-01-02T09:30:01.882000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","delta":"用户中断"}
+
+data: {"id":"fec4cc989edf35e4f6145e770445eb39","created_at":"2027-01-02T09:30:01.983000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_4","state":"interrupted"}
+
+data: {"id":"ec18adb6c4ab73c08a9c3356ee73d231","created_at":"2027-01-02T09:30:02.043000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","tool_call_name":"AskUser"}
+
+data: {"id":"0cbb63453de74c64b8ca8fbf8d870c63","created_at":"2027-01-02T09:30:02.043000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","delta":"{\"questions\":[{\"header\":\"授权\",\"question\":\"允许访问？\",\"options\":[{\"lab"}
+
+data: {"id":"99525040f1c988f8e338cfe349d0a62c","created_at":"2027-01-02T09:30:02.043000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","delta":"el\":\"允许\"},{\"label\":\"拒绝\"}]}]}"}
+
+data: {"id":"7966d23e03bae380774ede7ee3327928","created_at":"2027-01-02T09:30:02.083000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5"}
+
+data: {"id":"4d2eeab35f697e532576ebfb8b7efa60","created_at":"2027-01-02T09:30:02.143000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","tool_call_name":"AskUser"}
+
+data: {"id":"6593de46a07909cdacdda6ba76e3a791","created_at":"2027-01-02T09:30:02.143000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","delta":"拒绝"}
+
+data: {"id":"5f8fa1e8996b7325aff5b3c201bf84a1","created_at":"2027-01-02T09:30:02.244000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_ask_5","state":"denied"}
+
+data: {"id":"c782f7ce9f9a82cdc907720678f4857d","created_at":"2027-01-02T09:30:02.304000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"e992e001ee5836c88406db40563413ff"}
+
+data: {"id":"15083e3c4e628b9ce7fd51af58ee4fe2","created_at":"2027-01-02T09:30:02.304000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"e992e001ee5836c88406db40563413ff","delta":"已确认范围，接下来派发团队成员处理。"}
+
+data: {"id":"f2bfbf4cac29e0f190c821202145fa35","created_at":"2027-01-02T09:30:02.354000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"e992e001ee5836c88406db40563413ff","text":null}
+
+data: {"id":"a9a09971edabb51500d8c4b46183fe2a","created_at":"2027-01-02T09:30:02.414000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1","tool_call_name":"TeamAssign"}
+
+data: {"id":"0fa14b81e7938422ac30b9d26d86fb28","created_at":"2027-01-02T09:30:02.414000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1","delta":"{\"member\":\"researcher\",\"prompt\":\"调研主题\"}"}
+
+data: {"id":"5d31fb2c5a9727f177bb8a02a3453571","created_at":"2027-01-02T09:30:02.454000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1"}
+
+data: {"id":"2ab91bd09e0950b0237a359af78acc83","created_at":"2027-01-02T09:30:02.514000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1","tool_call_name":"TeamAssign"}
+
+data: {"id":"a37ac7c8101e8f5c66746a648d0fd436","created_at":"2027-01-02T09:30:02.514000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1","delta":"调研完成"}
+
+data: {"id":"c17825f99fe69da4f3319e2178852029","created_at":"2027-01-02T09:30:02.615000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_1","state":"success"}
+
+data: {"id":"5e5a66b2f205cc1cc1ea28db788e3181","created_at":"2027-01-02T09:30:02.675000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_2","tool_call_name":"TeamAssign"}
+
+data: {"id":"0b08d406ac8d61283b77079c3d661065","created_at":"2027-01-02T09:30:02.675000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_2","delta":"{\"member\":\"writer\",\"prompt\":\"写报告\"}"}
+
+data: {"id":"15d97ee5482b0d89f8918e04064d737f","created_at":"2027-01-02T09:30:02.715000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_2"}
+
+data: {"id":"5071c344831e05eb4c2811e6e4d40fa3","created_at":"2027-01-02T09:30:02.775000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_2","tool_call_name":"TeamAssign"}
+
+data: {"id":"18842ff13a9bd0dcebe2f4bb25452308","created_at":"2027-01-02T09:30:02.875000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_2","state":"success"}
+
+data: {"id":"99621b8ea72f50209bc96ed2791f46e4","created_at":"2027-01-02T09:30:02.935000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3","tool_call_name":"TeamAssign"}
+
+data: {"id":"99cdf0ce9e7e39c23b3c3b8b19931c19","created_at":"2027-01-02T09:30:02.935000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3","delta":"{\"member\":\"coder\",\"prompt\":\"修复\"}"}
+
+data: {"id":"3f561d6eda966af37b3f4baccf835cf7","created_at":"2027-01-02T09:30:02.975000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3"}
+
+data: {"id":"10bfb3df4d9c073aac93e87d49a0dd78","created_at":"2027-01-02T09:30:03.035000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3","tool_call_name":"TeamAssign"}
+
+data: {"id":"bba4e89e15df239082d143bdd4f5e040","created_at":"2027-01-02T09:30:03.035000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3","delta":"失败"}
+
+data: {"id":"e7d90b558fb3d325765c104feeff1b8e","created_at":"2027-01-02T09:30:03.136000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_3","state":"error"}
+
+data: {"id":"6fc14c51ee9b553cae97f699d6abdde1","created_at":"2027-01-02T09:30:03.196000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4","tool_call_name":"TeamAssign"}
+
+data: {"id":"9c084d38f29cb2d61a20447376835a9a","created_at":"2027-01-02T09:30:03.196000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4","delta":"{\"member\":\"ops\",\"prompt\":\"部署\"}"}
+
+data: {"id":"2fc18c07d0eb0a9ee953b93cd3d243ab","created_at":"2027-01-02T09:30:03.236000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4"}
+
+data: {"id":"e91daeb923b532879e41572937c02809","created_at":"2027-01-02T09:30:03.296000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4","tool_call_name":"TeamAssign"}
+
+data: {"id":"e954cac3092ffaa4f6cba295ef0ccc25","created_at":"2027-01-02T09:30:03.296000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4","delta":"拒绝"}
+
+data: {"id":"ac32f6bf0a50a2867ede05c1f9e861b0","created_at":"2027-01-02T09:30:03.397000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_4","state":"denied"}
+
+data: {"id":"2862681b054a2caeb5e3d7f23cb56ee1","created_at":"2027-01-02T09:30:03.457000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5","tool_call_name":"TeamAssign"}
+
+data: {"id":"19561257f215f2bd054ca5d07e6da274","created_at":"2027-01-02T09:30:03.457000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5","delta":"{\"member\":\"qa\",\"prompt\":\"测试\"}"}
+
+data: {"id":"fe833f1cc66193d57ca79ff3989d3443","created_at":"2027-01-02T09:30:03.497000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5"}
+
+data: {"id":"92cbf6e1eff19aa7581809c735407091","created_at":"2027-01-02T09:30:03.557000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5","tool_call_name":"TeamAssign"}
+
+data: {"id":"b95bb773b4d5bdb8edc20b6ab5d8293c","created_at":"2027-01-02T09:30:03.557000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5","delta":"中断"}
+
+data: {"id":"86f36d36b6b1158821254d5b9a23a0c0","created_at":"2027-01-02T09:30:03.658000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_5","state":"interrupted"}
+
+data: {"id":"05479d60ae4fc53656f3f5d7d8691bfa","created_at":"2027-01-02T09:30:03.718000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6","tool_call_name":"TeamAssign"}
+
+data: {"id":"f225dd65eddaa9045fd6f117d1d0d0f4","created_at":"2027-01-02T09:30:03.718000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6","delta":"{\"member\":\"researcher\",\"prompt\":\"未闭合"}
+
+data: {"id":"c2de5ba6a3ebcc51811a49ed8cdd01e9","created_at":"2027-01-02T09:30:03.758000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6"}
+
+data: {"id":"3f9e386b98dbbcf6ec62b766c3330fa7","created_at":"2027-01-02T09:30:03.818000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6","tool_call_name":"TeamAssign"}
+
+data: {"id":"81d6760f96d88ba74bce246fd27d1d67","created_at":"2027-01-02T09:30:03.818000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6","delta":"done"}
+
+data: {"id":"332a427201d4226a99776be5b70f31a2","created_at":"2027-01-02T09:30:03.919000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_team_6","state":"success"}
+
+data: {"id":"3e6649a6bdfd554208db5e6d08f0623a","created_at":"2027-01-02T09:30:03.979000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"30b7eb7eaaee3f0989d06dba94b5c321"}
+
+data: {"id":"73938213350fd7f0e9afcc7b00c4d5ef","created_at":"2027-01-02T09:30:03.979000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"30b7eb7eaaee3f0989d06dba94b5c321","delta":"团队成员任务已处理完，最后执行几个通用工具。"}
+
+data: {"id":"29e78031b4c46e2c8dff2b77965032b1","created_at":"2027-01-02T09:30:04.029000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","block_id":"30b7eb7eaaee3f0989d06dba94b5c321","text":null}
+
+data: {"id":"d60c2358619ec7ea53447b7ad529f790","created_at":"2027-01-02T09:30:04.089000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1","tool_call_name":"WebFetch"}
+
+data: {"id":"7290b899faf2ed3d61139aad1a8d5d31","created_at":"2027-01-02T09:30:04.089000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1","delta":"{\"url\":\"https://example.com\"}"}
+
+data: {"id":"529801eb25526f4bab3f1e4b57144297","created_at":"2027-01-02T09:30:04.129000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1"}
+
+data: {"id":"76bc2978f47e579ad772cf2765b04461","created_at":"2027-01-02T09:30:04.189000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1","tool_call_name":"WebFetch"}
+
+data: {"id":"32b5313431cd883ece38cace7566c49a","created_at":"2027-01-02T09:30:04.189000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1","delta":"page content"}
+
+data: {"id":"05fad4636fc981ca6d4630cf4a55224d","created_at":"2027-01-02T09:30:04.290000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_fetch_1","state":"success"}
+
+data: {"id":"f095f2bbef9dd2072fe76ab7f2684879","created_at":"2027-01-02T09:30:04.350000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","tool_call_name":"ImageTool"}
+
+data: {"id":"e6f429d0ba26aef2ae5d25f9fbe02f25","created_at":"2027-01-02T09:30:04.350000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","delta":"{\"prompt\":\"draw\"}"}
+
+data: {"id":"35326ffc89cf0225699e6cba190c9f21","created_at":"2027-01-02T09:30:04.390000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1"}
+
+data: {"id":"59c220aac91297baf447844a1abe9cd1","created_at":"2027-01-02T09:30:04.450000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","tool_call_name":"ImageTool"}
+
+data: {"id":"bd375b3192242dd4a729b68f3595a8ae","created_at":"2027-01-02T09:30:04.450000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","delta":"结果如下："}
+
+data: {"id":"3de3c7bdce4412d672d1effea3824fc0","created_at":"2027-01-02T09:30:04.451000","metadata":{},"type":"TOOL_RESULT_DATA_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","block_id":"d186c0273a5cdc5d578a238fc955c3eb","media_type":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}
+
+data: {"id":"cc0253461c7c2a2eda46394bf89cced5","created_at":"2027-01-02T09:30:04.452000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","delta":"结束"}
+
+data: {"id":"1827fddb9fd4f8f3e7fe6bb24f751f7c","created_at":"2027-01-02T09:30:04.553000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_image_1","state":"success"}
+
+data: {"id":"60891744292acfe298495bd29c9933c7","created_at":"2027-01-02T09:30:04.613000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1","tool_call_name":"AudioTool"}
+
+data: {"id":"3bbe1a3927797f114ed07c5d4592729c","created_at":"2027-01-02T09:30:04.613000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1","delta":"{\"text\":\"hello\"}"}
+
+data: {"id":"8ed46ec6f3c31a2bc3f706ed930933df","created_at":"2027-01-02T09:30:04.653000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1"}
+
+data: {"id":"90820685b97ff49f700ac7fcc5214422","created_at":"2027-01-02T09:30:04.713000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1","tool_call_name":"AudioTool"}
+
+data: {"id":"b660382108d05dc1d7e679875f440a20","created_at":"2027-01-02T09:30:04.713000","metadata":{},"type":"TOOL_RESULT_DATA_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1","block_id":"440b3000f0d27c5841c40bd71db0cbea","media_type":"audio/mpeg","url":"https://example.com/a.mp3"}
+
+data: {"id":"2414b54d37497fff4436e4507396c73e","created_at":"2027-01-02T09:30:04.814000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_audio_1","state":"success"}
+
+data: {"id":"9c31abec55e6b40a86e33df69136dfbc","created_at":"2027-01-02T09:30:04.874000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1","tool_call_name":"WeirdTool"}
+
+data: {"id":"197962799a02509d2678a9f9288ff14d","created_at":"2027-01-02T09:30:04.874000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1","delta":"{\"kind\":\"weird\"}"}
+
+data: {"id":"6406e4ec8b7ff72c5961545430427f8e","created_at":"2027-01-02T09:30:04.914000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1"}
+
+data: {"id":"1a4af084a9eb4855be53fe9140c2fc8e","created_at":"2027-01-02T09:30:04.974000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1","tool_call_name":"WeirdTool"}
+
+data: {"id":"520ae8a70f146045e05a66db0ff6c9d8","created_at":"2027-01-02T09:30:04.974000","metadata":{},"type":"TOOL_RESULT_DATA_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1","block_id":"ea26db185ff315f8070193a09624b7aa","media_type":"foo/bar","data":"eA=="}
+
+data: {"id":"030b9c1b22d9b63f8a353c3e61ca6ad1","created_at":"2027-01-02T09:30:05.075000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_weird_1","state":"success"}
+
+data: {"id":"5368a41f4a32f2169dd09f18c96fcb5b","created_at":"2027-01-02T09:30:05.135000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1","tool_call_name":"InterruptTool"}
+
+data: {"id":"811007807a98fda33d715adfa21ddca6","created_at":"2027-01-02T09:30:05.135000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1","delta":"{\"action\":\"cancel\"}"}
+
+data: {"id":"57e2303c81d3fa65d4bd6e8204009f9a","created_at":"2027-01-02T09:30:05.175000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1"}
+
+data: {"id":"9ff6be05fd84c2870c4e0473738139b3","created_at":"2027-01-02T09:30:05.235000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1","tool_call_name":"InterruptTool"}
+
+data: {"id":"b9b18b6da2fa7b792713a97a7a6e83a1","created_at":"2027-01-02T09:30:05.235000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1","delta":"已取消"}
+
+data: {"id":"408e8613fdfb8008738fcefed684afdc","created_at":"2027-01-02T09:30:05.336000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_interrupt_1","state":"interrupted"}
+
+data: {"id":"fd68f1b5f376fb756b7ec4431cb6ad8e","created_at":"2027-01-02T09:30:05.396000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1","tool_call_name":"DeniedTool"}
+
+data: {"id":"7993d263af99ae89b84725d71a5c74c4","created_at":"2027-01-02T09:30:05.396000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1","delta":"{\"action\":\"run\"}"}
+
+data: {"id":"07fd42f59ba933190d9e87c7da4c88e5","created_at":"2027-01-02T09:30:05.436000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1"}
+
+data: {"id":"a1599148ef4ec9091d6ccfbb29f27ee2","created_at":"2027-01-02T09:30:05.496000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1","tool_call_name":"DeniedTool"}
+
+data: {"id":"b154b7a5fe1a754d3d58c5758b35cce7","created_at":"2027-01-02T09:30:05.496000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1","delta":"未授权"}
+
+data: {"id":"df3e93d43176cf6a83158d77d5b90dec","created_at":"2027-01-02T09:30:05.597000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_denied_1","state":"denied"}
+
+data: {"id":"bcd9fc8f22257305051009bd7e73b4d8","created_at":"2027-01-02T09:30:05.657000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_nooutput_1","tool_call_name":"NoOutputTool"}
+
+data: {"id":"f564a155426e2fed0f26609753f4138f","created_at":"2027-01-02T09:30:05.657000","metadata":{},"type":"TOOL_CALL_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_nooutput_1","delta":"{\"flag\":true}"}
+
+data: {"id":"6e6d6a34ff6fe332f8c6e476dac3c7c6","created_at":"2027-01-02T09:30:05.697000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_nooutput_1"}
+
+data: {"id":"64e2395ebfe00d05d5aac7c0f6049ef5","created_at":"2027-01-02T09:30:05.757000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_nooutput_1","tool_call_name":"NoOutputTool"}
+
+data: {"id":"d279a3230c2517094f03b2e729b3ffc2","created_at":"2027-01-02T09:30:05.857000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_nooutput_1","state":"success"}
+
+data: {"id":"c9dd84aa5406da754ce679c10c5b16d3","created_at":"2027-01-02T09:30:05.917000","metadata":{},"type":"TOOL_CALL_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_inputless_1","tool_call_name":"InputlessTool"}
+
+data: {"id":"05e41f0fd80c71b9e7a8318ddf6b2441","created_at":"2027-01-02T09:30:05.957000","metadata":{},"type":"TOOL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_inputless_1"}
+
+data: {"id":"80498787edcee284bdfe7ab08a7d23cf","created_at":"2027-01-02T09:30:06.017000","metadata":{},"type":"TOOL_RESULT_START","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_inputless_1","tool_call_name":"InputlessTool"}
+
+data: {"id":"053e9698f285272f564a65bfa946446a","created_at":"2027-01-02T09:30:06.017000","metadata":{},"type":"TOOL_RESULT_TEXT_DELTA","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_inputless_1","delta":"done"}
+
+data: {"id":"62cce3d7fbc9930673ac451377cc74c6","created_at":"2027-01-02T09:30:06.118000","metadata":{},"type":"TOOL_RESULT_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","tool_call_id":"toolu_08_inputless_1","state":"success"}
+
+data: {"id":"cc363c66174322622332f4818e80a868","created_at":"2027-01-02T09:30:06.678000","metadata":{},"type":"MODEL_CALL_END","reply_id":"7dd4218b0d4daacd1638e4bab798085f","input_tokens":900,"output_tokens":150,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"de4f97717415740f516d35b57bc47b7a","created_at":"2027-01-02T09:30:06.678000","metadata":{},"type":"REPLY_END","session_id":"0633417f05a30ece806cb735597afe8f","reply_id":"7dd4218b0d4daacd1638e4bab798085f","finished_reason":"completed","error":null}
+

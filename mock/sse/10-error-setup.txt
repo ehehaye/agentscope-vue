@@ -1,0 +1,14 @@
+data: {"id":"b0ffd0d61c90541b38f86cf528ab8e88","created_at":"2027-01-01T08:51:02.000000","metadata":{},"type":"REPLY_START","session_id":"d9b6b6666c9f661487f49a9089e1159e","reply_id":"3fb9043fe84d71d144ed37a659e13bab","name":"user","role":"user"}
+
+data: {"id":"3cb4d440b8129d8cb777f84a56e22e58","created_at":"2027-01-01T08:51:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"3fb9043fe84d71d144ed37a659e13bab","block_id":"576735c58c192af609bab78406c27b01"}
+
+data: {"id":"8e1259f39653e27e40785a3fa4a6ca5f","created_at":"2027-01-01T08:51:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"3fb9043fe84d71d144ed37a659e13bab","block_id":"576735c58c192af609bab78406c27b01","delta":"查询我的工作区文件。"}
+
+data: {"id":"81989caa17b080059cbc7ab131bd80e9","created_at":"2027-01-01T08:51:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"3fb9043fe84d71d144ed37a659e13bab","block_id":"576735c58c192af609bab78406c27b01","text":null}
+
+data: {"id":"1c052adfd7f6fdbbb2725fc26ade3da6","created_at":"2027-01-01T08:51:02.000000","metadata":{},"type":"REPLY_END","session_id":"d9b6b6666c9f661487f49a9089e1159e","reply_id":"3fb9043fe84d71d144ed37a659e13bab","finished_reason":"completed","error":null}
+
+data: {"id":"7c041c48f194567aacf31c6e0cfa57e9","created_at":"2027-01-01T08:51:05.000000","metadata":{},"type":"REPLY_START","session_id":"d9b6b6666c9f661487f49a9089e1159e","reply_id":"3927983ec4828fc71e2bc19e9b1a74a8","name":"MyAgent","role":"assistant"}
+
+data: {"id":"6e44cd571ab06aaccba353c2ced1e979","created_at":"2027-01-01T08:51:06.500000","metadata":{},"type":"REPLY_END","session_id":"d9b6b6666c9f661487f49a9089e1159e","reply_id":"3927983ec4828fc71e2bc19e9b1a74a8","finished_reason":"error","error":{"type":"setup","message":"Failed to initialize the agent: 无法加载工作区或知识库配置。"}}
+

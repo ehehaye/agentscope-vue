@@ -1,0 +1,14 @@
+data: {"id":"319985b0a7f5332d477d0673347a7f7d","created_at":"2027-01-01T08:57:02.000000","metadata":{},"type":"REPLY_START","session_id":"b9bea593257dbb2b00bea09c85303570","reply_id":"62b9877cd91b2ba4cc2dfc542b6b97a4","name":"user","role":"user"}
+
+data: {"id":"b09785187f6f99ee960e3895de6ff910","created_at":"2027-01-01T08:57:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"62b9877cd91b2ba4cc2dfc542b6b97a4","block_id":"a74eb078ad4e6992f2d80a0e50f68c40"}
+
+data: {"id":"de5f618507369b669e7a0949d6c63ad9","created_at":"2027-01-01T08:57:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"62b9877cd91b2ba4cc2dfc542b6b97a4","block_id":"a74eb078ad4e6992f2d80a0e50f68c40","delta":"用三句话介绍一下 AgentScope。"}
+
+data: {"id":"905a0b3cf16283d0b515c773cbe1bbf0","created_at":"2027-01-01T08:57:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"62b9877cd91b2ba4cc2dfc542b6b97a4","block_id":"a74eb078ad4e6992f2d80a0e50f68c40","text":null}
+
+data: {"id":"af15c93cdd7ff2b9fc15421fe8d2b7fe","created_at":"2027-01-01T08:57:02.000000","metadata":{},"type":"REPLY_END","session_id":"b9bea593257dbb2b00bea09c85303570","reply_id":"62b9877cd91b2ba4cc2dfc542b6b97a4","finished_reason":"completed","error":null}
+
+data: {"id":"6d724cb3099216decf00f64ed9f38b62","created_at":"2027-01-01T08:57:05.000000","metadata":{},"type":"REPLY_START","session_id":"b9bea593257dbb2b00bea09c85303570","reply_id":"712c8a064977f0b1db416f41cd6a788a","name":"MyAgent","role":"assistant"}
+
+data: {"id":"b891eb870ca32f0175bc00a7498a220e","created_at":"2027-01-01T08:57:06.500000","metadata":{},"type":"REPLY_END","session_id":"b9bea593257dbb2b00bea09c85303570","reply_id":"712c8a064977f0b1db416f41cd6a788a","finished_reason":"error","error":{"type":"authentication","message":"401 Unauthorized: API key is missing or invalid."}}
+

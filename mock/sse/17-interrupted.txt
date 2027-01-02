@@ -1,0 +1,24 @@
+data: {"id":"33d08a397861ace2028a73b3fc944cca","created_at":"2027-01-01T08:44:02.000000","metadata":{},"type":"REPLY_START","session_id":"a7aada2bda9d98151fb054664772f043","reply_id":"99b695daaa2ef77874b9fd43362a30b5","name":"user","role":"user"}
+
+data: {"id":"c01192879722df0a1fc88dc0dec4d529","created_at":"2027-01-01T08:44:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"99b695daaa2ef77874b9fd43362a30b5","block_id":"72ab8bbf4ccbead63b1f54f41f6a9b16"}
+
+data: {"id":"9789d2ebca42f18e8de7b9a9a124fdc5","created_at":"2027-01-01T08:44:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"99b695daaa2ef77874b9fd43362a30b5","block_id":"72ab8bbf4ccbead63b1f54f41f6a9b16","delta":"写一首关于秋天的短诗。"}
+
+data: {"id":"fe94ca2931418cfb4f68efbf7fca4be6","created_at":"2027-01-01T08:44:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"99b695daaa2ef77874b9fd43362a30b5","block_id":"72ab8bbf4ccbead63b1f54f41f6a9b16","text":null}
+
+data: {"id":"4958399c96c342a7332236e4e4f929a4","created_at":"2027-01-01T08:44:02.000000","metadata":{},"type":"REPLY_END","session_id":"a7aada2bda9d98151fb054664772f043","reply_id":"99b695daaa2ef77874b9fd43362a30b5","finished_reason":"completed","error":null}
+
+data: {"id":"3fe72b19ff2b7e48d41b45cbc3b138f6","created_at":"2027-01-01T08:44:05.000000","metadata":{},"type":"REPLY_START","session_id":"a7aada2bda9d98151fb054664772f043","reply_id":"410c9a3851ec2f223a559bbcd175cb58","name":"MyAgent","role":"assistant"}
+
+data: {"id":"96d729eb6c2602490b0317707a67f548","created_at":"2027-01-01T08:44:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"410c9a3851ec2f223a559bbcd175cb58","model_name":"unknown"}
+
+data: {"id":"f264d2c152bbc959c37eeba8a44dba7b","created_at":"2027-01-01T08:44:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"410c9a3851ec2f223a559bbcd175cb58","block_id":"3cb87f722b87c76e75a010c8d1d0a1de"}
+
+data: {"id":"d288558ef7ddd4ef0b20fac4d25ff5b7","created_at":"2027-01-01T08:44:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"410c9a3851ec2f223a559bbcd175cb58","block_id":"3cb87f722b87c76e75a010c8d1d0a1de","delta":"秋风起，落叶黄，"}
+
+data: {"id":"01cdc91ca0ddeaee4e77879edab3d137","created_at":"2027-01-01T08:44:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"410c9a3851ec2f223a559bbcd175cb58","block_id":"3cb87f722b87c76e75a010c8d1d0a1de","text":null}
+
+data: {"id":"72bd8c1e80656dff0545497d1ff710be","created_at":"2027-01-01T08:44:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"410c9a3851ec2f223a559bbcd175cb58","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"f85bf52f9227a3e702cb9e5dbb68b339","created_at":"2027-01-01T08:44:06.500000","metadata":{},"type":"REPLY_END","session_id":"a7aada2bda9d98151fb054664772f043","reply_id":"410c9a3851ec2f223a559bbcd175cb58","finished_reason":"interrupted","error":null}
+

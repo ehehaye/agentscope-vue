@@ -1,0 +1,24 @@
+data: {"id":"df3d45c44de3c1f2b4d62fc9a53496af","created_at":"2027-01-01T08:46:02.000000","metadata":{},"type":"REPLY_START","session_id":"1d55d9e01bab991014b644c90883e19d","reply_id":"6a2301ec035d618352ca9505bee28a66","name":"user","role":"user"}
+
+data: {"id":"67ebe7b284872b68e65b50e8cbaa7c27","created_at":"2027-01-01T08:46:02.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"6a2301ec035d618352ca9505bee28a66","block_id":"fbef3cf3ed6bdbf716f316ac5387fdc0"}
+
+data: {"id":"3d725e4ed4e97159ac85ce7928f569f3","created_at":"2027-01-01T08:46:02.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"6a2301ec035d618352ca9505bee28a66","block_id":"fbef3cf3ed6bdbf716f316ac5387fdc0","delta":"帮我梳理这份需求并生成任务清单。"}
+
+data: {"id":"212a87d3f90260e01ab8e517f121f276","created_at":"2027-01-01T08:46:02.000000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"6a2301ec035d618352ca9505bee28a66","block_id":"fbef3cf3ed6bdbf716f316ac5387fdc0","text":null}
+
+data: {"id":"8b9953b65bc4da30cacdea804c71db77","created_at":"2027-01-01T08:46:02.000000","metadata":{},"type":"REPLY_END","session_id":"1d55d9e01bab991014b644c90883e19d","reply_id":"6a2301ec035d618352ca9505bee28a66","finished_reason":"completed","error":null}
+
+data: {"id":"dfc41f266755bd0b7852ddbc2c973d07","created_at":"2027-01-01T08:46:05.000000","metadata":{},"type":"REPLY_START","session_id":"1d55d9e01bab991014b644c90883e19d","reply_id":"6d3e545658a15eacc17ce6089f472bb3","name":"MyAgent","role":"assistant"}
+
+data: {"id":"b5cb95fe2e279e13c1eae5da05552dc2","created_at":"2027-01-01T08:46:05.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"6d3e545658a15eacc17ce6089f472bb3","model_name":"unknown"}
+
+data: {"id":"c08fc3632267537cac065f96383315b6","created_at":"2027-01-01T08:46:05.000000","metadata":{},"type":"TEXT_BLOCK_START","reply_id":"6d3e545658a15eacc17ce6089f472bb3","block_id":"d8a167f3f4eda3daa5b49b6aec9a0bea"}
+
+data: {"id":"59497ad198065e4797ada771426a7064","created_at":"2027-01-01T08:46:05.000000","metadata":{},"type":"TEXT_BLOCK_DELTA","reply_id":"6d3e545658a15eacc17ce6089f472bb3","block_id":"d8a167f3f4eda3daa5b49b6aec9a0bea","delta":"我已开始拆分需求并完成了前两步，但本轮迭代次数已耗尽，还没有生成最终清单。"}
+
+data: {"id":"e32f6ccafbcaacacfc4e342294b7f3db","created_at":"2027-01-01T08:46:06.500000","metadata":{},"type":"TEXT_BLOCK_END","reply_id":"6d3e545658a15eacc17ce6089f472bb3","block_id":"d8a167f3f4eda3daa5b49b6aec9a0bea","text":null}
+
+data: {"id":"2c25ba74c1aa6379c74a4bfaaed90b65","created_at":"2027-01-01T08:46:06.500000","metadata":{},"type":"MODEL_CALL_END","reply_id":"6d3e545658a15eacc17ce6089f472bb3","input_tokens":1280,"output_tokens":42,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"755717e0b5d6f3b854ed2eb9ca24cdf1","created_at":"2027-01-01T08:46:06.500000","metadata":{},"type":"REPLY_END","session_id":"1d55d9e01bab991014b644c90883e19d","reply_id":"6d3e545658a15eacc17ce6089f472bb3","finished_reason":"exceed_max_iters","error":null}
+

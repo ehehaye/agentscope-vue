@@ -1,0 +1,233 @@
+{
+  "title": "ASBlock · 数据块分支（图片/视频/音频/文件/兜底）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "请查看这些附件。",
+          "id": "782659b52123905b03b7d20270ef5839",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "4f1ec0e88f4a0292b181bcab6a4aaef3",
+          "source": {
+            "type": "url",
+            "url": "https://example.com/arch.png",
+            "media_type": "image/png"
+          },
+          "name": "架构图.png",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "82e61b2e14fa8ab4f0743936229acd29",
+          "source": {
+            "type": "base64",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+            "media_type": "image/png"
+          },
+          "name": "像素图.png",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "7310339618a774ff9e5c3dc02d4432d5",
+          "source": {
+            "type": "base64",
+            "data": "JVBERi0xLjQgbW9jaw==",
+            "media_type": "application/pdf"
+          },
+          "name": "说明文档.pdf",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "4b772fb8d54debf170a205413564398a",
+          "source": {
+            "type": "base64",
+            "data": "",
+            "media_type": "image/png"
+          },
+          "name": "空图.png",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "5173aa73f9766f0fb50a26e3deacfcf2",
+          "source": {
+            "type": "url",
+            "media_type": "image/png"
+          },
+          "name": "缺失链接.png",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "0d186180a2cd57b169880ff5a587fd38",
+          "source": {
+            "type": "base64",
+            "data": "AQID",
+            "media_type": "application/x-custom"
+          },
+          "name": "未知格式.bin",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "874d55228169ad521a4895d2a6d67631",
+          "source": {
+            "type": "base64",
+            "data": "3q0=",
+            "media_type": "octet-stream"
+          },
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        },
+        {
+          "type": "data",
+          "id": "d650552fc729f3754e423b154af973d3",
+          "source": {
+            "type": "file",
+            "media_type": "image/png"
+          },
+          "name": "异常来源.png",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "0a91b7027262eb7052e3f1807cd52279",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "data",
+          "id": "cbf557f22a70490ed731eea3abe1c023",
+          "source": {
+            "type": "base64",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+            "media_type": "image/png"
+          },
+          "name": "结果图.png",
+          "created_at": "2027-01-02T09:00:01.000000",
+          "finished_at": "2027-01-02T09:00:01.600000"
+        },
+        {
+          "type": "data",
+          "id": "93b819ed774c2046a7f4dacec3828791",
+          "source": {
+            "type": "base64",
+            "data": "bW9jay12aWRlbw==",
+            "media_type": "video/mp4"
+          },
+          "name": "演示.mp4",
+          "created_at": "2027-01-02T09:00:02.000000",
+          "finished_at": "2027-01-02T09:00:02.600000"
+        },
+        {
+          "type": "data",
+          "id": "3a0fb9b89d2f20a53ea4f7f4c0ff323c",
+          "source": {
+            "type": "base64",
+            "data": "bW9jay1hdWRpbw==",
+            "media_type": "audio/mpeg"
+          },
+          "name": "语音.mp3",
+          "created_at": "2027-01-02T09:00:03.000000",
+          "finished_at": "2027-01-02T09:00:03.600000"
+        },
+        {
+          "type": "data",
+          "id": "0808a1801edad7590da68887bdb73f02",
+          "source": {
+            "type": "base64",
+            "data": "YmVlcA==",
+            "media_type": "audio/wav"
+          },
+          "name": "提示音.wav",
+          "created_at": "2027-01-02T09:00:04.000000",
+          "finished_at": "2027-01-02T09:00:04.600000"
+        },
+        {
+          "type": "data",
+          "id": "408945598c9447b20e7e559d5db9f617",
+          "source": {
+            "type": "base64",
+            "data": "JVBERi0xLjQ=",
+            "media_type": "application/pdf"
+          },
+          "name": "报告.pdf",
+          "created_at": "2027-01-02T09:00:05.000000",
+          "finished_at": "2027-01-02T09:00:05.600000"
+        },
+        {
+          "type": "data",
+          "id": "9780076054803b63709c2d4f63b21558",
+          "source": {
+            "type": "base64",
+            "data": "eHg=",
+            "media_type": "application/x-custom"
+          },
+          "name": "未知格式.bin",
+          "created_at": "2027-01-02T09:00:06.000000",
+          "finished_at": "2027-01-02T09:00:06.600000"
+        },
+        {
+          "type": "data",
+          "id": "8ef361a48f182a44a91a07723327cc76",
+          "source": {
+            "type": "base64",
+            "data": "",
+            "media_type": "image/png"
+          },
+          "name": "空数据.png",
+          "created_at": "2027-01-02T09:00:07.000000",
+          "finished_at": "2027-01-02T09:00:07.600000"
+        },
+        {
+          "type": "data",
+          "id": "a645a1e16b0ac2044d2e73dd27b7ceab",
+          "source": {
+            "type": "base64",
+            "data": "eA==",
+            "media_type": "image/png"
+          },
+          "created_at": "2027-01-02T09:00:08.000000",
+          "finished_at": "2027-01-02T09:00:08.600000"
+        }
+      ],
+      "role": "assistant",
+      "id": "5d5001dbc0bd91d45386894ce37b426e",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:01.000000",
+      "usage": {
+        "input_tokens": 880,
+        "output_tokens": 72,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:00:09.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}

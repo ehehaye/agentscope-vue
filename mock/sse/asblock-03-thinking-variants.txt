@@ -1,0 +1,64 @@
+data: {"id":"914ea96627c37ccdb9bef6fd2c9bfa6f","created_at":"2027-01-02T11:00:01.000000","metadata":{},"type":"REPLY_START","session_id":"4f840703b4463a6d068d5c239cb421af","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","name":"MyAgent","role":"assistant"}
+
+data: {"id":"224cee6713e607a40e39b6331e838ea9","created_at":"2027-01-02T11:00:01.000000","metadata":{},"type":"MODEL_CALL_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","model_name":"mock"}
+
+data: {"id":"8463cae58110514ec2563e63ca4e58c6","created_at":"2027-01-02T11:00:01.100000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06"}
+
+data: {"id":"125f63cf7f9c405564598d421a8532ee","created_at":"2027-01-02T11:00:01.517","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06","delta":"## 分析思路\n\n先确认问题边界，再给出结论。\n\n- 第一步：梳"}
+
+data: {"id":"bfafd8226cd50e68a36aa5838994cdfc","created_at":"2027-01-02T11:00:01.933","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06","delta":"理已知条件与约束\n- 第二步：验证关键假设\n- 第三步：整理成可"}
+
+data: {"id":"ea2bb866b7c749188615288c7a725cdf","created_at":"2027-01-02T11:00:02.350","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06","delta":"执行的方案\n\n需要特别注意 **边界条件**，例如：\n\n```js"}
+
+data: {"id":"13da3f0a864f2a4354a17e8967413922","created_at":"2027-01-02T11:00:02.767","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06","delta":"\nconst ok = items.every((item) ="}
+
+data: {"id":"36e6dbe25c231598e7b374466544d588","created_at":"2027-01-02T11:00:03.183","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06","delta":"> item.valid);\n```\n\n最后回到 *结论* 本身。"}
+
+data: {"id":"4b723c5af58cd4ea151aa07f14f2bb78","created_at":"2027-01-02T11:00:03.600000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"bc2485e70f05f2a7739d85048f89ac06"}
+
+data: {"id":"60626e7b44f8e23c84862e5a157920c2","created_at":"2027-01-02T11:00:03.700000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"2503cd2f3eaf9af7568b27699acb175b"}
+
+data: {"id":"397c1ad5a45e100c436fdc320791f483","created_at":"2027-01-02T11:00:04.033","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"2503cd2f3eaf9af7568b27699acb175b","delta":"核对耗时边界：结束时间与起始时间"}
+
+data: {"id":"b0f0b05ca300de363b1055d5119e71b9","created_at":"2027-01-02T11:00:04.367","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"2503cd2f3eaf9af7568b27699acb175b","delta":"相差正好 1000ms。"}
+
+data: {"id":"92ad7f3e1298ed21c9c214b17bae8cdd","created_at":"2027-01-02T11:00:04.700000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"2503cd2f3eaf9af7568b27699acb175b"}
+
+data: {"id":"c1f66fec6378879a1df1395910506159","created_at":"2027-01-02T11:00:04.800000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"4aad81e5c69975ca81f9ff8b9b58627c"}
+
+data: {"id":"57386626f7bf7bc142e8b6d2076c4bfa","created_at":"2027-01-02T11:00:05.134","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"4aad81e5c69975ca81f9ff8b9b58627c","delta":"相差 1001ms，"}
+
+data: {"id":"f58b014a273502fa81ae2a4043c42774","created_at":"2027-01-02T11:00:05.467","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"4aad81e5c69975ca81f9ff8b9b58627c","delta":"超过阈值应显示为 1.00s。"}
+
+data: {"id":"c7fc5fc32402115fe33cd6c261c566d4","created_at":"2027-01-02T11:00:05.801000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"4aad81e5c69975ca81f9ff8b9b58627c"}
+
+data: {"id":"a95f3ae2975e348e4d1459a1cc40bcf4","created_at":"2027-01-02T11:00:05.900000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"b95f18c7a9715250214d6020d915bdc4"}
+
+data: {"id":"11d2899d2dce029bf08a68099b403471","created_at":"2027-01-02T11:00:06.150","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"b95f18c7a9715250214d6020d915bdc4","delta":"相差 500ms，未超过阈值，耗时应隐藏。"}
+
+data: {"id":"37b5990e31c67096b20643564227767f","created_at":"2027-01-02T11:00:06.400000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"b95f18c7a9715250214d6020d915bdc4"}
+
+data: {"id":"074831b3eeb2a738d50e3fc97ed74956","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"25849fee87fa5cdd49336228fabd9b4a"}
+
+data: {"id":"79846af790bd389167110d33ed545e75","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"25849fee87fa5cdd49336228fabd9b4a","delta":"该块缺少 created_at 字段，"}
+
+data: {"id":"45af33719385950df9a44ee6cfc39223","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"25849fee87fa5cdd49336228fabd9b4a","delta":"耗时无法计算，应隐藏且不报错。"}
+
+data: {"id":"2f30abaa5f1e2927607823751f79298a","created_at":"2027-01-02T11:00:06.500000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"25849fee87fa5cdd49336228fabd9b4a"}
+
+data: {"id":"2b0f5eabe85f6b797748a6f6b0d904f5","created_at":"2027-01-02T11:00:07.000000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"1189937a57ee2aa4767b0758492f109d"}
+
+data: {"id":"f050ae56f405b4cc78fad9bad0cc0683","created_at":"2027-01-02T11:00:08.200000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"1189937a57ee2aa4767b0758492f109d"}
+
+data: {"id":"9e290211d1407b9bc35facbad4908241","created_at":"2027-01-02T11:00:08.300000","metadata":{},"type":"THINKING_BLOCK_START","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"3ac2e8d8160a7700a4f9e16c60f8b97c"}
+
+data: {"id":"c755b7c48e253d3f91db8abbce19ab26","created_at":"2027-01-02T11:00:29.967","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"3ac2e8d8160a7700a4f9e16c60f8b97c","delta":"长耗时场景：65 秒，"}
+
+data: {"id":"8e5aeb6f15631d0663e9420fe39fea7f","created_at":"2027-01-02T11:00:51.633","metadata":{},"type":"THINKING_BLOCK_DELTA","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"3ac2e8d8160a7700a4f9e16c60f8b97c","delta":"格式化后应为 1m5s。"}
+
+data: {"id":"a37bade6da21577a689c99bc1636bf26","created_at":"2027-01-02T11:01:13.300000","metadata":{},"type":"THINKING_BLOCK_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","block_id":"3ac2e8d8160a7700a4f9e16c60f8b97c"}
+
+data: {"id":"e9c331216f80503d312788153f7cb434","created_at":"2027-01-02T11:01:13.800000","metadata":{},"type":"MODEL_CALL_END","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","input_tokens":180,"output_tokens":60,"cache_input_tokens":0,"cache_creation_input_tokens":0,"finished_reason":"completed"}
+
+data: {"id":"f6e51648e19c325e5636bf471a485be2","created_at":"2027-01-02T11:01:14.300000","metadata":{},"type":"REPLY_END","session_id":"4f840703b4463a6d068d5c239cb421af","reply_id":"68b4ada91e06113ebaae1354c7bb07f5","finished_reason":"completed","error":null}
+

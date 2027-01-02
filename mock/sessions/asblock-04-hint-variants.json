@@ -1,0 +1,182 @@
+{
+  "title": "ASBlock · 提示块分支（标签解析与内容形态）",
+  "messages": [
+    {
+      "name": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "请展示提示块的各种分支。",
+          "id": "de77b8505173cfc288d9b81b87cd2200",
+          "created_at": "2027-01-02T09:00:00.000000",
+          "finished_at": "2027-01-02T09:00:00.000000"
+        }
+      ],
+      "role": "user",
+      "id": "f66a5e0b6ec4d51477eb522183d5a09f",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:00.000000",
+      "usage": null,
+      "finished_at": "2027-01-02T09:00:00.000000",
+      "finished_reason": null,
+      "structured_output": null,
+      "error": null
+    },
+    {
+      "name": "MyAgent",
+      "content": [
+        {
+          "type": "hint",
+          "id": "d141fe7d7d1379262371dac7be4cea79",
+          "hint": "<system-reminder>第一行\n第二行 **不解析** <tag>保留</tag></system-reminder>",
+          "source": null,
+          "created_at": "2027-01-02T09:00:01.000000",
+          "finished_at": "2027-01-02T09:00:01.000000"
+        },
+        {
+          "type": "hint",
+          "id": "63ca135f6f4fc1c190c4277b4971a503",
+          "hint": "系统纯文本来源",
+          "source": "System",
+          "created_at": "2027-01-02T09:00:01.500000",
+          "finished_at": "2027-01-02T09:00:01.500000"
+        },
+        {
+          "type": "hint",
+          "id": "7ac247053147aa247a844f2fd43b1ece",
+          "hint": "运行时状态提醒",
+          "source": "{\"label\":\"System\",\"sublabel\":\"Runtime State\"}",
+          "created_at": "2027-01-02T09:00:02.000000",
+          "finished_at": "2027-01-02T09:00:02.000000"
+        },
+        {
+          "type": "hint",
+          "id": "ae9eaf130caf1f436fb952f1f84ca518",
+          "hint": "规划提醒",
+          "source": "{\"label\":\"Planner\"}",
+          "created_at": "2027-01-02T09:00:02.500000",
+          "finished_at": "2027-01-02T09:00:02.500000"
+        },
+        {
+          "type": "hint",
+          "id": "e9f72a86a0817b1f05070fa2b9dee4f8",
+          "hint": "只有子标签",
+          "source": "{\"sublabel\":\"Only Sub\"}",
+          "created_at": "2027-01-02T09:00:03.000000",
+          "finished_at": "2027-01-02T09:00:03.000000"
+        },
+        {
+          "type": "hint",
+          "id": "c744466e4351334c73620a7edbb52c42",
+          "hint": "非法 JSON 来源",
+          "source": "{invalid json",
+          "created_at": "2027-01-02T09:00:03.500000",
+          "finished_at": "2027-01-02T09:00:03.500000"
+        },
+        {
+          "type": "hint",
+          "id": "068cd82dd7de730c3405deef3fb469d7",
+          "hint": "JSON null 来源",
+          "source": "\"null\"",
+          "created_at": "2027-01-02T09:00:04.000000",
+          "finished_at": "2027-01-02T09:00:04.000000"
+        },
+        {
+          "type": "hint",
+          "id": "c316bf8e8cffa2978ddf2264458d112b",
+          "hint": "空 label",
+          "source": "{\"label\":\"\",\"sublabel\":\"Sub\"}",
+          "created_at": "2027-01-02T09:00:04.500000",
+          "finished_at": "2027-01-02T09:00:04.500000"
+        },
+        {
+          "type": "hint",
+          "id": "47c6a2da48b9023b539547e43065f9e2",
+          "hint": "空 sublabel",
+          "source": "{\"label\":\"Reviewer\",\"sublabel\":\"\"}",
+          "created_at": "2027-01-02T09:00:05.000000",
+          "finished_at": "2027-01-02T09:00:05.000000"
+        },
+        {
+          "type": "hint",
+          "id": "87c933b65095ff2bda897834d335d03c",
+          "hint": "# 标题\n\n- 列表项\n\n```js\nconst x = 1\n```",
+          "source": "{\"label\":\"Markdown\"}",
+          "created_at": "2027-01-02T09:00:05.500000",
+          "finished_at": "2027-01-02T09:00:05.500000"
+        },
+        {
+          "type": "hint",
+          "id": "f04b03f3b810b981971dc515ef956ed8",
+          "hint": [
+            {
+              "type": "text",
+              "id": "d6bfd7f37c2c82eed444e0c860254099",
+              "text": "数组项一：第一行\n第二行 **不解析**",
+              "created_at": "2027-01-02T09:00:06.000000"
+            },
+            {
+              "type": "text",
+              "id": "45f707e75e3845abfe4c6fb39d3948e2",
+              "text": "数组项二：末尾",
+              "created_at": "2027-01-02T09:00:06.000000"
+            }
+          ],
+          "source": "{\"label\":\"List\"}",
+          "created_at": "2027-01-02T09:00:06.000000",
+          "finished_at": "2027-01-02T09:00:06.000000"
+        },
+        {
+          "type": "hint",
+          "id": "5dc2b7368ec87cc0b7bde723703de1e0",
+          "hint": [
+            {
+              "type": "data",
+              "id": "9fcc82ad624b7b24f248f1f801d91248",
+              "source": {
+                "type": "url",
+                "url": "https://example.com/hint-image.png",
+                "media_type": "image/png"
+              },
+              "name": "提示图片.png",
+              "created_at": "2027-01-02T09:00:06.500000",
+              "finished_at": "2027-01-02T09:00:06.500000"
+            }
+          ],
+          "source": "{\"label\":\"Attachment\"}",
+          "created_at": "2027-01-02T09:00:06.500000",
+          "finished_at": "2027-01-02T09:00:06.500000"
+        },
+        {
+          "type": "hint",
+          "id": "9c5211fe61fa664010815341c4907cdb",
+          "hint": [],
+          "source": "{\"label\":\"Empty\"}",
+          "created_at": "2027-01-02T09:00:07.000000",
+          "finished_at": "2027-01-02T09:00:07.000000"
+        },
+        {
+          "type": "hint",
+          "id": "ce38725a6141cc21a5ca4e4a1cbe2c3f",
+          "hint": null,
+          "created_at": "2027-01-02T09:00:07.500000",
+          "finished_at": "2027-01-02T09:00:07.500000"
+        }
+      ],
+      "role": "assistant",
+      "id": "d28747f0dbf3a45e6fb2a7f3dd776f2d",
+      "metadata": {},
+      "created_at": "2027-01-02T09:00:01.000000",
+      "usage": {
+        "input_tokens": 640,
+        "output_tokens": 48,
+        "cache_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "finished_at": "2027-01-02T09:00:08.000000",
+      "finished_reason": "completed",
+      "structured_output": null,
+      "error": null
+    }
+  ]
+}
