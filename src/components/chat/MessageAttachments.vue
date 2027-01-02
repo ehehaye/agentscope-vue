@@ -40,7 +40,7 @@ const FILES_PER_ROW = 2;
 
 /**
  * 消息附件区：图片与文件拆成两组渲染（图片卡高、文件卡矮，混排会让行高参差）。
- * 用户消息放在气泡内底部（对齐 ChatGPT / Claude），助手消息放在正文下方。
+ * 用户消息放在气泡内底部，助手消息放在正文下方。
  */
 export default defineComponent({
   name: 'MessageAttachments',

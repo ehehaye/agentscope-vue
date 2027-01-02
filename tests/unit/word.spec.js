@@ -38,6 +38,13 @@ jest.mock('docx', () => {
   };
 });
 
+jest.mock('docx/embedded-files', () => ({
+  EmbeddedFileRun: function EmbeddedFileRun(props = {}) {
+    this.kind = 'EmbeddedFileRun';
+    this.props = props;
+  },
+}));
+
 jest.mock('@/components/md/render', () => ({
   renderMarkdownToHtml: jest.fn((markdown) => markdown),
 }));
@@ -48,6 +55,7 @@ jest.mock('@/components/echarts/image', () => ({
 }));
 
 jest.mock('@/utils/file', () => ({
+  ...jest.requireActual('@/utils/file'),
   triggerDownload: jest.fn(),
 }));
 
@@ -63,6 +71,10 @@ async function blocksOf(html) {
 
 const kinds = (blocks) => blocks.map((b) => b.kind);
 const textOf = (run) => run.props.text;
+
+// 100×50 真实 PNG（RGBA，纯红），用于校验附件图片按原始宽高比缩放（600 → 300）
+const PNG_100x50 =
+  'iVBORw0KGgoAAAANSUhEUgAAAGQAAAAyCAYAAACqNX6+AAAAjElEQVR4nO3RoQ0AMBDEsNt/6e8YDTAwj5TddnTsdwCGpBkSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITGGxBgSY0iMITEPecHrKycKIXIAAAAASUVORK5CYII=';
 
 describe('word.js 块级映射', () => {
   it('标题/段落/列表/代码块/表格按文档顺序产出', async () => {
@@ -371,5 +383,86 @@ describe('word.js 嵌套结构转换', () => {
 
     expect(kinds(blocks)).toEqual(['Paragraph']);
     expect(textOf(blocks[0].props.children[0])).toBe('递归');
+  });
+});
+
+describe('word.js data 附件图片内嵌', () => {
+  it('图片附件内嵌时不显式指定 type，交给 docx 按字节签名推断', async () => {
+    const builder = await createDocxBuilder();
+    const blocks = await builder.attachmentBlocks({
+      type: 'data',
+      name: 'photo.jpg',
+      source: { type: 'base64', data: 'AQID', media_type: 'image/jpeg' },
+    });
+
+    expect(blocks).toHaveLength(1);
+    const imageRun = blocks[0].props.children[0];
+    expect(imageRun.kind).toBe('ImageRun');
+    expect('type' in imageRun.props).toBe(false);
+  });
+
+  it('图片附件按真实宽高比计算高度，不固定 600×400', async () => {
+    const builder = await createDocxBuilder();
+    const blocks = await builder.attachmentBlocks({
+      type: 'data',
+      name: 'photo.png',
+      source: { type: 'base64', data: PNG_100x50, media_type: 'image/png' },
+    });
+
+    const imageRun = blocks[0].props.children[0];
+    expect(imageRun.props.transformation).toEqual({ width: 600, height: 300 });
+  });
+});
+
+describe('word.js data 附件 OLE 嵌入', () => {
+  it('非图片 base64 附件以 EmbeddedFileRun 嵌入为可打开的文件', async () => {
+    const builder = await createDocxBuilder();
+    const blocks = await builder.attachmentBlocks({
+      type: 'data',
+      name: '说明文档.pdf',
+      source: { type: 'base64', data: 'JVBERi0=', media_type: 'application/pdf' },
+    });
+
+    expect(blocks).toHaveLength(1);
+    const run = blocks[0].props.children[0];
+    expect(run.kind).toBe('EmbeddedFileRun');
+    expect(run.props.fileName).toBe('说明文档.pdf');
+    expect(run.props.data).toBe('data:application/pdf;base64,JVBERi0=');
+    expect(run.props.preview.type).toBe('png');
+    expect(run.props.preview.data).toMatch(/^data:image\/png;base64,/);
+    // 单测环境无 canvas，回退静态图标；真实浏览器会按文件名现场绘制预览图
+    expect(run.props.transformation).toEqual({ width: 96, height: 96 });
+    expect(run.props.displayAsIcon).toBe(true);
+  });
+
+  it('URL 附件先拉取再嵌入，文件名缺失时按媒体类型补扩展名', async () => {
+    const builder = await createDocxBuilder();
+    const fetchAttachment = jest.fn().mockResolvedValue('data:application/pdf;base64,JVBERi0=');
+    const blocks = await builder.attachmentBlocks(
+      {
+        type: 'data',
+        name: '链接文档',
+        source: { type: 'url', url: '/mock/data/doc.pdf', media_type: 'application/pdf' },
+      },
+      fetchAttachment,
+    );
+
+    const run = blocks[0].props.children[0];
+    expect(run.kind).toBe('EmbeddedFileRun');
+    expect(fetchAttachment).toHaveBeenCalledWith('/mock/data/doc.pdf');
+    expect(run.props.fileName).toBe('链接文档.pdf');
+  });
+
+  it('无有效数据时回退为占位行', async () => {
+    const builder = await createDocxBuilder();
+    const blocks = await builder.attachmentBlocks({
+      type: 'data',
+      name: '空.pdf',
+      source: { type: 'base64', data: '', media_type: 'application/pdf' },
+    });
+
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].props.children[0].kind).toBe('TextRun');
+    expect(blocks[0].props.children[0].props.text).toContain('📎');
   });
 });

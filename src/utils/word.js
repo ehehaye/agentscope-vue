@@ -4,9 +4,8 @@ import { renderMarkdownToHtml } from '@/components/md/render';
 import { extractCode, getText } from '@/utils/ast';
 import { renderEchartsDataUrl } from '@/components/echarts/image';
 import { fitPixelLayouts, resolveChartHeight } from '@/components/echarts/layout';
-import { triggerDownload } from '@/utils/file';
+import { triggerDownload, mediaTypeToExtension, formatBytes } from '@/utils/file';
 import { format } from 'date-fns';
-
 /**
  * Markdown → .docx 导出。
  *
@@ -23,6 +22,142 @@ import { format } from 'date-fns';
 const MONO_FONT = 'Courier New';
 const CODE_FILL = 'F6F8FA';
 const ORDERED_LIST_REFERENCE = 'md-ordered-list';
+
+// 无 canvas 环境（单测 jsdom）或绘制失败时的静态兜底预览图（96×96 文档图标）
+const FILE_PREVIEW_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABAElEQVR42u3Z0QmAIBQFUPdfLOivFaKfprAVUtSnci60wD3F41JKIiIiItIgeePcz5u3ATjOK/SpKX8rgNXefAATlA8guHwAweUDCC4fQHD5AILLBxBcviHWaYj9LR9AB4CS8gE0BigtH0DDp6Z8R3jwwQUwWfkAgssHMEEAAAAAAAAAQ2zwT3kAAAAAAOAIAwAAAAAAAAAAAAAAwBADAAAAAACOMAAAAAAAAAAAAAAAAAwxAAAAAADgCAMAAAAAAAAAAAAAAMAQAwAAAAAAjjAAAAAAAAAAAAAAAIaYIQYAAAAAjrAjDAAAAAAAAAAAAACAIWaI+QJWAxARERFZIh/UMxRMzr5EMgAAAABJRU5ErkJggg==';
+
+// OLE 预览图里类型色块的配色，与 DataBlockView 的 FILE_TYPE_META（Tailwind 500 色阶）保持一致
+const PREVIEW_COLORS = {
+  pdf: '#EF4444',
+  doc: '#3B82F6',
+  docx: '#3B82F6',
+  xls: '#10B981',
+  xlsx: '#10B981',
+  csv: '#10B981',
+  ppt: '#F97316',
+  pptx: '#F97316',
+  zip: '#F59E0B',
+  rar: '#F59E0B',
+  '7z': '#F59E0B',
+  gz: '#F59E0B',
+  mp3: '#D946EF',
+  wav: '#D946EF',
+  m4a: '#D946EF',
+  mp4: '#8B5CF6',
+  mov: '#8B5CF6',
+  txt: '#9CA3AF',
+  md: '#9CA3AF',
+  default: '#9CA3AF',
+};
+const PREVIEW_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+
+function roundRectPath(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
+function truncateCanvasText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let out = text;
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) out = out.slice(0, -1);
+  return `${out}…`;
+}
+
+function dataUrlByteLength(data) {
+  if (typeof data !== 'string') return 0;
+  const comma = data.indexOf(',');
+  const base64 = (comma >= 0 ? data.slice(comma + 1) : data).replace(/\s/g, '');
+  if (!base64) return 0;
+  return Math.floor((base64.replace(/=+$/, '').length * 3) / 4);
+}
+
+/**
+ * 给 OLE 嵌入的附件现场画一张预览图：类型色块（扩展名）+ 文件名 + 「类型 · 大小」。
+ * Word 显示的就是 v:imagedata 引用的这张缓存图（DrawAspect=Icon 不会自动生成文件名标签），
+ * 所有附件共用一张通用图标会让导出结果全长一个样、分不清哪个是哪个。
+ * jsdom（单测）没有 canvas 实现，返回 null 由调用方退回静态图标。
+ */
+function renderAttachmentPreviewPng({ fileName, ext, sizeText }) {
+  if (process.env.NODE_ENV === 'test' || typeof document === 'undefined') return null;
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const SCALE = 3;
+    const HEIGHT = 48;
+    const PAD = 8;
+    const ICON = 32;
+    const GAP = 8;
+    const MIN_WIDTH = 168;
+    const MAX_WIDTH = 248;
+    const nameFont = `500 13px ${PREVIEW_FONT}`;
+    const metaFont = `400 11px ${PREVIEW_FONT}`;
+    const label = (ext || 'bin').toUpperCase();
+    const meta = [label, sizeText].filter(Boolean).join(' · ');
+    const maxTextWidth = MAX_WIDTH - PAD * 2 - ICON - GAP;
+
+    ctx.font = nameFont;
+    const name = truncateCanvasText(ctx, fileName, maxTextWidth);
+    const nameWidth = ctx.measureText(name).width;
+    ctx.font = metaFont;
+    const metaText = truncateCanvasText(ctx, meta, maxTextWidth);
+    const metaWidth = ctx.measureText(metaText).width;
+    const width = Math.min(
+      MAX_WIDTH,
+      Math.max(MIN_WIDTH, Math.ceil(PAD * 2 + ICON + GAP + Math.max(nameWidth, metaWidth))),
+    );
+
+    canvas.width = width * SCALE;
+    canvas.height = HEIGHT * SCALE;
+    ctx.scale(SCALE, SCALE);
+    ctx.clearRect(0, 0, width, HEIGHT);
+
+    // 卡片底：浅灰圆角块 + 细描边，白纸页面上也能看清边界
+    roundRectPath(ctx, 0.5, 0.5, width - 1, HEIGHT - 1, 8);
+    ctx.fillStyle = '#F3F4F6';
+    ctx.fill();
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 类型色块 + 扩展名
+    const iconY = (HEIGHT - ICON) / 2;
+    roundRectPath(ctx, PAD, iconY, ICON, ICON, 7);
+    ctx.fillStyle = PREVIEW_COLORS[(ext || '').toLowerCase()] || PREVIEW_COLORS.default;
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${label.length > 3 ? 8 : 9}px ${PREVIEW_FONT}`;
+    ctx.fillText(label.slice(0, 4), PAD + ICON / 2, iconY + ICON / 2 + 0.5);
+
+    // 文件名 + 次要信息
+    const textX = PAD + ICON + GAP;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = nameFont;
+    ctx.fillStyle = '#111827';
+    ctx.fillText(name, textX, 8);
+    if (metaText) {
+      ctx.font = metaFont;
+      ctx.fillStyle = '#6B7280';
+      ctx.fillText(metaText, textX, 27);
+    }
+
+    return { data: canvas.toDataURL('image/png'), width, height: HEIGHT };
+  } catch (e) {
+    console.error('[word] 附件预览图绘制失败，回退静态图标', e);
+    return null;
+  }
+}
 
 // list item 内出现这些标签时按块级处理，其余视为行内内容
 const BLOCK_TAGS = new Set([
@@ -44,13 +179,64 @@ const BLOCK_TAGS = new Set([
 
 const QUOTE_BORDER_COLOR = '409EFF';
 
+function readU16BE(u8, o) {
+  return (u8[o] << 8) | u8[o + 1];
+}
+function readU32BE(u8, o) {
+  return ((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0;
+}
+function readU16LE(u8, o) {
+  return u8[o] | (u8[o + 1] << 8);
+}
+function readI32LE(u8, o) {
+  return u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24);
+}
+
+/**
+ * 从 base64 图片的字节头解析宽高（PNG/GIF/BMP/JPEG），不依赖 DOM，node/browser 通用。
+ * 供 Word 图片按原始比例缩放，避免固定 600×400 拉伸非 3:2 图片。
+ * @param {string} base64 纯 base64（不含 data: 前缀）。
+ * @returns {{width: number, height: number}|null} 解析失败返回 null。
+ */
+function imageSizeFromBase64(base64) {
+  try {
+    const bytes = atob(base64.replace(/\s/g, ''));
+    const u8 = Uint8Array.from(bytes, (c) => c.charCodeAt(0));
+    // PNG：IHDR 宽高为 32 位大端
+    if (u8.length > 24 && u8[0] === 0x89 && u8[1] === 0x50)
+      return { width: readU32BE(u8, 16), height: readU32BE(u8, 20) };
+    // GIF：逻辑屏幕宽高为 16 位小端
+    if (u8.length > 10 && u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46)
+      return { width: readU16LE(u8, 6), height: readU16LE(u8, 8) };
+    // BMP：DIB 头宽高为 32 位小端，高度可能为负（自顶向下）
+    if (u8.length > 26 && u8[0] === 0x42 && u8[1] === 0x4d)
+      return { width: readI32LE(u8, 18), height: Math.abs(readI32LE(u8, 22)) };
+    // JPEG：扫描 SOF0-SOF15 段（跳过 DHT/DAC/RST）
+    let i = 2;
+    while (i + 9 < u8.length) {
+      if (u8[i] !== 0xff) {
+        i += 1;
+        continue;
+      }
+      const marker = u8[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { height: readU16BE(u8, i + 5), width: readU16BE(u8, i + 7) };
+      }
+      i += 2 + readU16BE(u8, i + 2);
+    }
+  } catch (e) {
+    /* 解码失败按未知尺寸处理 */
+  }
+  return null;
+}
+
 function normalizeBlocks(value) {
   if (value == null) return [];
   return Array.isArray(value) ? value.flat() : [value];
 }
 
 // docx 由调用方动态 import 后传入，转换器内部不持有模块级状态，便于按需加载
-function createConverter(docx) {
+function createConverter(docx, EmbeddedFileRun) {
   const {
     AlignmentType,
     BorderStyle,
@@ -193,9 +379,10 @@ function createConverter(docx) {
     return new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } });
   }
 
-  function imageParagraph(data, { width = 600, height = 400, type = 'png' } = {}) {
+  function imageParagraph(data, { width = 600, height = 400, type } = {}) {
+    // type 缺省时交给 docx 按字节签名推断（PNG/JPEG/GIF/BMP），避免 JPEG 等被误写为 .png 部件
     return new Paragraph({
-      children: [new ImageRun({ type, data, transformation: { width, height } })],
+      children: [new ImageRun({ ...(type ? { type } : {}), data, transformation: { width, height } })],
     });
   }
 
@@ -218,6 +405,90 @@ function createConverter(docx) {
         width: displayWidth,
         height: Math.round((displayWidth * renderHeight) / renderWidth),
       });
+    },
+    /**
+     * 把 data 附件块渲染成 Word 元素：
+     * - 图片（image/*）：base64 解码 / URL 拉取为字节后内嵌正文；
+     * - 其余类型（pdf/audio/video/未知）：输出「📎 文件名（类型）」占位行。
+     * 返回 Word 块数组（可能为空，调用方自行 fallback）。
+     */
+    async attachment(block, { fetchAttachment } = {}) {
+      const src = block && block.source;
+      if (!src) return [];
+
+      const name = String(block.name || '').trim() || '附件';
+      const mediaType = (typeof src.media_type === 'string' && src.media_type) || '';
+      const isImage = mediaType.startsWith('image/');
+
+      // 图片：优先内嵌正文
+      if (isImage) {
+        try {
+          let dataUrl = '';
+          if (src.type === 'base64' && src.data) {
+            dataUrl = `data:${mediaType};base64,${src.data}`;
+          } else if (src.type === 'url' && src.url && typeof fetchAttachment === 'function') {
+            dataUrl = await fetchAttachment(src.url);
+          }
+          if (dataUrl) {
+            const size = imageSizeFromBase64(dataUrl.replace(/^data:[^,]*,/, ''));
+            const displayWidth = 600;
+            const displayHeight = size ? Math.round((600 * size.height) / size.width) : 400;
+            return [imageParagraph(dataUrl, { width: displayWidth, height: displayHeight })];
+          }
+        } catch (e) {
+          // 图片拉取/解码失败时回退到占位行
+          console.error('[word] 附件图片内嵌失败，回退占位', e);
+        }
+      }
+
+      // 非图片：优先 OLE 嵌入（正文里显示文件预览图，双击打开原文件），失败或无数据回退占位行
+      try {
+        let data = '';
+        if (src.type === 'base64' && src.data) {
+          data = `data:${mediaType};base64,${src.data}`;
+        } else if (src.type === 'url' && src.url && typeof fetchAttachment === 'function') {
+          data = await fetchAttachment(src.url);
+        }
+        if (data) {
+          const ext = mediaType ? mediaTypeToExtension(mediaType) : '';
+          const fileName = /\.[A-Za-z0-9]{1,8}$/.test(name) ? name : ext ? `${name}.${ext}` : name;
+          const preview = renderAttachmentPreviewPng({
+            fileName,
+            ext: ext || 'bin',
+            sizeText: formatBytes(dataUrlByteLength(data)),
+          });
+          return [
+            new Paragraph({
+              spacing: { before: 80, after: 80 },
+              children: [
+                new EmbeddedFileRun({
+                  fileName,
+                  data,
+                  preview: { type: 'png', data: preview ? preview.data : FILE_PREVIEW_PNG },
+                  transformation: preview
+                    ? { width: preview.width, height: preview.height }
+                    : { width: 96, height: 96 },
+                  // 统一按「图标 + 文件名」展示（Office 文件默认会按 Content 试图渲染内嵌内容，与预览图风格不一致）
+                  displayAsIcon: true,
+                  altText: name,
+                }),
+              ],
+            }),
+          ];
+        }
+      } catch (e) {
+        console.error('[word] 附件 OLE 嵌入失败，回退占位', e);
+      }
+
+      // OLE 嵌入失败或无数据：占位行
+      const ext = mediaType ? mediaTypeToExtension(mediaType).toUpperCase() : '';
+      const label = ext ? `${name}（${ext}）` : name;
+      return [
+        new Paragraph({
+          spacing: { before: 80, after: 80 },
+          children: [new TextRun({ text: `📎 ${label}`, italics: true, color: '606266', size: 20 })],
+        }),
+      ];
     },
   };
 
@@ -330,7 +601,7 @@ function createConverter(docx) {
     return results.flat();
   }
 
-  return { blocks, orderedListDefinition };
+  return { blocks, attachment: api.attachment, orderedListDefinition };
 }
 
 const defaultDocxName = () => `export-${format(new Date(), 'yyyyMMddHHmmss')}.docx`;
@@ -342,10 +613,17 @@ const defaultDocxName = () => `export-${format(new Date(), 'yyyyMMddHHmmss')}.do
 export async function createDocxBuilder() {
   // docx 依赖在导出时按需加载，避免进入首屏包
   const docx = await import('docx');
-  const converter = createConverter(docx);
+  const { EmbeddedFileRun } = await import('docx/embedded-files');
+  const converter = createConverter(docx, EmbeddedFileRun);
   return {
     docx,
     markdownBlocks: (markdown) => converter.blocks(parseDocument(renderMarkdownToHtml(markdown)).children),
+    /**
+     * 把 data 附件块渲染成 Word 元素（图片内嵌、其余占位行）。
+     * @param {object} block DataBlock
+     * @param {(url: string) => Promise<string>} [fetchAttachment] 拉取 URL 附件为 data URL（图片内嵌用）
+     */
+    attachmentBlocks: (block, fetchAttachment) => converter.attachment(block, { fetchAttachment }),
     async save(children, filename) {
       // 空文档补一个空段落，避免生成 Word 打不开的 section
       const doc = new docx.Document({

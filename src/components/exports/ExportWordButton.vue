@@ -19,6 +19,8 @@
 import { defineComponent, computed, ref } from '@/composables/vue';
 import { createDocxBuilder } from '@/utils/word';
 import { buildExportSections } from '@/utils/export';
+import { getUserId } from '@/api/client';
+import { resolveAttachmentUrl } from '@/utils/file';
 import { toast } from '@/lib/toast';
 import Icon from '@/components/ui/Icon';
 
@@ -38,11 +40,27 @@ function plainBlocks(docx, text) {
   return [new docx.Paragraph({ children: runs, spacing: { after: 120 } })];
 }
 
+/** 把 URL 附件拉取为 data URL（带鉴权头，相对地址归一化），图片内嵌正文用。 */
+async function fetchAttachmentAsDataUrl(url) {
+  if (!url) return '';
+  const resolved = resolveAttachmentUrl(url);
+  if (/^data:/i.test(resolved)) return resolved;
+  const res = await fetch(resolved, { headers: { 'X-User-ID': getUserId() } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
  * 把导出段落渲染成 Word 元素。
  * content 为空的段落只输出标签，用于「会话」这类分隔行。
  * @param {object} builder createDocxBuilder 的返回值
- * @param {{label: string, content: string, format: 'text'|'markdown'}[]} sections
+ * @param {{label: string, content: string, format: 'text'|'markdown', attachments: object[]}[]} sections
  * @returns {Promise<object[]>} docx 元素列表
  */
 async function renderSections(builder, sections) {
@@ -50,10 +68,16 @@ async function renderSections(builder, sections) {
   const children = [];
   for (const section of sections) {
     children.push(sectionLabel(docx, section.label));
-    if (!section.content) continue;
-    const blocks =
-      section.format === 'text' ? plainBlocks(docx, section.content) : await builder.markdownBlocks(section.content);
-    children.push(...blocks);
+    if (section.content) {
+      const blocks =
+        section.format === 'text' ? plainBlocks(docx, section.content) : await builder.markdownBlocks(section.content);
+      children.push(...blocks);
+    }
+    // data 附件跟随原消息角色：图片内嵌正文，其余输出附件占位行
+    for (const attachment of section.attachments || []) {
+      const blocks = await builder.attachmentBlocks(attachment, fetchAttachmentAsDataUrl);
+      children.push(...blocks);
+    }
   }
   return children;
 }

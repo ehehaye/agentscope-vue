@@ -1,4 +1,4 @@
-import { messageText, buildExportSections } from '@/utils/export';
+import { messageText, buildExportSections, extractAttachments } from '@/utils/export';
 
 describe('messageText', () => {
   it('字符串 content 直接作为纯文本', () => {
@@ -33,14 +33,38 @@ describe('messageText', () => {
   });
 });
 
+describe('extractAttachments', () => {
+  it('提取 data 块，忽略其余类型', () => {
+    const dataBlock = {
+      type: 'data',
+      id: 'd1',
+      name: 'a.png',
+      source: { type: 'url', url: 'x', media_type: 'image/png' },
+    };
+    const content = [
+      { type: 'text', text: '看这张图' },
+      dataBlock,
+      { type: 'thinking', thinking: 'x' },
+      { type: 'tool_call', name: 'bash' },
+    ];
+    expect(extractAttachments(content)).toEqual([dataBlock]);
+  });
+
+  it('字符串/非数组 content 返回空数组', () => {
+    expect(extractAttachments('纯字符串')).toEqual([]);
+    expect(extractAttachments(undefined)).toEqual([]);
+    expect(extractAttachments(null)).toEqual([]);
+  });
+});
+
 describe('buildExportSections', () => {
   const textMsg = (role, text, extra = {}) => ({ role, content: [{ type: 'text', text }], ...extra });
 
   it('用户按纯文本、助手按 Markdown 导出', () => {
     const sections = buildExportSections([textMsg('user', '你好'), textMsg('assistant', '**好的**')]);
     expect(sections).toEqual([
-      { label: '用户', content: '你好', format: 'text' },
-      { label: '助手', content: '**好的**', format: 'markdown' },
+      { label: '用户', content: '你好', format: 'text', attachments: [] },
+      { label: '助手', content: '**好的**', format: 'markdown', attachments: [] },
     ]);
   });
 
@@ -63,12 +87,12 @@ describe('buildExportSections', () => {
       { role: 'user', content: [{ type: 'thinking', thinking: 'x' }] },
       textMsg('assistant', '只有这条进文档'),
     ]);
-    expect(sections).toEqual([{ label: '助手', content: '只有这条进文档', format: 'markdown' }]);
+    expect(sections).toEqual([{ label: '助手', content: '只有这条进文档', format: 'markdown', attachments: [] }]);
   });
 
   it('兼容字符串形态的 content（曾在此处崩溃）', () => {
     expect(buildExportSections([{ role: 'user', content: '纯字符串' }])).toEqual([
-      { label: '用户', content: '纯字符串', format: 'text' },
+      { label: '用户', content: '纯字符串', format: 'text', attachments: [] },
     ]);
   });
 
@@ -78,6 +102,40 @@ describe('buildExportSections', () => {
       { role: undefined, content: '无角色' },
     ]);
     expect(sections.map((s) => s.label)).toEqual(['系统', '助手']);
+  });
+
+  it('data 附件跟随原消息角色，不因无文本被丢弃', () => {
+    const dataBlock = {
+      type: 'data',
+      id: 'd1',
+      name: 'a.png',
+      source: { type: 'url', url: 'x', media_type: 'image/png' },
+    };
+    const sections = buildExportSections([{ role: 'user', content: [dataBlock] }, textMsg('assistant', '请看附件')]);
+    expect(sections).toEqual([
+      { label: '用户', content: '', format: 'text', attachments: [dataBlock] },
+      { label: '助手', content: '请看附件', format: 'markdown', attachments: [] },
+    ]);
+  });
+
+  it('连续同角色时附件合并到同一 section', () => {
+    const d1 = {
+      type: 'data',
+      id: 'd1',
+      name: 'a.png',
+      source: { type: 'base64', data: 'AQID', media_type: 'image/png' },
+    };
+    const d2 = {
+      type: 'data',
+      id: 'd2',
+      name: 'b.pdf',
+      source: { type: 'url', url: 'y', media_type: 'application/pdf' },
+    };
+    const sections = buildExportSections([
+      { role: 'user', content: [d1] },
+      { role: 'user', content: [{ type: 'text', text: '补充' }, d2] },
+    ]);
+    expect(sections).toEqual([{ label: '用户', content: '补充', format: 'text', attachments: [d1, d2] }]);
   });
 
   it('空入参返回空数组', () => {
