@@ -49,6 +49,7 @@
 <script>
 import { defineComponent, ref, computed, watch, nextTick } from '@/composables/vue';
 import Icon from '@/components/ui/Icon';
+import { resolveAttachmentUrl } from '@/utils/file';
 import { useAudioBlock } from '@/composables/useAudioCenter.js';
 
 export default defineComponent({
@@ -66,7 +67,7 @@ export default defineComponent({
       if (isStreaming.value) return null;
       if (url.value) return url.value;
       const s = props.block.source;
-      if (s.type === 'url') return s.url;
+      if (s.type === 'url') return resolveAttachmentUrl(s.url);
       if (s.type === 'base64' && s.data) return `data:${s.media_type};base64,${s.data}`;
       return null;
     });

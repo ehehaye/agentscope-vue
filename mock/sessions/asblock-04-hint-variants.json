@@ -135,7 +135,7 @@
               "id": "9fcc82ad624b7b24f248f1f801d91248",
               "source": {
                 "type": "url",
-                "url": "https://example.com/hint-image.png",
+                "url": "/mock/data/hint-image.png",
                 "media_type": "image/png"
               },
               "name": "提示图片.png",

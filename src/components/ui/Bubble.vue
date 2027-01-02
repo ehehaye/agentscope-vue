@@ -1,5 +1,5 @@
 <script>
-const BASE = 'tw-rounded-2xl tw-px-4 tw-py-2.5 tw-text-sm';
+const BASE = 'tw-rounded-2xl tw-px-4 tw-py-2.5 tw-text-sm tw-max-w-full';
 const VARIANTS = {
   muted: 'tw-bg-muted tw-text-foreground',
   ghost: 'tw-bg-card tw-text-foreground tw-shadow-sm',

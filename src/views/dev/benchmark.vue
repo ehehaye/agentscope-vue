@@ -43,6 +43,7 @@
               class="tw-w-full"
               placeholder="选择 SSE 抓包文件"
               :disabled="running"
+              filterable
             >
               <el-option
                 v-for="file in sseFiles"
@@ -75,6 +76,7 @@
               class="tw-w-full"
               placeholder="选择会话样例"
               :disabled="running || sessionLoading"
+              filterable
             >
               <el-option
                 v-for="session in sessionList"

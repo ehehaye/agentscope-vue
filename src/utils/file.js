@@ -1,3 +1,9 @@
+import { getBaseUrl } from '@/api/client';
+import * as mime from 'mime-types';
+
+// mime-types 对 audio/mpeg 返回 mpga（非标准），覆盖为 mp3 保证扩展名正确
+const EXTENSION_OVERRIDES = { 'audio/mpeg': 'mp3' };
+
 // 各平台文件名非法字符（Windows 最严格，统一按它清洗）
 const ILLEGAL_FILENAME_CHARS = /[\\/:*?"<>|]/g;
 // Windows 保留设备名（带扩展名同样不可用）
@@ -81,6 +87,24 @@ export function sanitizeFilename(filename, fallback = 'export') {
 }
 
 /**
+ * 将 base64 字符串（支持带 data URL 前缀）转换为 Blob。
+ * @param {string} data base64 数据
+ * @param {string} [mediaType] MIME 类型
+ * @returns {Blob}
+ */
+export function base64ToBlob(data, mediaType) {
+  const raw = String(data || '')
+    .replace(/^data:[^,]*,/, '')
+    .replace(/\s/g, '');
+  const binary = atob(raw);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mediaType || 'application/octet-stream' });
+}
+
+/**
  * 触发浏览器下载文件
  * @param {Blob} blob
  * @param {string} filename
@@ -94,4 +118,46 @@ export function triggerDownload(blob, filename) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * 归一化附件相对 URL：
+ * - 绝对地址（http/https）与 data:/blob: 原样返回；
+ * - `/mock/` 是 dev server 的 mock 命名空间（vue.config.js 中间件 + public/mock 静态文件），
+ *   相对当前页面 origin 解析，避免被误解析到后端地址；
+ * - 其余相对地址视为后端相对，相对 getBaseUrl() 解析。
+ */
+export function resolveAttachmentUrl(url) {
+  if (!url) return '';
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  if (url.startsWith('/mock/')) return new URL(url, window.location.origin).toString();
+  return new URL(url, getBaseUrl()).toString();
+}
+
+/**
+ * 把字节数格式化为可读文本（B/KB/MB/GB）。
+ * @param {number} bytes
+ * @returns {string} 0 或非法输入返回空串。
+ */
+export function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024;
+    i += 1;
+  }
+  const text = i === 0 || value >= 100 ? Math.round(value).toString() : value.toFixed(1);
+  return `${text} ${units[i]}`;
+}
+
+/**
+ * 媒体类型 → 文件扩展名（小写，未知时兜底 bin）。
+ * 与 DataBlockView 徽标 / Word 导出占位共用同一套映射，避免「MPEG/PLAIN」与「MP3/TXT」不一致。
+ */
+export function mediaTypeToExtension(mediaType) {
+  if (!mediaType || typeof mediaType !== 'string') return 'bin';
+  if (EXTENSION_OVERRIDES[mediaType]) return EXTENSION_OVERRIDES[mediaType];
+  return mime.extension(mediaType) || 'bin';
 }

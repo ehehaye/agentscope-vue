@@ -1,4 +1,4 @@
-import { sanitizeFilename, triggerDownload } from '@/utils/file';
+import { base64ToBlob, sanitizeFilename, triggerDownload } from '@/utils/file';
 
 describe('sanitizeFilename', () => {
   it('把各平台非法字符替换为下划线', () => {
@@ -33,6 +33,18 @@ describe('sanitizeFilename', () => {
 
     const ascii = sanitizeFilename(`${'a'.repeat(300)}.docx`);
     expect(ascii).toBe(`${'a'.repeat(195)}.docx`);
+  });
+});
+
+describe('base64ToBlob', () => {
+  it('将 base64 转为指定 MIME 的 Blob，并兼容 data URL 前缀与空白', () => {
+    const blob = base64ToBlob('data:image/png;base64, AQID\n', 'image/png');
+    expect(blob.type).toBe('image/png');
+    expect(blob.size).toBe(3);
+  });
+
+  it('缺少 MIME 时回退为 application/octet-stream', () => {
+    expect(base64ToBlob('AQID').type).toBe('application/octet-stream');
   });
 });
 

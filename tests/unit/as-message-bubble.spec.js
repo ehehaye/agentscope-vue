@@ -61,4 +61,26 @@ describe('ASMessageBubble 发送状态', () => {
     const wrapper = mountBubble({ message: { ...userMsg, role: 'assistant', name: 'agent' }, notice });
     expect(wrapper.findComponent({ name: 'ChatErrorNotice' }).props('notice')).toEqual(notice);
   });
+
+  it('音频块只在工具栏内联播放，不进 data 卡片区', () => {
+    const wrapper = mountBubble({
+      message: {
+        ...userMsg,
+        role: 'assistant',
+        name: 'agent',
+        content: [
+          {
+            id: 'a1',
+            type: 'data',
+            name: 'voice.mp3',
+            source: { type: 'url', url: '/media/voice.mp3', media_type: 'audio/mpeg' },
+          },
+        ],
+      },
+    });
+
+    // 音频块不落入 data 卡片区（ASBlock 不渲染），但内联播放器存在
+    expect(wrapper.findComponent({ name: 'ASBlock' }).exists()).toBe(false);
+    expect(wrapper.findComponent({ name: 'AudioInlineControl' }).exists()).toBe(true);
+  });
 });

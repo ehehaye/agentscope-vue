@@ -11,35 +11,54 @@
       class="tw-flex tw-w-full tw-min-w-0 tw-max-w-65pct tw-flex-col tw-gap-1"
       :class="isUser ? 'tw-items-end' : ''"
     >
-      <div
-        v-if="dataBlocks.length > 0"
-        class="tw-flex tw-flex-wrap tw-gap-4"
-      >
-        <ASBlock
-          v-for="(block, index) in dataBlocks"
-          :key="blockKey(block, index)"
-          :block="block"
-        />
-      </div>
-
-      <div class="tw-flex tw-flex-col tw-gap-2">
-        <template v-for="(block, index) in blocks">
-          <Bubble
-            v-if="block.type !== 'data'"
-            :key="blockKey(block, index)"
-            :variant="isUser ? 'muted' : 'ghost'"
-          >
+      <template v-if="isUser">
+        <Bubble
+          v-if="blocks.length > 0 || hasAttachments"
+          variant="muted"
+        >
+          <div class="tw-flex tw-flex-col tw-gap-2">
             <ASBlock
+              v-for="(block, index) in blocks"
+              :key="blockKey(block, index)"
               :block="block"
-              :plain="isUser"
-              :expandable="isUser"
+              plain
+              expandable
             />
-          </Bubble>
-        </template>
+            <MessageAttachments
+              v-if="hasAttachments"
+              :images="imageBlocks"
+              :files="fileBlocks"
+              fit-width
+            />
+          </div>
+        </Bubble>
 
         <!-- 助手回复出错 / 回复中断弱提示（由 ChatContent 经 resolveMessageView 派生） -->
         <ChatErrorNotice :notice="notice" />
-      </div>
+      </template>
+
+      <template v-else>
+        <div class="tw-flex tw-flex-col tw-gap-2">
+          <template v-for="(block, index) in blocks">
+            <Bubble
+              v-if="block.type !== 'data'"
+              :key="blockKey(block, index)"
+              variant="ghost"
+            >
+              <ASBlock :block="block" />
+            </Bubble>
+          </template>
+
+          <ChatErrorNotice :notice="notice" />
+        </div>
+
+        <MessageAttachments
+          v-if="hasAttachments"
+          class="tw-mt-2"
+          :images="imageBlocks"
+          :files="fileBlocks"
+        />
+      </template>
 
       <div
         v-if="!isUser"
@@ -147,12 +166,13 @@ import Bubble from '@/components/ui/Bubble.vue';
 import Badge from '@/components/ui/Badge.vue';
 import ASBlock from './ASBlock.vue';
 import ChatErrorNotice from './ChatErrorNotice.vue';
+import MessageAttachments from './MessageAttachments.vue';
 import { createBlockGrouper, messageBlockKey } from './message-blocks';
 import AudioInlineControl from './AudioInlineControl.vue';
 
 export default defineComponent({
   name: 'ASMessageBubble',
-  components: { Icon, Bubble, Badge, ASBlock, ChatErrorNotice, AudioInlineControl, CopyButton },
+  components: { Icon, Bubble, Badge, ASBlock, ChatErrorNotice, AudioInlineControl, CopyButton, MessageAttachments },
   props: {
     message: { type: Object, required: true },
     /** 消息工具栏状态（发送中 / 等待模型响应 / 消息发送失败），由 ChatContent 经 resolveMessageView 派生 */
@@ -193,8 +213,21 @@ export default defineComponent({
     const blockGrouper = createBlockGrouper();
 
     const blocks = computed(() => blockGrouper.groupMessageBlocks(props.message));
-    const dataBlocks = computed(() => props.message.content.filter((b) => b.type === 'data'));
-    const audioBlocks = computed(() => dataBlocks.value.filter((b) => b.source?.media_type?.startsWith('audio/')));
+    // 音频块只在工具栏渲染成内联播放器，不进 data 卡片区（避免双重展示）；
+    // 图片与文件拆成两组渲染：图片卡高、文件卡矮，混排时 flex-wrap 行高参差、留白大。
+    const mediaTypeOf = (block) => (block.source && block.source.media_type) || '';
+    const imageBlocks = computed(() =>
+      props.message.content.filter((b) => b.type === 'data' && mediaTypeOf(b).startsWith('image/')),
+    );
+    const fileBlocks = computed(() =>
+      props.message.content.filter(
+        (b) => b.type === 'data' && !mediaTypeOf(b).startsWith('image/') && !mediaTypeOf(b).startsWith('audio/'),
+      ),
+    );
+    const audioBlocks = computed(() =>
+      props.message.content.filter((b) => b.type === 'data' && mediaTypeOf(b).startsWith('audio/')),
+    );
+    const hasAttachments = computed(() => imageBlocks.value.length > 0 || fileBlocks.value.length > 0);
 
     return {
       isUser,
@@ -205,8 +238,10 @@ export default defineComponent({
       hasText,
       copyMessageText,
       blocks,
-      dataBlocks,
+      imageBlocks,
+      fileBlocks,
       audioBlocks,
+      hasAttachments,
       blockKey,
       formatNumber,
     };
