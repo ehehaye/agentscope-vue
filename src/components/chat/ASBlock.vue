@@ -11,10 +11,10 @@
       >
         {{ block.text }}
       </div>
-      <MarkdownRenderer
+      <BlockMarkdown
         v-else
-        :content="block.text"
-        :streaming="!block.finished_at"
+        :block="block"
+        field="text"
       />
     </template>
 
@@ -38,9 +38,9 @@
             wrap-class="tw-overflow-x-hidden tw-max-h-96"
             view-class="tw-flex tw-flex-col"
           >
-            <MarkdownRenderer
-              :content="block.thinking"
-              :streaming="!block.finished_at"
+            <BlockMarkdown
+              :block="block"
+              field="thinking"
             />
           </MessageScroller>
         </div>
@@ -88,10 +88,30 @@ import ToolCallGroup from './ToolCallGroup.vue';
 import MessageScroller from './MessageScroller.vue';
 import StateMeta from './StateMeta.vue';
 
+/**
+ * 流式 Markdown 叶子：在自身渲染里读取 block 的文本字段，让增量只触发本组件更新，
+ * 避免 ASBlock 重渲染时连带更新带插槽的 Collapsible / MessageScroller / Scrollbar。
+ */
+const BlockMarkdown = {
+  name: 'BlockMarkdown',
+  props: {
+    block: { type: Object, required: true },
+    field: { type: String, required: true },
+  },
+  render(h) {
+    return h(MarkdownRenderer, {
+      props: {
+        content: this.block[this.field],
+        streaming: !this.block.finished_at,
+      },
+    });
+  },
+};
+
 export default defineComponent({
   name: 'ASBlock',
   components: {
-    MarkdownRenderer,
+    BlockMarkdown,
     Collapsible,
     ExpandableText,
     DataBlockView,
