@@ -308,7 +308,12 @@ module.exports = {
         htmlparser2: path.resolve(__dirname, 'node_modules/htmlparser2/lib/index.js'),
         // docx 的 ESM 构建含 rolldown 的 `typeof require` 兼容分支，webpack 4 会报
         // Critical dependency，改用 CommonJS 构建（按需 import 时仍会单独分包）
-        docx: path.resolve(__dirname, 'node_modules/docx/dist/index.cjs'),
+        // 注意 key 里的 $ 是 webpack alias 的「精确匹配」修饰符，不是模块名的一部分：
+        // 源码里写的是普通 import('docx')，只有精确匹配才不会前缀匹配到下一行的
+        // docx/embedded-files（否则会被改写成 index.cjs/embedded-files 导致解析失败）
+        docx$: path.resolve(__dirname, 'node_modules/docx/dist/index.cjs'),
+        // embedded-files 子路径（OLE 嵌入非图片附件）同理，webpack 4 不读 exports 字段
+        'docx/embedded-files': path.resolve(__dirname, 'node_modules/docx/dist/embedded-files.cjs'),
       },
     },
   },
