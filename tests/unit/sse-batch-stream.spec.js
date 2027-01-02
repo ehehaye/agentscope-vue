@@ -95,7 +95,7 @@ describe('SseBatchStream', () => {
     await settle();
     expect(batches).toEqual([[{ id: 1 }]]);
 
-    clock = 60;
+    clock = 130;
     stream.push('\n\n');
     await settle();
     expect(batches).toEqual([[{ id: 1 }], [{ id: 2 }]]);
@@ -113,7 +113,7 @@ describe('SseBatchStream', () => {
     await settle();
     expect(batches).toEqual([[{ id: 1 }]]);
 
-    clock = 60;
+    clock = 130;
     stream.push(frame([{ id: 4 }]));
     await settle();
     expect(batches).toEqual([[{ id: 1 }], [{ id: 2 }, { id: 3 }, { id: 4 }]]);
@@ -123,11 +123,11 @@ describe('SseBatchStream', () => {
     stream.push(frame([{ id: 1 }]));
     await settle();
 
-    clock = 60;
+    clock = 130;
     stream.push(frame([{ id: 2 }]));
     await settle();
 
-    clock = 120;
+    clock = 260;
     stream.push(frame([{ id: 3 }]));
     await settle();
 
@@ -152,8 +152,8 @@ describe('SseBatchStream', () => {
     await settle();
     expect(batches).toEqual([[{ id: 1 }]]);
 
-    // 尾部定时器按真实时间触发（约 50ms）
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    // 尾部定时器按真实时间触发（约 120ms）
+    await new Promise((resolve) => setTimeout(resolve, 150));
     await settle();
     expect(batches).toEqual([[{ id: 1 }], [{ id: 2 }]]);
   });
